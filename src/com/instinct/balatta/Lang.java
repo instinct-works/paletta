@@ -19,7 +19,7 @@ final class Lang {
     static final String[] CODES = {"ar", "en", "es", "it", "pt", "fa", "zh", "ja", "fr", "de"};
     static final String[] NAMES = {"العربية", "English", "Español", "Italiano", "Português",
             "فارسی", "中文", "日本語", "Français", "Deutsch"};
-    static final boolean[] READY = {true, true, true, false, false, false, false, false,
+    static final boolean[] READY = {true, true, true, true, false, false, false, false,
             false, true};
 
     private static final Map<String, String> ENGLISH = new HashMap<String, String>();

@@ -21,6 +21,9 @@ final class LangMore {
         if ("de".equals(code)) {
             return LangDe.get(arabic);
         }
+        if ("it".equals(code)) {
+            return LangIt.get(arabic);
+        }
         return null;
     }
 
