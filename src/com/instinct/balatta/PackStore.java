@@ -192,7 +192,19 @@ final class PackStore {
             o.put("title", title);
             o.put("author", author);
             o.put("tray", trayFile);
-            dataVersion = String.valueOf(System.currentTimeMillis());
+            // WhatsApp reads this column as an int, so it has to stay a small number that
+            // goes up when the pack changes. A timestamp overflows an int and WhatsApp then
+            // keeps its cached copy of the pack.
+            int next = 1;
+            try {
+                next = Integer.parseInt(dataVersion) + 1;
+            } catch (Exception ignored) {
+                next = 1;
+            }
+            if (next < 1 || next > 1000000) {
+                next = 1;
+            }
+            dataVersion = String.valueOf(next);
             o.put("dataVersion", dataVersion);
             o.put("emojiMode", emojiMode);
             o.put("animated", animated);
@@ -491,13 +503,27 @@ final class PackStore {
         p.save(c);
     }
 
+    /**
+     * Empties the pack but keeps the name and the author, which is what the screen
+     * promises. Everything else in the folder goes.
+     */
     static void clear(Context c) {
+        PackStore kept = load(c);
+        String keepTitle = kept.title == null ? "" : kept.title;
+        String keepAuthor = kept.author == null ? "" : kept.author;
         File[] files = dir(c).listFiles();
         if (files != null) {
             for (File f : files) {
+                if (f.getName().equals("pack.json")) {
+                    continue;
+                }
                 f.delete();
             }
         }
+        PackStore fresh = new PackStore();
+        fresh.title = keepTitle;
+        fresh.author = keepAuthor;
+        fresh.save(c);
     }
 
     boolean ready() {

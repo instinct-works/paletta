@@ -64,8 +64,14 @@ final class Theme {
         return uiMode == Configuration.UI_MODE_NIGHT_YES;
     }
 
+    /**
+     * Everything that changes how a screen looks, language included, so a screen left
+     * behind can tell it has to rebuild itself. Without the language, changing it left
+     * the other screens in the old language until the app restarted.
+     */
     static String signature(Context c) {
-        return Prefs.theme(c) + "|" + Prefs.materialYou(c) + "|" + isDark(c);
+        return Prefs.theme(c) + "|" + Prefs.materialYou(c) + "|" + isDark(c)
+                + "|" + Prefs.language(c);
     }
 
     /** Paper, charcoal ink, teal and violet. */
