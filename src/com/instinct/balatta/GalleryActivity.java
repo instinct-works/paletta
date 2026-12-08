@@ -75,7 +75,7 @@ public class GalleryActivity extends Activity {
             }
         }
         setContentView(build());
-        if (hasPermission()) {
+        if (hasImageAccess()) {
             load();
         } else {
             requestPermissions(permissions(), REQ_PERM);
@@ -83,6 +83,11 @@ public class GalleryActivity extends Activity {
     }
 
     private String[] permissions() {
+        if (Build.VERSION.SDK_INT >= 34) {
+            return new String[]{Manifest.permission.READ_MEDIA_IMAGES,
+                    "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+                    Manifest.permission.READ_MEDIA_VIDEO};
+        }
         if (Build.VERSION.SDK_INT >= 33) {
             return new String[]{Manifest.permission.READ_MEDIA_IMAGES,
                     Manifest.permission.READ_MEDIA_VIDEO};
@@ -90,21 +95,30 @@ public class GalleryActivity extends Activity {
         return new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
     }
 
-    private boolean hasPermission() {
-        String[] needed = permissions();
-        for (String permission : needed) {
-            if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-                return false;
+    /**
+     * The gallery needs the pictures. Video is the extra tab: if the phone says no to video
+     * the pictures still open. Android 14 can also grant only the photos the user picked,
+     * and that counts as access too.
+     */
+    private boolean hasImageAccess() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES)
+                    == PackageManager.PERMISSION_GRANTED) {
+                return true;
             }
+            return Build.VERSION.SDK_INT >= 34
+                    && checkSelfPermission("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")
+                    == PackageManager.PERMISSION_GRANTED;
         }
-        return true;
+        return checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED;
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (requestCode == REQ_PERM) {
-            if (hasPermission()) {
+            if (hasImageAccess()) {
                 load();
             } else {
                 String message = Lang.t("محتاج إذن الصور عشان أعرضها. من غير الإذن مش هقدر أقرأ الاستوديو.");
@@ -140,7 +154,7 @@ public class GalleryActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (!loaded && hasPermission()) {
+        if (!loaded && hasImageAccess()) {
             load();
         }
     }
