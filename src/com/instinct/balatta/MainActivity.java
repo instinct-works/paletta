@@ -122,7 +122,8 @@ public class MainActivity extends Activity {
 
     private View buildScreen() {
         FrameLayout root = new FrameLayout(this);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.rtl(this)
+                ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
         ImageView painting = new ImageView(this);
         painting.setImageResource(R.drawable.bg_paint);

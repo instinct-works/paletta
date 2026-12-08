@@ -47,7 +47,8 @@ public class ThemeActivity extends Activity {
 
     private View build() {
         FrameLayout root = new FrameLayout(this);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setLayoutDirection(Lang.rtl(this)
+                ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
         ImageView painting = new ImageView(this);
         painting.setImageResource(R.drawable.bg_paint);
