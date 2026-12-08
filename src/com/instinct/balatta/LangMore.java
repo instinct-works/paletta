@@ -27,6 +27,9 @@ final class LangMore {
         if ("pt".equals(code)) {
             return LangPt.get(arabic);
         }
+        if ("fa".equals(code)) {
+            return LangFa.get(arabic);
+        }
         return null;
     }
 
