@@ -71,16 +71,7 @@ public class SettingsActivity extends Activity {
         root.setLayoutDirection(Lang.rtl(this)
                 ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
-        ImageView painting = new ImageView(this);
-        painting.setImageResource(R.drawable.bg_paint);
-        painting.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        root.addView(painting, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        View scrim = new View(this);
-        scrim.setBackgroundColor(Ui.theme.scrim);
-        root.addView(scrim, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        Backdrop.attach(this, root);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -137,26 +128,12 @@ public class SettingsActivity extends Activity {
                 });
 
         group(target, Lang.t("الشكل"));
-        row(target, Lang.t("الثيم"), themeName(), new View.OnClickListener() {
+        row(target, Lang.t("المظهر"), appearanceName(), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(SettingsActivity.this, ThemeActivity.class));
+                startActivity(new Intent(SettingsActivity.this, AppearanceActivity.class));
             }
         });
-        if (Build.VERSION.SDK_INT >= 31) {
-            row(target, Lang.t("ألوان الموبايل (Material You)"),
-                    Prefs.materialYou(this) ? Lang.t("مفتوح") : Lang.t("مقفول"),
-                    new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            Prefs.setMaterialYou(SettingsActivity.this,
-                                    !Prefs.materialYou(SettingsActivity.this));
-                            recreate();
-                        }
-                    });
-        } else {
-            note(target, Lang.t("ألوان الموبايل (Material You) محتاجة أندرويد ١٢ أو أحدث."));
-        }
 
         group(target, Lang.t("تقني"));
         row(target, Lang.t("قصّ الخلفية"), cutoutName(), new View.OnClickListener() {
@@ -318,6 +295,30 @@ public class SettingsActivity extends Activity {
                 recreate();
             }
         });
+    }
+
+    private String appearanceName() {
+        return themeName() + " · " + glassName();
+    }
+
+    private String glassName() {
+        if (!Prefs.glass(this)) {
+            return Lang.t("من غير زجاج");
+        }
+        String style = Prefs.glassStyle(this);
+        if (Prefs.GLASS_CLEAR.equals(style)) {
+            return Lang.t("زجاج شفاف");
+        }
+        if (Prefs.GLASS_FROSTED.equals(style)) {
+            return Lang.t("زجاج مجمّد");
+        }
+        if (Prefs.GLASS_TINTED.equals(style)) {
+            return Lang.t("زجاج ملوّن");
+        }
+        if (Prefs.GLASS_SMOKY.equals(style)) {
+            return Lang.t("زجاج دخاني");
+        }
+        return Lang.t("زجاج افتراضي");
     }
 
     private String themeName() {

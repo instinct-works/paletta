@@ -1,0 +1,175 @@
+package com.instinct.balatta;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+
+/**
+ * The painted backdrop behind the glass, and the photo he picked from his phone.
+ * When the glass buttons are off there is no backdrop at all: the screen is one flat colour.
+ */
+final class Backdrop {
+
+    static final String PAINT = "paint";
+    static final String NIGHT = "night";
+    static final String OCHRE = "ochre";
+    static final String OXBLOOD = "oxblood";
+    static final String PHOTO = "photo";
+
+    static final String[] KEYS = {PAINT, NIGHT, OCHRE, OXBLOOD, PHOTO};
+
+    private Backdrop() {
+    }
+
+    static int drawable(String key) {
+        if (NIGHT.equals(key)) {
+            return R.drawable.bg_night;
+        }
+        if (OCHRE.equals(key)) {
+            return R.drawable.bg_ochre;
+        }
+        if (OXBLOOD.equals(key)) {
+            return R.drawable.bg_oxblood;
+        }
+        return R.drawable.bg_paint;
+    }
+
+    static String label(String key) {
+        if (NIGHT.equals(key)) {
+            return Lang.t("ليل");
+        }
+        if (OCHRE.equals(key)) {
+            return Lang.t("ذهبي");
+        }
+        if (OXBLOOD.equals(key)) {
+            return Lang.t("عنّابي");
+        }
+        if (PHOTO.equals(key)) {
+            return Lang.t("صورتك");
+        }
+        return Lang.t("اللوحة");
+    }
+
+    static File photoFile(Context c) {
+        return new File(c.getFilesDir(), "backdrop.jpg");
+    }
+
+    static boolean hasPhoto(Context c) {
+        File f = photoFile(c);
+        return f.exists() && f.length() > 0;
+    }
+
+    /** Puts the chosen painting (or photo) and its scrim behind everything else on the screen. */
+    static void attach(Activity activity, FrameLayout root) {
+        if (!Prefs.glass(activity)) {
+            root.setBackgroundColor(Ui.theme.bg);
+            return;
+        }
+        String key = Prefs.backdrop(activity);
+        ImageView image = new ImageView(activity);
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        if (PHOTO.equals(key) && hasPhoto(activity)) {
+            Bitmap bitmap = read(activity, photoFile(activity));
+            if (bitmap != null) {
+                image.setImageBitmap(bitmap);
+            } else {
+                image.setImageResource(drawable(PAINT));
+            }
+        } else {
+            image.setImageResource(drawable(key));
+        }
+        root.addView(image, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        View scrim = new View(activity);
+        scrim.setBackgroundColor(Ui.theme.scrim);
+        root.addView(scrim, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    /** A small version of the same backdrop, for the thumbnail row. */
+    static void thumbnail(Activity activity, ImageView view, String key) {
+        view.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        if (PHOTO.equals(key) && hasPhoto(activity)) {
+            Bitmap bitmap = read(activity, photoFile(activity));
+            if (bitmap != null) {
+                view.setImageBitmap(bitmap);
+                return;
+            }
+        }
+        view.setImageResource(drawable(key));
+    }
+
+    /** Copies the picture he picked into the app, scaled down, so it survives a restart. */
+    static boolean savePhoto(Context c, InputStream in) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            byte[] data = readAll(in);
+            if (data == null) {
+                return false;
+            }
+            BitmapFactory.decodeByteArray(data, 0, data.length, bounds);
+            int sample = 1;
+            int longest = Math.max(bounds.outWidth, bounds.outHeight);
+            while (longest / sample > 1600) {
+                sample *= 2;
+            }
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = sample;
+            Bitmap bitmap = BitmapFactory.decodeByteArray(data, 0, data.length, options);
+            if (bitmap == null) {
+                return false;
+            }
+            FileOutputStream out = new FileOutputStream(photoFile(c));
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 88, out);
+            out.close();
+            bitmap.recycle();
+            return true;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    private static byte[] readAll(InputStream in) {
+        try {
+            java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+            byte[] chunk = new byte[8192];
+            int n;
+            while ((n = in.read(chunk)) > 0) {
+                buffer.write(chunk, 0, n);
+            }
+            in.close();
+            return buffer.toByteArray();
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private static Bitmap read(Context c, File file) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
+            int sample = 1;
+            int longest = Math.max(bounds.outWidth, bounds.outHeight);
+            while (longest / sample > 1600) {
+                sample *= 2;
+            }
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = sample;
+            return BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+}

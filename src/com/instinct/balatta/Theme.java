@@ -46,10 +46,73 @@ final class Theme {
         if (Prefs.materialYou(c) && Build.VERSION.SDK_INT >= 31) {
             Theme you = materialYou(c, dark);
             if (you != null) {
-                return you;
+                return glass(you, c);
             }
         }
-        return dark ? dark() : light();
+        return glass(dark ? dark() : light(), c);
+    }
+
+    /**
+     * Glass over the painting. The style decides how much of the painting shows through
+     * the cards; with the glass buttons off the screens are one flat colour and nothing
+     * is translucent.
+     */
+    private static Theme glass(Theme t, Context c) {
+        if (!Prefs.glass(c)) {
+            return t;
+        }
+        String style = Prefs.glassStyle(c);
+        int card;
+        int field;
+        int scrim;
+        if (Prefs.GLASS_CLEAR.equals(style)) {
+            card = alpha(t.card, 0x66);
+            field = alpha(t.field, 0x4D);
+            scrim = 0x26;
+        } else if (Prefs.GLASS_FROSTED.equals(style)) {
+            card = alpha(t.dark ? 0xFF302C38 : 0xFFFBF6EC, 0xE8);
+            field = alpha(t.dark ? 0xFF3A3542 : 0xFFF1E8DA, 0xD0);
+            scrim = 0xAA;
+        } else if (Prefs.GLASS_TINTED.equals(style)) {
+            card = alpha(mix(t.card, t.accent, 0.34f), 0xB8);
+            field = alpha(mix(t.field, t.accent, 0.28f), 0xA6);
+            scrim = 0x55;
+        } else if (Prefs.GLASS_SMOKY.equals(style)) {
+            card = alpha(t.dark ? 0xFF141218 : 0xFF2A2620, 0xC4);
+            field = alpha(t.dark ? 0xFF1C1A22 : 0xFF3A342C, 0xB4);
+            scrim = 0x8A;
+        } else {
+            card = alpha(t.card, 0xD9);
+            field = alpha(t.field, 0xC0);
+            scrim = t.dark ? 0x66 : 0x4D;
+        }
+        int ink = t.ink;
+        int inkSoft = t.inkSoft;
+        int muted = t.muted;
+        if (Prefs.GLASS_SMOKY.equals(style) && !t.dark) {
+            ink = 0xFFF3EADC;
+            inkSoft = 0xFFCEC2B2;
+            muted = 0xFFA2958A;
+        }
+        return new Theme(t.dark, t.bg, scrim, card, field, ink, inkSoft, muted,
+                t.accent, t.onAccent, t.accent2, t.outline, t.hairline);
+    }
+
+    private static int alpha(int color, int a) {
+        return (color & 0x00FFFFFF) | (a << 24);
+    }
+
+    private static int mix(int a, int b, float f) {
+        int ar = (a >> 16) & 0xFF;
+        int ag = (a >> 8) & 0xFF;
+        int ab = a & 0xFF;
+        int br = (b >> 16) & 0xFF;
+        int bg = (b >> 8) & 0xFF;
+        int bb = b & 0xFF;
+        int r = Math.round(ar + (br - ar) * f);
+        int g = Math.round(ag + (bg - ag) * f);
+        int bl = Math.round(ab + (bb - ab) * f);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
     }
 
     static boolean isDark(Context c) {
@@ -71,7 +134,8 @@ final class Theme {
      */
     static String signature(Context c) {
         return Prefs.theme(c) + "|" + Prefs.materialYou(c) + "|" + isDark(c)
-                + "|" + Prefs.language(c);
+                + "|" + Prefs.language(c) + "|" + Prefs.glass(c)
+                + "|" + Prefs.glassStyle(c) + "|" + Prefs.backdrop(c);
     }
 
     /** Paper, charcoal ink, teal and violet. */

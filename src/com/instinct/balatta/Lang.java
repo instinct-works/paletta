@@ -492,6 +492,53 @@ final class Lang {
     }
 
     /** The app's own Arabic text, in the language the person chose. */
+    static {
+        // Appearance screen, painted icons and glass, December 2026.
+        m("المظهر", "Appearance");
+        m("وضع المظهر", "Appearance mode");
+        m("أزرار زجاجية فوق الخلفية", "Glass buttons over the background");
+        m("ألوان ديناميكية", "Dynamic colors");
+        m("بتاخد ألوان من نظام تليفونك", "Use colors from your phone's system");
+        m("ألوان ديناميكية محتاجة أندرويد ١٢ أو أحدث.",
+                "Dynamic colors need Android 12 or newer.");
+        m("الخلفية", "Background");
+        m("بتظهر ورا الأزرار الزجاجية. اللوحة هي الافتراضية، أو اختار صورة من تليفونك.",
+                "Shows behind the glass buttons. The painting is the default, or pick a photo from your phone.");
+        m("صورة من تليفونك", "Photo from your phone");
+        m("مقدرتش أقرأ الصورة. جرّب صورة تانية.",
+                "I could not read that picture. Try another one.");
+        m("ستايل الزجاج", "Glass style");
+        m("قد إيه اللوحة بتبان من ورا الأزرار.",
+                "How much of the painting shows through the buttons.");
+        m("شفاف", "Clear");
+        m("مجمّد", "Frosted");
+        m("ملوّن", "Tinted");
+        m("دخاني", "Smoky");
+        m("الافتراضي", "Default");
+        m("أيقونة التطبيق", "App icon");
+        m("كلها مرسومة بالزيت. اختار اللي يعجبك، والأيقونة بتتغير على طول.",
+                "All painted in oils. Pick the one you like; the icon changes straight away.");
+        m("الأيقونة اتغيرت. شوف الشاشة الرئيسية.",
+                "Icon changed. Look at your home screen.");
+        m("مقدرتش أغير الأيقونة على التليفون ده.",
+                "I could not change the icon on this phone.");
+        m("اللوحة", "The painting");
+        m("ليل", "Night");
+        m("ذهبي", "Golden");
+        m("عنّابي", "Oxblood");
+        m("صورتك", "Your photo");
+        m("شمس", "Sunflower");
+        m("قطة", "Cat");
+        m("زنبق", "Lily");
+        m("الأساسية", "Main");
+        m("من غير زجاج", "No glass");
+        m("زجاج شفاف", "Clear glass");
+        m("زجاج مجمّد", "Frosted glass");
+        m("زجاج ملوّن", "Tinted glass");
+        m("زجاج دخاني", "Smoky glass");
+        m("زجاج افتراضي", "Default glass");
+    }
+
     static String t(String arabic) {
         if (EN.equals(current)) {
             String english = ENGLISH.get(arabic);

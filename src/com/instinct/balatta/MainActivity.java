@@ -125,16 +125,7 @@ public class MainActivity extends Activity {
         root.setLayoutDirection(Lang.rtl(this)
                 ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
-        ImageView painting = new ImageView(this);
-        painting.setImageResource(R.drawable.bg_paint);
-        painting.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        root.addView(painting, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        View scrim = new View(this);
-        scrim.setBackgroundColor(Ui.theme.scrim);
-        root.addView(scrim, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        Backdrop.attach(this, root);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);

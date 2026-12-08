@@ -16,10 +16,20 @@ final class Prefs {
     private static final String KEY_STROKE = "stroke";
     private static final String KEY_SKIP_CLEAR = "skip_clear_confirm";
     private static final String KEY_LANGUAGE = "language";
+    private static final String KEY_GLASS = "glass";
+    private static final String KEY_BACKDROP = "backdrop";
+    private static final String KEY_GLASS_STYLE = "glass_style";
+    private static final String KEY_ICON = "icon";
 
     static final String THEME_SYSTEM = "system";
     static final String THEME_LIGHT = "light";
     static final String THEME_DARK = "dark";
+
+    static final String GLASS_DEFAULT = "default";
+    static final String GLASS_CLEAR = "clear";
+    static final String GLASS_FROSTED = "frosted";
+    static final String GLASS_TINTED = "tinted";
+    static final String GLASS_SMOKY = "smoky";
 
     static final String CUTOUT_MEDIUM = "medium";
     static final String CUTOUT_OFF = "off";
@@ -46,6 +56,39 @@ final class Prefs {
 
     static void setMaterialYou(Context c, boolean value) {
         prefs(c).edit().putBoolean(KEY_MATERIAL_YOU, value).apply();
+    }
+
+    /** The glass buttons over the painted background. Off means one flat colour instead. */
+    static boolean glass(Context c) {
+        return prefs(c).getBoolean(KEY_GLASS, true);
+    }
+
+    static void setGlass(Context c, boolean value) {
+        prefs(c).edit().putBoolean(KEY_GLASS, value).apply();
+    }
+
+    static String backdrop(Context c) {
+        return prefs(c).getString(KEY_BACKDROP, Backdrop.PAINT);
+    }
+
+    static void setBackdrop(Context c, String value) {
+        prefs(c).edit().putString(KEY_BACKDROP, value).apply();
+    }
+
+    static String glassStyle(Context c) {
+        return prefs(c).getString(KEY_GLASS_STYLE, GLASS_DEFAULT);
+    }
+
+    static void setGlassStyle(Context c, String value) {
+        prefs(c).edit().putString(KEY_GLASS_STYLE, value).apply();
+    }
+
+    static String icon(Context c) {
+        return prefs(c).getString(KEY_ICON, LauncherIcon.MAIN);
+    }
+
+    static void setIcon(Context c, String value) {
+        prefs(c).edit().putString(KEY_ICON, value).apply();
     }
 
     static String emojiMode(Context c) {
