@@ -594,4 +594,80 @@ final class LangIt {
         it("جرّب تاني",
                 "Riprova");
     }
+
+    static {
+        // Appearance screen and painted icons, December 2026.
+        it("المظهر",
+                "Aspetto");
+        it("وضع المظهر",
+                "Modalità aspetto");
+        it("أزرار زجاجية فوق الخلفية",
+                "Pulsanti in vetro sopra lo sfondo");
+        it("ألوان ديناميكية",
+                "Colori dinamici");
+        it("بتاخد ألوان من نظام تليفونك",
+                "Usa i colori del sistema del tuo telefono");
+        it("ألوان ديناميكية محتاجة أندرويد ١٢ أو أحدث.",
+                "I colori dinamici richiedono Android 12 o successivo.");
+        it("الخلفية",
+                "Sfondo");
+        it("بتظهر ورا الأزرار الزجاجية. اللوحة هي الافتراضية، أو اختار صورة من تليفونك.",
+                "Si vede dietro i pulsanti in vetro. Il dipinto è quello predefinito, oppure scegli una foto dal telefono.");
+        it("صورة من تليفونك",
+                "Foto dal tuo telefono");
+        it("مقدرتش أقرأ الصورة. جرّب صورة تانية.",
+                "Non sono riuscito a leggere quell'immagine. Provane un'altra.");
+        it("ستايل الزجاج",
+                "Stile del vetro");
+        it("قد إيه اللوحة بتبان من ورا الأزرار.",
+                "Quanto si vede del dipinto dietro i pulsanti.");
+        it("شفاف",
+                "Trasparente");
+        it("مجمّد",
+                "Smerigliato");
+        it("ملوّن",
+                "Colorato");
+        it("دخاني",
+                "Fumé");
+        it("الافتراضي",
+                "Predefinito");
+        it("أيقونة التطبيق",
+                "Icona dell'app");
+        it("كلها مرسومة بالزيت. اختار اللي يعجبك، والأيقونة بتتغير على طول.",
+                "Tutti dipinti a olio. Scegli quello che ti piace; l'icona cambia subito.");
+        it("الأيقونة اتغيرت. شوف الشاشة الرئيسية.",
+                "Icona cambiata. Guarda la schermata iniziale.");
+        it("مقدرتش أغير الأيقونة على التليفون ده.",
+                "Non sono riuscito a cambiare l'icona su questo telefono.");
+        it("اللوحة",
+                "Il dipinto");
+        it("ليل",
+                "Notte");
+        it("ذهبي",
+                "Dorato");
+        it("عنّابي",
+                "Rosso sangue");
+        it("صورتك",
+                "La tua foto");
+        it("شمس",
+                "Girasole");
+        it("قطة",
+                "Gatto");
+        it("زنبق",
+                "Giglio");
+        it("الأساسية",
+                "Principale");
+        it("من غير زجاج",
+                "Senza vetro");
+        it("زجاج شفاف",
+                "Vetro trasparente");
+        it("زجاج مجمّد",
+                "Vetro smerigliato");
+        it("زجاج ملوّن",
+                "Vetro colorato");
+        it("زجاج دخاني",
+                "Vetro fumé");
+        it("زجاج افتراضي",
+                "Vetro predefinito");
+    }
 }

@@ -594,4 +594,80 @@ final class LangPt {
         pt("بالتة بتتكلم عربي. تحب تغيّر اللغة؟",
                 "O Paletta fala árabe. Queres outra língua?");
     }
+
+    static {
+        // Appearance screen and painted icons, December 2026.
+        pt("المظهر",
+                "Aparência");
+        pt("وضع المظهر",
+                "Modo de aparência");
+        pt("أزرار زجاجية فوق الخلفية",
+                "Botões de vidro sobre o fundo");
+        pt("ألوان ديناميكية",
+                "Cores dinâmicas");
+        pt("بتاخد ألوان من نظام تليفونك",
+                "Usa as cores do sistema do teu telefone");
+        pt("ألوان ديناميكية محتاجة أندرويد ١٢ أو أحدث.",
+                "As cores dinâmicas precisam de Android 12 ou mais recente.");
+        pt("الخلفية",
+                "Fundo");
+        pt("بتظهر ورا الأزرار الزجاجية. اللوحة هي الافتراضية، أو اختار صورة من تليفونك.",
+                "Aparece atrás dos botões de vidro. A pintura é a predefinida, ou escolhe uma foto do telefone.");
+        pt("صورة من تليفونك",
+                "Foto do teu telefone");
+        pt("مقدرتش أقرأ الصورة. جرّب صورة تانية.",
+                "Não consegui ler essa imagem. Tenta outra.");
+        pt("ستايل الزجاج",
+                "Estilo do vidro");
+        pt("قد إيه اللوحة بتبان من ورا الأزرار.",
+                "Quanto da pintura se vê atrás dos botões.");
+        pt("شفاف",
+                "Transparente");
+        pt("مجمّد",
+                "Fosco");
+        pt("ملوّن",
+                "Tingido");
+        pt("دخاني",
+                "Fumado");
+        pt("الافتراضي",
+                "Predefinido");
+        pt("أيقونة التطبيق",
+                "Ícone da app");
+        pt("كلها مرسومة بالزيت. اختار اللي يعجبك، والأيقونة بتتغير على طول.",
+                "Todos pintados a óleo. Escolhe o que gostares; o ícone muda logo.");
+        pt("الأيقونة اتغيرت. شوف الشاشة الرئيسية.",
+                "Ícone alterado. Vê o ecrã inicial.");
+        pt("مقدرتش أغير الأيقونة على التليفون ده.",
+                "Não consegui mudar o ícone neste telefone.");
+        pt("اللوحة",
+                "A pintura");
+        pt("ليل",
+                "Noite");
+        pt("ذهبي",
+                "Dourado");
+        pt("عنّابي",
+                "Vermelho sangue");
+        pt("صورتك",
+                "A tua foto");
+        pt("شمس",
+                "Girassol");
+        pt("قطة",
+                "Gato");
+        pt("زنبق",
+                "Lírio");
+        pt("الأساسية",
+                "Principal");
+        pt("من غير زجاج",
+                "Sem vidro");
+        pt("زجاج شفاف",
+                "Vidro transparente");
+        pt("زجاج مجمّد",
+                "Vidro fosco");
+        pt("زجاج ملوّن",
+                "Vidro tingido");
+        pt("زجاج دخاني",
+                "Vidro fumado");
+        pt("زجاج افتراضي",
+                "Vidro predefinido");
+    }
 }

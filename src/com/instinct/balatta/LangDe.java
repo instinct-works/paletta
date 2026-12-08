@@ -594,4 +594,80 @@ final class LangDe {
         de("جرّب تاني",
                 "Nochmal versuchen");
     }
+
+    static {
+        // Appearance screen and painted icons, December 2026.
+        de("المظهر",
+                "Aussehen");
+        de("وضع المظهر",
+                "Erscheinungsbild");
+        de("أزرار زجاجية فوق الخلفية",
+                "Glasknöpfe über dem Hintergrund");
+        de("ألوان ديناميكية",
+                "Dynamische Farben");
+        de("بتاخد ألوان من نظام تليفونك",
+                "Nimmt die Farben deines Systems");
+        de("ألوان ديناميكية محتاجة أندرويد ١٢ أو أحدث.",
+                "Dynamische Farben brauchen Android 12 oder neuer.");
+        de("الخلفية",
+                "Hintergrund");
+        de("بتظهر ورا الأزرار الزجاجية. اللوحة هي الافتراضية، أو اختار صورة من تليفونك.",
+                "Zeigt sich hinter den Glasknöpfen. Das Gemälde ist die Vorgabe, oder wähle ein Foto von deinem Handy.");
+        de("صورة من تليفونك",
+                "Foto von deinem Handy");
+        de("مقدرتش أقرأ الصورة. جرّب صورة تانية.",
+                "Ich konnte das Bild nicht lesen. Versuch ein anderes.");
+        de("ستايل الزجاج",
+                "Glasstil");
+        de("قد إيه اللوحة بتبان من ورا الأزرار.",
+                "Wie viel vom Gemälde hinter den Knöpfen durchscheint.");
+        de("شفاف",
+                "Klar");
+        de("مجمّد",
+                "Mattert");
+        de("ملوّن",
+                "Getönt");
+        de("دخاني",
+                "Rauchig");
+        de("الافتراضي",
+                "Standard");
+        de("أيقونة التطبيق",
+                "App-Symbol");
+        de("كلها مرسومة بالزيت. اختار اللي يعجبك، والأيقونة بتتغير على طول.",
+                "Alle in Öl gemalt. Wähle das, das dir gefällt; das Symbol ändert sich sofort.");
+        de("الأيقونة اتغيرت. شوف الشاشة الرئيسية.",
+                "Symbol geändert. Schau auf deinen Startbildschirm.");
+        de("مقدرتش أغير الأيقونة على التليفون ده.",
+                "Ich konnte das Symbol auf diesem Handy nicht ändern.");
+        de("اللوحة",
+                "Das Gemälde");
+        de("ليل",
+                "Nacht");
+        de("ذهبي",
+                "Golden");
+        de("عنّابي",
+                "Blutrot");
+        de("صورتك",
+                "Dein Foto");
+        de("شمس",
+                "Sonnenblume");
+        de("قطة",
+                "Katze");
+        de("زنبق",
+                "Lilie");
+        de("الأساسية",
+                "Hauptsymbol");
+        de("من غير زجاج",
+                "Ohne Glas");
+        de("زجاج شفاف",
+                "Klares Glas");
+        de("زجاج مجمّد",
+                "Mattertes Glas");
+        de("زجاج ملوّن",
+                "Getöntes Glas");
+        de("زجاج دخاني",
+                "Rauchiges Glas");
+        de("زجاج افتراضي",
+                "Standardglas");
+    }
 }

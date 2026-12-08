@@ -618,4 +618,80 @@ final class LangMore {
         es("جرّب تاني",
                 "Reintentar");
     }
+
+    static {
+        // Appearance screen and painted icons, December 2026.
+        es("المظهر",
+                "Apariencia");
+        es("وضع المظهر",
+                "Modo de apariencia");
+        es("أزرار زجاجية فوق الخلفية",
+                "Botones de cristal sobre el fondo");
+        es("ألوان ديناميكية",
+                "Colores dinámicos");
+        es("بتاخد ألوان من نظام تليفونك",
+                "Usa los colores del sistema de tu teléfono");
+        es("ألوان ديناميكية محتاجة أندرويد ١٢ أو أحدث.",
+                "Los colores dinámicos necesitan Android 12 o posterior.");
+        es("الخلفية",
+                "Fondo");
+        es("بتظهر ورا الأزرار الزجاجية. اللوحة هي الافتراضية، أو اختار صورة من تليفونك.",
+                "Se ve detrás de los botones de cristal. El cuadro es el de por defecto, o elige una foto de tu teléfono.");
+        es("صورة من تليفونك",
+                "Foto de tu teléfono");
+        es("مقدرتش أقرأ الصورة. جرّب صورة تانية.",
+                "No pude leer esa imagen. Prueba con otra.");
+        es("ستايل الزجاج",
+                "Estilo del cristal");
+        es("قد إيه اللوحة بتبان من ورا الأزرار.",
+                "Cuánto se ve del cuadro detrás de los botones.");
+        es("شفاف",
+                "Transparente");
+        es("مجمّد",
+                "Escarchado");
+        es("ملوّن",
+                "Tintado");
+        es("دخاني",
+                "Ahumado");
+        es("الافتراضي",
+                "Predeterminado");
+        es("أيقونة التطبيق",
+                "Icono de la app");
+        es("كلها مرسومة بالزيت. اختار اللي يعجبك، والأيقونة بتتغير على طول.",
+                "Todos pintados al óleo. Elige el que te guste; el icono cambia al momento.");
+        es("الأيقونة اتغيرت. شوف الشاشة الرئيسية.",
+                "Icono cambiado. Mira la pantalla de inicio.");
+        es("مقدرتش أغير الأيقونة على التليفون ده.",
+                "No pude cambiar el icono en este teléfono.");
+        es("اللوحة",
+                "El cuadro");
+        es("ليل",
+                "Noche");
+        es("ذهبي",
+                "Dorado");
+        es("عنّابي",
+                "Rojo sangre");
+        es("صورتك",
+                "Tu foto");
+        es("شمس",
+                "Girasol");
+        es("قطة",
+                "Gato");
+        es("زنبق",
+                "Lirio");
+        es("الأساسية",
+                "Principal");
+        es("من غير زجاج",
+                "Sin cristal");
+        es("زجاج شفاف",
+                "Cristal transparente");
+        es("زجاج مجمّد",
+                "Cristal escarchado");
+        es("زجاج ملوّن",
+                "Cristal tintado");
+        es("زجاج دخاني",
+                "Cristal ahumado");
+        es("زجاج افتراضي",
+                "Cristal predeterminado");
+    }
 }

@@ -594,4 +594,80 @@ final class LangFr {
         fr("بالتة بتتكلم عربي. تحب تغيّر اللغة؟",
                 "Paletta parle arabe. Tu veux une autre langue ?");
     }
+
+    static {
+        // Appearance screen and painted icons, December 2026.
+        fr("المظهر",
+                "Apparence");
+        fr("وضع المظهر",
+                "Mode d'apparence");
+        fr("أزرار زجاجية فوق الخلفية",
+                "Boutons en verre sur le fond");
+        fr("ألوان ديناميكية",
+                "Couleurs dynamiques");
+        fr("بتاخد ألوان من نظام تليفونك",
+                "Utilise les couleurs du système de ton téléphone");
+        fr("ألوان ديناميكية محتاجة أندرويد ١٢ أو أحدث.",
+                "Les couleurs dynamiques demandent Android 12 ou plus récent.");
+        fr("الخلفية",
+                "Fond");
+        fr("بتظهر ورا الأزرار الزجاجية. اللوحة هي الافتراضية، أو اختار صورة من تليفونك.",
+                "S'affiche derrière les boutons en verre. Le tableau est celui par défaut, ou choisis une photo de ton téléphone.");
+        fr("صورة من تليفونك",
+                "Photo de ton téléphone");
+        fr("مقدرتش أقرأ الصورة. جرّب صورة تانية.",
+                "Je n'ai pas pu lire cette image. Essaie-en une autre.");
+        fr("ستايل الزجاج",
+                "Style du verre");
+        fr("قد إيه اللوحة بتبان من ورا الأزرار.",
+                "Combien du tableau se voit derrière les boutons.");
+        fr("شفاف",
+                "Transparent");
+        fr("مجمّد",
+                "Givré");
+        fr("ملوّن",
+                "Teinté");
+        fr("دخاني",
+                "Fumé");
+        fr("الافتراضي",
+                "Par défaut");
+        fr("أيقونة التطبيق",
+                "Icône de l'app");
+        fr("كلها مرسومة بالزيت. اختار اللي يعجبك، والأيقونة بتتغير على طول.",
+                "Toutes peintes à l'huile. Choisis celle qui te plaît, l'icône change tout de suite.");
+        fr("الأيقونة اتغيرت. شوف الشاشة الرئيسية.",
+                "Icône changée. Regarde ton écran d'accueil.");
+        fr("مقدرتش أغير الأيقونة على التليفون ده.",
+                "Je n'ai pas pu changer l'icône sur ce téléphone.");
+        fr("اللوحة",
+                "Le tableau");
+        fr("ليل",
+                "Nuit");
+        fr("ذهبي",
+                "Doré");
+        fr("عنّابي",
+                "Rouge sang");
+        fr("صورتك",
+                "Ta photo");
+        fr("شمس",
+                "Tournesol");
+        fr("قطة",
+                "Chat");
+        fr("زنبق",
+                "Lys");
+        fr("الأساسية",
+                "Principale");
+        fr("من غير زجاج",
+                "Sans verre");
+        fr("زجاج شفاف",
+                "Verre transparent");
+        fr("زجاج مجمّد",
+                "Verre givré");
+        fr("زجاج ملوّن",
+                "Verre teinté");
+        fr("زجاج دخاني",
+                "Verre fumé");
+        fr("زجاج افتراضي",
+                "Verre par défaut");
+    }
 }
