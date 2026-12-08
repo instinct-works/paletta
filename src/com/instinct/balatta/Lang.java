@@ -370,6 +370,8 @@ final class Lang {
         m("عن التطبيق", "About");
         m("بالتة — حزمة ستيكرز واحدة لواتساب وتيليجرام وسيجنال.",
                 "Paletta — one sticker pack for WhatsApp, Telegram and Signal.");
+        m("افتح الإعدادات", "Open settings");
+        m("جرّب تاني", "Try again");
         m("الصور بتفضل على تليفونك. الحزمة بتتقرأ من التطبيق مباشرة، ",
                 "Pictures stay on your phone. The pack is read straight from the app, ");
         m("ومفيش سيرفر ولا حساب.", "and there is no server and no account.");

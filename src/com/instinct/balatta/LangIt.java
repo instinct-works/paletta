@@ -589,5 +589,9 @@ final class LangIt {
                 "Questa lingua non è ancora tradotta. Arriva in un aggiornamento.");
         it("بالتة بتتكلم عربي. تحب تغيّر اللغة؟",
                 "Paletta parla arabo. Vuoi un'altra lingua?");
+        it("افتح الإعدادات",
+                "Apri le impostazioni");
+        it("جرّب تاني",
+                "Riprova");
     }
 }

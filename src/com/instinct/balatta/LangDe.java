@@ -589,5 +589,9 @@ final class LangDe {
                 "Diese Sprache ist noch nicht übersetzt. Sie kommt in einem Update.");
         de("بالتة بتتكلم عربي. تحب تغيّر اللغة؟",
                 "Paletta spricht Arabisch. Möchtest du eine andere Sprache?");
+        de("افتح الإعدادات",
+                "Einstellungen öffnen");
+        de("جرّب تاني",
+                "Nochmal versuchen");
     }
 }

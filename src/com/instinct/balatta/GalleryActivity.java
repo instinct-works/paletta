@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Size;
 import android.view.Gravity;
 import android.view.View;
@@ -36,6 +37,7 @@ import java.util.Set;
 public class GalleryActivity extends Activity {
 
     private static final int REQ_PERM = 21;
+    private boolean loaded;
     private static final int MAX_ITEMS = 120;
     private static final int THUMB_PX = 180;
 
@@ -105,8 +107,41 @@ public class GalleryActivity extends Activity {
             if (hasPermission()) {
                 load();
             } else {
-                showEmpty(Lang.t("محتاج إذن الصور عشان أعرضها. من غير الإذن مش هقدر أقرأ الاستوديو."));
+                String message = Lang.t("محتاج إذن الصور عشان أعرضها. من غير الإذن مش هقدر أقرأ الاستوديو.");
+                showEmpty(message);
+                Dialogs.build(this)
+                        .title(Lang.t("صور تليفونك"))
+                        .body(message)
+                        .positive(Lang.t("افتح الإعدادات"), new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                openSettings();
+                            }
+                        })
+                        .negative(Lang.t("جرّب تاني"), new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                requestPermissions(permissions(), REQ_PERM);
+                            }
+                        })
+                        .show();
             }
+        }
+    }
+
+    private void openSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", getPackageName(), null)));
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!loaded && hasPermission()) {
+            load();
         }
     }
 
@@ -306,6 +341,7 @@ public class GalleryActivity extends Activity {
     }
 
     private void load() {
+        loaded = true;
         new Thread(new Runnable() {
             @Override
             public void run() {

@@ -598,5 +598,9 @@ final class LangMore {
                 "Este idioma aún no está traducido. Llega en una actualización.");
         es("بالتة بتتكلم عربي. تحب تغيّر اللغة؟",
                 "Paletta habla árabe. ¿Quieres otro idioma?");
+        es("افتح الإعدادات",
+                "Abrir los ajustes");
+        es("جرّب تاني",
+                "Reintentar");
     }
 }
