@@ -455,9 +455,9 @@ final class LangIt {
                 "Tema");
         it("ألوان الموبايل (Material You)",
                 "Colori del telefono (Material You)");
-        it("مفتوح",
+        it("شغّال",
                 "Attivo");
-        it("مقفول",
+        it("مطفي",
                 "Spento");
         it("ألوان الموبايل (Material You) محتاجة أندرويد ١٢ أو أحدث.",
                 "I colori del telefono (Material You) richiedono Android 12 o più recente.");
@@ -465,7 +465,7 @@ final class LangIt {
                 "Tecnico");
         it("قصّ الخلفية",
                 "Taglio dello sfondo");
-        it("مقفول — الصورة زي ما هي",
+        it("مطفي — الصورة زي ما هي",
                 "Spento — la foto com'è");
         it("خفيف — بيشيل الخلفية السادة",
                 "Leggero — toglie uno sfondo uniforme");

@@ -455,9 +455,9 @@ final class LangPt {
                 "Tema");
         pt("ألوان الموبايل (Material You)",
                 "Cores do telefone (Material You)");
-        pt("مفتوح",
+        pt("شغّال",
                 "Ligado");
-        pt("مقفول",
+        pt("مطفي",
                 "Desligado");
         pt("ألوان الموبايل (Material You) محتاجة أندرويد ١٢ أو أحدث.",
                 "As cores do telefone (Material You) precisam de Android 12 ou mais recente.");
@@ -465,7 +465,7 @@ final class LangPt {
                 "Técnico");
         pt("قصّ الخلفية",
                 "Corte do fundo");
-        pt("مقفول — الصورة زي ما هي",
+        pt("مطفي — الصورة زي ما هي",
                 "Desligado — a foto como está");
         pt("خفيف — بيشيل الخلفية السادة",
                 "Leve — tira um fundo liso");

@@ -455,9 +455,9 @@ final class LangDe {
                 "Design");
         de("ألوان الموبايل (Material You)",
                 "Handy-Farben (Material You)");
-        de("مفتوح",
+        de("شغّال",
                 "An");
-        de("مقفول",
+        de("مطفي",
                 "Aus");
         de("ألوان الموبايل (Material You) محتاجة أندرويد ١٢ أو أحدث.",
                 "Handy-Farben (Material You) brauchen Android 12 oder neuer.");
@@ -465,7 +465,7 @@ final class LangDe {
                 "Technisch");
         de("قصّ الخلفية",
                 "Hintergrund entfernen");
-        de("مقفول — الصورة زي ما هي",
+        de("مطفي — الصورة زي ما هي",
                 "Aus — das Bild bleibt, wie es ist");
         de("خفيف — بيشيل الخلفية السادة",
                 "Leicht — entfernt einen einfarbigen Hintergrund");

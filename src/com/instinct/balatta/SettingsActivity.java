@@ -20,6 +20,8 @@ import android.widget.TextView;
 public class SettingsActivity extends Activity {
 
     private LinearLayout column;
+    private ScrollView scroll;
+    private int keepScroll = -1;
     private String themeSignature;
 
     @Override
@@ -35,7 +37,27 @@ public class SettingsActivity extends Activity {
                 ? android.R.style.Theme_Material_NoActionBar
                 : android.R.style.Theme_Material_Light_NoActionBar);
         systemBars();
+        if (savedInstanceState != null) {
+            keepScroll = savedInstanceState.getInt("scrollY", -1);
+        }
         setContentView(build());
+        if (keepScroll > 0 && scroll != null) {
+            final int y = keepScroll;
+            scroll.post(new Runnable() {
+                @Override
+                public void run() {
+                    scroll.scrollTo(0, y);
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (scroll != null) {
+            outState.putInt("scrollY", scroll.getScrollY());
+        }
     }
 
     @Override
@@ -46,9 +68,24 @@ public class SettingsActivity extends Activity {
             return;
         }
         Ui.apply(this);
-        if (column != null) {
-            column.removeAllViews();
-            fill(column);
+        rebuildRows();
+    }
+
+    /** Rebuilds the rows in place, staying where he was instead of jumping back to the top. */
+    private void rebuildRows() {
+        if (column == null) {
+            return;
+        }
+        final int keep = scroll == null ? 0 : scroll.getScrollY();
+        column.removeAllViews();
+        fill(column);
+        if (scroll != null && keep > 0) {
+            scroll.post(new Runnable() {
+                @Override
+                public void run() {
+                    scroll.scrollTo(0, keep);
+                }
+            });
         }
     }
 
@@ -63,7 +100,7 @@ public class SettingsActivity extends Activity {
 
         Backdrop.attach(this, root);
 
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -131,7 +168,7 @@ public class SettingsActivity extends Activity {
             @Override
             public void onClick(View v) {
                 choose(Lang.t("قصّ الخلفية"),
-                        new String[]{Lang.t("مقفول — الصورة زي ما هي"), Lang.t("خفيف — بيشيل الخلفية السادة"),
+                        new String[]{Lang.t("مطفي — الصورة زي ما هي"), Lang.t("خفيف — بيشيل الخلفية السادة"),
                                 Lang.t("قوي — بيشيل خلفيات أغمق")},
                         new String[]{Prefs.CUTOUT_OFF, Prefs.CUTOUT_MEDIUM, Prefs.CUTOUT_STRONG},
                         Prefs.cutout(SettingsActivity.this), new Save() {
@@ -158,13 +195,13 @@ public class SettingsActivity extends Activity {
                         });
             }
         });
-        row(target, Lang.t("إطار أبيض حوالين الملصق"), Prefs.stroke(this) ? Lang.t("مفتوح") : Lang.t("مقفول"),
+        row(target, Lang.t("إطار أبيض حوالين الملصق"), Prefs.stroke(this) ? Lang.t("شغّال") : Lang.t("مطفي"),
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         Prefs.setStroke(SettingsActivity.this,
                                 !Prefs.stroke(SettingsActivity.this));
-                        recreate();
+                        rebuildRows();
                     }
                 });
         row(target, Lang.t("إيموجي الملصق الجديد"), emojiName(), new View.OnClickListener() {
@@ -283,7 +320,11 @@ public class SettingsActivity extends Activity {
             @Override
             public void onPick(int index) {
                 save.save(values[index]);
-                recreate();
+                if (Theme.signature(SettingsActivity.this).equals(themeSignature)) {
+                    rebuildRows();
+                } else {
+                    recreate();
+                }
             }
         });
     }
@@ -326,7 +367,7 @@ public class SettingsActivity extends Activity {
     private String cutoutName() {
         String value = Prefs.cutout(this);
         if (Prefs.CUTOUT_OFF.equals(value)) {
-            return Lang.t("مقفول");
+            return Lang.t("مطفي");
         }
         if (Prefs.CUTOUT_STRONG.equals(value)) {
             return Lang.t("قوي");

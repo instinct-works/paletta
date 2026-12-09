@@ -455,9 +455,9 @@ final class LangFr {
                 "Thème");
         fr("ألوان الموبايل (Material You)",
                 "Couleurs du téléphone (Material You)");
-        fr("مفتوح",
+        fr("شغّال",
                 "Activé");
-        fr("مقفول",
+        fr("مطفي",
                 "Désactivé");
         fr("ألوان الموبايل (Material You) محتاجة أندرويد ١٢ أو أحدث.",
                 "Les couleurs du téléphone (Material You) demandent Android 12 ou plus récent.");
@@ -465,7 +465,7 @@ final class LangFr {
                 "Technique");
         fr("قصّ الخلفية",
                 "Découpe du fond");
-        fr("مقفول — الصورة زي ما هي",
+        fr("مطفي — الصورة زي ما هي",
                 "Désactivé — la photo telle quelle");
         fr("خفيف — بيشيل الخلفية السادة",
                 "Léger — enlève un fond uni");

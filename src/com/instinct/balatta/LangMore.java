@@ -479,9 +479,9 @@ final class LangMore {
                 "Tema");
         es("ألوان الموبايل (Material You)",
                 "Colores del teléfono (Material You)");
-        es("مفتوح",
+        es("شغّال",
                 "Activado");
-        es("مقفول",
+        es("مطفي",
                 "Desactivado");
         es("ألوان الموبايل (Material You) محتاجة أندرويد ١٢ أو أحدث.",
                 "Los colores del teléfono (Material You) necesitan Android 12 o más nuevo.");
@@ -489,7 +489,7 @@ final class LangMore {
                 "Técnico");
         es("قصّ الخلفية",
                 "Recorte del fondo");
-        es("مقفول — الصورة زي ما هي",
+        es("مطفي — الصورة زي ما هي",
                 "Desactivado — la foto tal cual");
         es("خفيف — بيشيل الخلفية السادة",
                 "Ligero — quita un fondo liso");

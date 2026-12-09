@@ -342,13 +342,13 @@ final class Lang {
         m("الشكل", "Appearance");
         m("الثيم", "Theme");
         m("ألوان الموبايل (Material You)", "Phone colours (Material You)");
-        m("مفتوح", "On");
-        m("مقفول", "Off");
+        m("شغّال", "On");
+        m("مطفي", "Off");
         m("ألوان الموبايل (Material You) محتاجة أندرويد ١٢ أو أحدث.",
                 "Phone colours (Material You) need Android 12 or newer.");
         m("تقني", "Technical");
         m("قصّ الخلفية", "Background cut");
-        m("مقفول — الصورة زي ما هي", "Off — the picture as it is");
+        m("مطفي — الصورة زي ما هي", "Off — the picture as it is");
         m("خفيف — بيشيل الخلفية السادة", "Light — removes a flat background");
         m("قوي — بيشيل خلفيات أغمق", "Strong — removes darker backgrounds");
         m("مقاس صورة الحزمة ٩٦×٩٦ — ده المقاس اللي واتساب بيطلبه، ومش بيتغير.",

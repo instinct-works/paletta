@@ -40,6 +40,7 @@ final class Dialogs {
 
     /** A list of choices as matte rows, one of them marked as the current value. */
     static void choose(Context c, String title, String[] labels, int checked, final Picker picker) {
+        final Theme t = Theme.current(c).solid();
         final Dialog[] holder = new Dialog[1];
         LinearLayout column = new LinearLayout(c);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -49,12 +50,12 @@ final class Dialogs {
             row.setText(labels[i]);
             row.setTextSize(15);
             row.setTypeface(Ui.label());
-            row.setTextColor(Ui.theme.ink);
+            row.setTextColor(t.ink);
             row.setPadding(Ui.dp(c, 16), Ui.dp(c, 14), Ui.dp(c, 16), Ui.dp(c, 14));
             row.setBackground(i == checked
-                    ? Ui.matteOutline(Ui.theme.field, Ui.theme.accent, Ui.dp(c, 16),
+                    ? Ui.matteOutline(t.field, t.accent, Ui.dp(c, 16),
                     Math.max(2, Ui.dp(c, 1.5f)))
-                    : Ui.matte(Ui.theme.field, Ui.dp(c, 16)));
+                    : Ui.matte(t.field, Ui.dp(c, 16)));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = Ui.dp(c, 8);
@@ -99,7 +100,8 @@ final class Dialogs {
 
         Builder(Context c) {
             this.c = c;
-            this.t = Theme.current(c);
+            // a dialog has nothing behind it, so its panel has to be readable on its own
+            this.t = Theme.current(c).solid();
         }
 
         Builder title(String value) {
@@ -230,6 +232,13 @@ final class Dialogs {
                 window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
             }
             dialog.show();
+            // some phones drop the dim when the window is transparent, so set it again now
+            Window shown = dialog.getWindow();
+            if (shown != null) {
+                WindowManager.LayoutParams params = shown.getAttributes();
+                params.dimAmount = 0.62f;
+                shown.setAttributes(params);
+            }
             return dialog;
         }
 

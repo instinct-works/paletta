@@ -98,6 +98,31 @@ final class Theme {
                 t.accent, t.onAccent, t.accent2, t.outline, t.hairline);
     }
 
+    /**
+     * The same palette with the glass taken off. A dialog is its own little window with no
+     * painting behind it, so anything translucent there turns into text floating over the
+     * screen underneath: these surfaces are made solid by laying them on the page colour.
+     */
+    Theme solid() {
+        int page = bg;
+        int solidCard = over(card, page);
+        return new Theme(dark, bg, scrim, solidCard, over(field, solidCard), ink, inkSoft, muted,
+                accent, onAccent, accent2, outline, hairline);
+    }
+
+    /** Puts a see-through colour on top of a solid one. */
+    private static int over(int front, int back) {
+        int a = (front >>> 24) & 0xFF;
+        if (a == 0xFF) {
+            return front;
+        }
+        float f = a / 255f;
+        int r = Math.round(((front >> 16) & 0xFF) * f + ((back >> 16) & 0xFF) * (1f - f));
+        int g = Math.round(((front >> 8) & 0xFF) * f + ((back >> 8) & 0xFF) * (1f - f));
+        int b = Math.round((front & 0xFF) * f + (back & 0xFF) * (1f - f));
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
     private static int alpha(int color, int a) {
         return (color & 0x00FFFFFF) | (a << 24);
     }
