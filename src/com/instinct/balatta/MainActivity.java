@@ -276,10 +276,19 @@ public class MainActivity extends Activity {
         markParams.setMarginEnd(Ui.dp(this, 10));
         row.addView(mark, markParams);
 
+        // the title and its line sit on a soft plate the size of the words, so they read over a
+        // pale painting as well as a dark one, and no bar runs across the top of the screen
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        row.addView(titles, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        int platePad = Ui.dp(this, 10);
+        titles.setPadding(platePad, Ui.dp(this, 6), platePad, Ui.dp(this, 8));
+        int plate = Ui.theme.dark ? Ui.theme.card : ((Ui.theme.card & 0x00FFFFFF) | 0xE6000000);
+        titles.setBackground(Ui.matte(plate, Ui.dp(this, 18)));
+        row.addView(titles, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        View spacer = new View(this);
+        row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
 
         TextView title = new TextView(this);
         title.setText(Lang.t("بالتة"));
