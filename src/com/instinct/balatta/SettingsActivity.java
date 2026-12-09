@@ -297,6 +297,7 @@ public class SettingsActivity extends Activity {
         current.setText(value);
         current.setTextSize(12);
         current.setTextColor(Ui.theme.inkSoft);
+        Ui.emojiSpans(this, current);
         card.addView(current);
 
         target.addView(card);

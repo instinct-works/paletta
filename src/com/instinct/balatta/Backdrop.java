@@ -21,11 +21,11 @@ final class Backdrop {
 
     static final String PAINT = "paint";
     static final String NIGHT = "night";
-    static final String OCHRE = "ochre";
+    static final String BOREAS = "boreas";
     static final String OXBLOOD = "oxblood";
     static final String PHOTO = "photo";
 
-    static final String[] KEYS = {PAINT, NIGHT, OCHRE, OXBLOOD, PHOTO};
+    static final String[] KEYS = {PAINT, BOREAS, NIGHT, OXBLOOD, PHOTO};
 
     private Backdrop() {
     }
@@ -34,8 +34,8 @@ final class Backdrop {
         if (NIGHT.equals(key)) {
             return R.drawable.bg_night;
         }
-        if (OCHRE.equals(key)) {
-            return R.drawable.bg_ochre;
+        if (BOREAS.equals(key)) {
+            return R.drawable.bg_boreas;
         }
         if (OXBLOOD.equals(key)) {
             return R.drawable.bg_oxblood;
@@ -47,8 +47,8 @@ final class Backdrop {
         if (NIGHT.equals(key)) {
             return Lang.t("ليل");
         }
-        if (OCHRE.equals(key)) {
-            return Lang.t("ذهبي");
+        if (BOREAS.equals(key)) {
+            return Lang.t("سماء");
         }
         if (OXBLOOD.equals(key)) {
             return Lang.t("عنّابي");

@@ -675,5 +675,17 @@ final class LangDe {
                 "Sticker");
         de("عام",
                 "Allgemein");
+        de("من صورة... لملصق",
+                "Vom Foto... zum Sticker");
+        de("أنشئ الحزمة",
+                "Paket erstellen");
+        de("شكل الإيموجي",
+                "Emoji-Stil");
+        de("عادي",
+                "Normal");
+        de("قديم",
+                "Alt");
+        de("الشكل ده بيبان في كل حتة جوه بالتة. اللي بيتبعت لواتساب وتيليجرام وسيجنال هو نفس الحرف، وكل تطبيق بيرسمه بطريقته.",
+                "Das ändert nur, wie Emoji in der App aussehen. An WhatsApp, Telegram und Signal geht dasselbe Zeichen, und jede App zeichnet es auf ihre Art.");
     }
 }

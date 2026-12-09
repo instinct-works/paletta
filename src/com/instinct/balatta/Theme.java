@@ -82,8 +82,8 @@ final class Theme {
             field = alpha(t.dark ? 0xFF1C1A22 : 0xFF3A342C, 0xB4);
             scrim = 0x8A;
         } else {
-            card = alpha(t.card, 0xD9);
-            field = alpha(t.field, 0xC0);
+            card = alpha(t.card, t.dark ? 0xD9 : 0xF7);
+            field = alpha(t.field, t.dark ? 0xC0 : 0xF2);
             scrim = t.dark ? 0x66 : 0x4D;
         }
         int ink = t.ink;
@@ -160,24 +160,26 @@ final class Theme {
     static String signature(Context c) {
         return Prefs.theme(c) + "|" + Prefs.materialYou(c) + "|" + isDark(c)
                 + "|" + Prefs.language(c) + "|" + Prefs.glass(c)
-                + "|" + Prefs.glassStyle(c) + "|" + Prefs.backdrop(c);
+                + "|" + Prefs.glassStyle(c) + "|" + Prefs.backdrop(c)
+                + "|" + Prefs.emojiStyle(c);
     }
 
-    /** Paper, charcoal ink, teal and violet. */
+    /** Cream paper, warm brown ink, and one gold accent, like the approved mockups. */
     static Theme light() {
         return new Theme(false,
-                0xFFE9E0D0, 0xE8E9E0D0, 0xFFF7F0E5, 0xFFDED3C0,
-                0xFF343D39, 0xFF6B6257, 0xFF8C8377,
-                0xFF3D5A56, 0xFFF7F0E5, 0xFF4A3E61,
-                0x552A2420, 0x332A2420);
+                0xFFF1E4D2, 0xE8F1E4D2, 0xFFFAF2E5, 0xFFF0E3CF,
+                0xFF4A2318, 0xFF7C5A48, 0xFFA0846F,
+                0xFFDFA033, 0xFF3A1B12, 0xFFDFA033,
+                0x334A2318, 0x224A2318);
     }
 
+    /** The painting seen through dark glass: warm cream type, the same gold accent. */
     static Theme dark() {
         return new Theme(true,
-                0xFF17151A, 0xE817151A, 0xFF221F27, 0xFF2C2833,
-                0xFFEFE7D9, 0xFFB3A99E, 0xFF837A73,
-                0xFF6E9A92, 0xFF14121A, 0xFF9A8BB4,
-                0x55EFE7D9, 0x33EFE7D9);
+                0xFF14090A, 0xCC14090A, 0xFF2A1613, 0xFF3A231D,
+                0xFFF7EADB, 0xFFE0C7B2, 0xFFB09480,
+                0xFFE5A63C, 0xFF2A1610, 0xFFE5A63C,
+                0x44F7EADB, 0x22F7EADB);
     }
 
     private static Theme materialYou(Context c, boolean dark) {

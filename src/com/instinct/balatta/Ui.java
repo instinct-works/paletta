@@ -3,18 +3,136 @@ package com.instinct.balatta;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextPaint;
+import android.text.style.CharacterStyle;
 import android.util.TypedValue;
+import android.widget.TextView;
 
 /** Colours, type and matte shapes. The palette itself lives in Theme. */
 final class Ui {
 
     static Theme theme = Theme.light();
 
+    private static Typeface displayFace;
+    private static Typeface labelFace;
+    private static Typeface bodyFace;
+    private static Typeface oldEmojiFace;
+
     private Ui() {
     }
 
     static void apply(Context c) {
         theme = Theme.current(c);
+        if (bodyFace == null) {
+            displayFace = asset(c, "fonts/Alexandria-700.ttf", Typeface.DEFAULT_BOLD);
+            labelFace = asset(c, "fonts/Alexandria-500.ttf", Typeface.DEFAULT_BOLD);
+            bodyFace = asset(c, "fonts/Alexandria-400.ttf", Typeface.DEFAULT);
+        }
+    }
+
+    private static Typeface asset(Context c, String path, Typeface fallback) {
+        try {
+            return Typeface.createFromAsset(c.getAssets(), path);
+        } catch (Exception ex) {
+            return fallback;
+        }
+    }
+
+    /** Alexandria, shipped with the app: it draws Arabic and Latin the same way. */
+    static Typeface display() {
+        return displayFace == null ? Typeface.create("serif", Typeface.BOLD) : displayFace;
+    }
+
+    static Typeface label() {
+        return labelFace == null ? Typeface.DEFAULT_BOLD : labelFace;
+    }
+
+    static Typeface body() {
+        return bodyFace == null ? Typeface.DEFAULT : bodyFace;
+    }
+
+    /**
+     * The emoji face: null means the phone's own emoji. The old style is the blob set, and it
+     * only changes the drawing, never the character, so the tag we hand to WhatsApp stays the
+     * real Unicode emoji.
+     */
+    static Typeface emoji(Context c) {
+        if (!Prefs.EMOJI_STYLE_OLD.equals(Prefs.emojiStyle(c))) {
+            return null;
+        }
+        if (oldEmojiFace == null) {
+            oldEmojiFace = asset(c, "fonts/Blobmoji.ttf", null);
+        }
+        return oldEmojiFace;
+    }
+
+    /** For a view that draws nothing but emoji. */
+    static void emojiFace(Context c, TextView view) {
+        Typeface face = emoji(c);
+        if (face != null) {
+            view.setTypeface(face);
+        }
+    }
+
+    /** For a label that mixes words and emoji: only the emoji are redrawn. */
+    static void emojiSpans(Context c, TextView view) {
+        final Typeface face = emoji(c);
+        CharSequence text = view.getText();
+        if (face == null || text == null || text.length() == 0) {
+            return;
+        }
+        SpannableString out = new SpannableString(text);
+        int i = 0;
+        while (i < out.length()) {
+            int cp = Character.codePointAt(out, i);
+            int size = Character.charCount(cp);
+            if (isEmoji(cp)) {
+                int start = i;
+                int end = i + size;
+                // keep a joined sequence together: ZWJ, skin tones, keycaps and flags
+                while (end < out.length()) {
+                    int next = Character.codePointAt(out, end);
+                    int nextSize = Character.charCount(next);
+                    if (next == 0x200D || next == 0xFE0F || next == 0x20E3
+                            || (next >= 0x1F3FB && next <= 0x1F3FF)
+                            || (next >= 0xE0020 && next <= 0xE007F)
+                            || (next >= 0x1F1E6 && next <= 0x1F1FF)) {
+                        end += nextSize;
+                    } else {
+                        break;
+                    }
+                }
+                out.setSpan(new FaceSpan(face), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                i = end;
+            } else {
+                i += size;
+            }
+        }
+        view.setText(out);
+    }
+
+    private static boolean isEmoji(int cp) {
+        return (cp >= 0x1F000 && cp <= 0x1FAFF)
+                || (cp >= 0x2600 && cp <= 0x27BF)
+                || (cp >= 0x2B00 && cp <= 0x2BFF)
+                || (cp >= 0x2190 && cp <= 0x21FF)
+                || (cp >= 0x1F1E6 && cp <= 0x1F1FF)
+                || cp == 0x2764 || cp == 0x2728 || cp == 0x2615 || cp == 0x2B50 || cp == 0x26A1;
+    }
+
+    private static final class FaceSpan extends CharacterStyle {
+        private final Typeface face;
+
+        FaceSpan(Typeface face) {
+            this.face = face;
+        }
+
+        @Override
+        public void updateDrawState(TextPaint paint) {
+            paint.setTypeface(face);
+        }
     }
 
     static int dp(Context c, float v) {
@@ -30,21 +148,21 @@ final class Ui {
         return d;
     }
 
+    /** An empty box drawn as a dashed outline, for the "add pictures" tile. */
+    static GradientDrawable dashed(int strokeColor, int radiusPx, int strokePx, int dashPx,
+                                   int gapPx) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setColor(0);
+        d.setCornerRadius(radiusPx);
+        d.setStroke(strokePx, strokeColor, dashPx, gapPx);
+        return d;
+    }
+
     static GradientDrawable matteOutline(int fill, int strokeColor, int radiusPx, int strokePx) {
         GradientDrawable d = matte(fill, radiusPx);
         d.setStroke(strokePx, strokeColor);
         return d;
     }
 
-    static Typeface display() {
-        return Typeface.create("serif", Typeface.BOLD);
-    }
-
-    static Typeface label() {
-        return Typeface.create("sans-serif-medium", Typeface.NORMAL);
-    }
-
-    static Typeface body() {
-        return Typeface.create("sans-serif", Typeface.NORMAL);
-    }
 }

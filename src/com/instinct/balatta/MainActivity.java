@@ -22,6 +22,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.GridView;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -44,14 +45,15 @@ public class MainActivity extends Activity {
     private PackStore pack;
     private EditText titleInput;
     private EditText authorInput;
-    private GridLayout grid;
+    private LinearLayout grid;
     private TextView count;
+    private TextView stripHint;
+    private FrameLayout wordmarkSlot;
     private TextView progress;
     private TextView status;
     private TextView whatsappState;
     private TextView telegramState;
     private TextView signalState;
-    private TextView bottomAction;
     private String themeSignature;
     private boolean busy;
 
@@ -110,87 +112,102 @@ public class MainActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setLayoutDirection(Lang.rtl(this)
                 ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-
         Backdrop.attach(this, root);
-
-        // The list and the bottom action are two rows of one column, so the button can never
-        // land on top of the cards above it.
-        LinearLayout shell = new LinearLayout(this);
-        shell.setOrientation(LinearLayout.VERTICAL);
-        root.addView(shell, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
-        int pad = Ui.dp(this, 20);
-        column.setPadding(pad, Ui.dp(this, 26), pad, Ui.dp(this, 24));
+        int pad = Ui.dp(this, 18);
+        column.setPadding(pad, Ui.dp(this, 18), pad, Ui.dp(this, 30));
         scroll.addView(column, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        shell.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        Inset.pad(scroll, 0, 0, 0, 0);
 
         column.addView(buildHeader());
 
-        // 1 — pictures
-        column.addView(sectionHeader(Lang.t("١"), Lang.t("اختار صورك")));
-        column.addView(buildGrid(), blockWrap());
-        count = new TextView(this);
-        count.setTextSize(12);
-        count.setTextColor(Ui.theme.inkSoft);
-        count.setPadding(0, Ui.dp(this, 8), 0, 0);
-        column.addView(count);
+        // 1 — the pictures: one card, a strip of squares, and a dashed tile to add more
+        LinearLayout pictures = card();
+        count = countView();
+        pictures.addView(cardHead("1", Lang.t("اختار صورك"), count));
+        pictures.addView(photoStrip());
+
+        stripHint = new TextView(this);
+        stripHint.setTextSize(11);
+        stripHint.setTextColor(Ui.theme.muted);
+        stripHint.setPadding(0, Ui.dp(this, 10), 0, 0);
+        String tapHint = Lang.t(" · دوس على الصورة تغيّر إيموجيها، ودوس على \u2715 تشيلها").trim();
+        if (tapHint.startsWith("·")) {
+            tapHint = tapHint.substring(1).trim();
+        }
+        stripHint.setText(tapHint);
+        pictures.addView(stripHint);
+
         progress = new TextView(this);
         progress.setTextSize(12);
         progress.setTextColor(Ui.theme.accent);
         progress.setPadding(0, Ui.dp(this, 6), 0, 0);
         progress.setVisibility(View.GONE);
-        column.addView(progress);
+        pictures.addView(progress);
+        column.addView(pictures);
 
-        // 2 — one pack
-        column.addView(sectionHeader(Lang.t("٢"), Lang.t("اعمل حزمة واحدة")));
-        column.addView(fieldLabel(Lang.t("اسم الحزمة")));
+        // 2 — one pack: the name it carries
+        LinearLayout packCard = card();
+        packCard.addView(cardHead("2", Lang.t("اعمل حزمة واحدة"), null));
+        packCard.addView(fieldLabel(Lang.t("اسم الحزمة")));
         titleInput = input(Lang.t("مثال: ستيكرز الشلة"));
         titleInput.setText(pack.title);
-        column.addView(titleInput);
-        column.addView(fieldLabel(Lang.t("الاسم اللي يتكتب تحت الحزمة")));
+        packCard.addView(titleInput);
+        packCard.addView(fieldLabel(Lang.t("الاسم اللي يتكتب تحت الحزمة")));
         authorInput = input(Lang.t("اسمك أو اسم الشلة"));
         authorInput.setText(pack.author);
-        column.addView(authorInput);
-        column.addView(primaryButton(Lang.t("أنشئ حزمة الملصقات"), Ui.theme.accent, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                createPack();
-            }
-        }), topGap(16));
+        packCard.addView(authorInput);
 
-        // 3 — share
-        column.addView(sectionHeader(Lang.t("٣"), Lang.t("شارك")));
-        column.addView(shareCard(Lang.t("واتساب"), Lang.t("الحزمة بتتقرأ من التطبيق على تليفونك، من غير رفع."),
-                Lang.t("أضِف على واتساب"), new View.OnClickListener() {
+        LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 50));
+        makeParams.topMargin = Ui.dp(this, 14);
+        packCard.addView(primaryButton(Lang.t("أنشئ الحزمة"), Ui.theme.accent,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        createPack();
+                    }
+                }), makeParams);
+        column.addView(packCard);
+
+        // 3 — share: one card, three rows
+        LinearLayout share = card();
+        share.addView(cardHead("3", Lang.t("شارك"), null));
+
+        share.addView(shareRow(Lang.t("واتساب"),
+                Lang.t("الحزمة بتتقرأ من التطبيق على تليفونك، من غير رفع."),
+                R.drawable.ic_share_whatsapp, 1, new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         addToWhatsApp();
                     }
-                }, 1));
-
-        column.addView(shareCard(Lang.t("تيليجرام"), Lang.t("تيليجرام بيعمل الحزمة في حسابك بعد ما تأكد."),
-                Lang.t("أرسِل لتليجرام"), new View.OnClickListener() {
+                }));
+        share.addView(hairline());
+        share.addView(shareRow(Lang.t("تيليجرام"),
+                Lang.t("تيليجرام بيعمل الحزمة في حسابك بعد ما تأكد."),
+                R.drawable.ic_share_telegram, 2, new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         sendToTelegram();
                     }
-                }, 2));
-
-        LinearLayout signalCard = shareCard(Lang.t("سيجنال"),
+                }));
+        share.addView(hairline());
+        share.addView(shareRow(Lang.t("سيجنال"),
                 Lang.t("سيجنال مفيش فيه رفع من التليفون. التطبيق بيجهّزلك الحزمة جاهزة للكمبيوتر."),
-                Lang.t("جهّز حزمة سيجنال"), new View.OnClickListener() {
+                R.drawable.ic_share_signal, 3, new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         exportSignal();
                     }
-                }, 3);
+                }));
+
         TextView signalSteps = linkText(Lang.t("الخطوات وليه لازم كمبيوتر"));
         signalSteps.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -198,46 +215,45 @@ public class MainActivity extends Activity {
                 showSignalSteps();
             }
         });
-        signalCard.addView(signalSteps);
-        column.addView(signalCard);
+        share.addView(signalSteps);
+        column.addView(share);
 
         status = new TextView(this);
         status.setTextSize(12);
         status.setTextColor(Ui.theme.inkSoft);
-        status.setPadding(0, Ui.dp(this, 16), 0, Ui.dp(this, 12));
+        status.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 10));
         column.addView(status);
 
-        View rule = new View(this);
-        rule.setBackgroundColor(Ui.theme.hairline);
-        column.addView(rule, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 0.6f))));
-
-        TextView footer = new TextView(this);
-        footer.setText(Lang.t("الصور بتفضل على تليفونك. لما تبعتهم لتليجرام بنفسك بيوصلوا تيليجرام، ")
-                + Lang.t("وغير كده مفيش سيرفر ومفيش حساب."));
-        footer.setTextSize(11);
-        footer.setTextColor(Ui.theme.inkSoft);
-        footer.setPadding(0, Ui.dp(this, 12), 0, 0);
-        column.addView(footer);
-
-        // fixed bottom action
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.VERTICAL);
-        bar.setPadding(pad, Ui.dp(this, 10), pad, Ui.dp(this, 14));
-        bar.setBackgroundColor(Ui.theme.scrim);
-        bottomAction = primaryButton(Lang.t("أضف صور"), Ui.theme.accent, new View.OnClickListener() {
+        // the plain button that closes the column: no floating bar over the cards
+        TextView addMore = new TextView(this);
+        addMore.setText(Lang.t("أضف صور"));
+        addMore.setTextSize(15);
+        addMore.setTypeface(Ui.label());
+        addMore.setTextColor(Ui.theme.ink);
+        addMore.setGravity(Gravity.CENTER);
+        addMore.setBackground(Ui.matteOutline(0x00000000, Ui.theme.outline, Ui.dp(this, 16),
+                Math.max(1, Ui.dp(this, 1))));
+        addMore.setClickable(true);
+        addMore.setFocusable(true);
+        addMore.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                nextStep();
+                pickImages();
             }
         });
-        bar.addView(bottomAction, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 56)));
-        shell.addView(bar, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 50));
+        addParams.topMargin = Ui.dp(this, 8);
+        column.addView(addMore, addParams);
 
-        // clear of the status bar, the navigation bar and any cutout
-        Inset.pad(shell, 0, 0, 0, 0);
+        TextView small = new TextView(this);
+        small.setText(Lang.t("الصور بتفضل على تليفونك. لما تبعتهم لتليجرام بنفسك بيوصلوا تيليجرام، ")
+                + Lang.t("وغير كده مفيش سيرفر ومفيش حساب."));
+        small.setTextSize(11);
+        small.setTextColor(Ui.theme.muted);
+        small.setPadding(0, Ui.dp(this, 12), 0, 0);
+        column.addView(small);
+
         return root;
     }
 
@@ -245,12 +261,13 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, 0, 0, Ui.dp(this, 16));
 
         ImageView mark = new ImageView(this);
-        mark.setImageResource(R.drawable.logo_mark);
+        mark.setImageResource(R.drawable.ic_header_mark);
         mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(
-                Ui.dp(this, 46), Ui.dp(this, 46));
+                Ui.dp(this, 40), Ui.dp(this, 40));
         markParams.setMarginEnd(Ui.dp(this, 10));
         row.addView(mark, markParams);
 
@@ -261,17 +278,24 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(Lang.t("بالتة"));
-        title.setTextSize(38);
+        title.setTextSize(30);
         title.setTypeface(Ui.display());
         title.setTextColor(Ui.theme.ink);
         titles.addView(title);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText(Lang.t("ستوديو ستيكرز — واتساب · تليجرام · سيجنال"));
+        subtitle.setText(Lang.t("من صورة... لملصق"));
         subtitle.setTextSize(12);
         subtitle.setTextColor(Ui.theme.inkSoft);
-        subtitle.setPadding(0, Ui.dp(this, 1), 0, Ui.dp(this, 6));
+        subtitle.setPadding(0, Ui.dp(this, 1), 0, 0);
         titles.addView(subtitle);
+
+        // the painted wordmark lands in this slot when it arrives; the plain title is not
+        // stretched to stand in for it, so the header keeps its shape either way
+        wordmarkSlot = new FrameLayout(this);
+        wordmarkSlot.setVisibility(View.GONE);
+        titles.addView(wordmarkSlot, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView clearButton = new TextView(this);
         clearButton.setText(Lang.t("مسح"));
@@ -280,8 +304,8 @@ public class MainActivity extends Activity {
         clearButton.setTextColor(Ui.theme.inkSoft);
         clearButton.setGravity(Gravity.CENTER);
         clearButton.setBackground(Ui.matteOutline(Ui.theme.card, Ui.theme.outline,
-                Ui.dp(this, 18), Math.max(1, Ui.dp(this, 1))));
-        clearButton.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), 0);
+                Ui.dp(this, 16), Math.max(1, Ui.dp(this, 1))));
+        clearButton.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
         clearButton.setClickable(true);
         clearButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -290,17 +314,18 @@ public class MainActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 40));
-        clearParams.setMarginEnd(Ui.dp(this, 8));
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 36));
+        clearParams.setMarginStart(Ui.dp(this, 6));
         row.addView(clearButton, clearParams);
 
         TextView gear = new TextView(this);
         gear.setText("⚙");
-        gear.setTextSize(20);
+        gear.setTextSize(19);
         gear.setTextColor(Ui.theme.ink);
         gear.setGravity(Gravity.CENTER);
         gear.setBackground(Ui.matteOutline(Ui.theme.card, Ui.theme.outline, Ui.dp(this, 18),
                 Math.max(1, Ui.dp(this, 1))));
+        Ui.emojiFace(this, gear);
         gear.setClickable(true);
         gear.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -311,79 +336,151 @@ public class MainActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams gearParams = new LinearLayout.LayoutParams(
-                Ui.dp(this, 40), Ui.dp(this, 40));
+                Ui.dp(this, 36), Ui.dp(this, 36));
+        gearParams.setMarginStart(Ui.dp(this, 6));
         row.addView(gear, gearParams);
         return row;
     }
 
-    private View sectionHeader(String number, String title) {
+    // ------------------------------------------------------------------ cards
+
+    private LinearLayout card() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 22)));
+        int p = Ui.dp(this, 16);
+        card.setPadding(p, p, p, p);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = Ui.dp(this, 14);
+        card.setLayoutParams(params);
+        return card;
+    }
+
+    /** A gold number, the card's name, and whatever sits at the far end of the row. */
+    private View cardHead(String number, String title, View trailing) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, Ui.dp(this, 24), 0, Ui.dp(this, 10));
+        row.setPadding(0, 0, 0, Ui.dp(this, 12));
 
         TextView badge = new TextView(this);
         badge.setText(number);
-        badge.setTextSize(13);
+        badge.setTextSize(12);
         badge.setTypeface(Ui.label());
         badge.setTextColor(Ui.theme.onAccent);
         badge.setGravity(Gravity.CENTER);
-        badge.setBackground(Ui.matte(Ui.theme.accent, Ui.dp(this, 13)));
+        badge.setBackground(Ui.matte(Ui.theme.accent, Ui.dp(this, 12)));
         LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(
-                Ui.dp(this, 26), Ui.dp(this, 26));
-        badgeParams.setMarginEnd(Ui.dp(this, 10));
+                Ui.dp(this, 24), Ui.dp(this, 24));
+        badgeParams.setMarginEnd(Ui.dp(this, 9));
         row.addView(badge, badgeParams);
 
         TextView label = new TextView(this);
         label.setText(title);
-        label.setTextSize(20);
+        label.setTextSize(19);
         label.setTypeface(Ui.display());
         label.setTextColor(Ui.theme.ink);
-        row.addView(label);
+        row.addView(label, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (trailing != null) {
+            row.addView(trailing);
+        }
         return row;
     }
 
-    private LinearLayout shareCard(String name, String line, String action,
-                           View.OnClickListener listener, final int which) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 16)));
-        card.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardParams.bottomMargin = Ui.dp(this, 10);
-        card.setLayoutParams(cardParams);
+    private TextView countView() {
+        TextView view = new TextView(this);
+        view.setTextSize(11);
+        view.setTypeface(Ui.label());
+        view.setTextColor(Ui.theme.muted);
+        return view;
+    }
 
-        LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
+    private View photoStrip() {
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.HORIZONTAL);
+        scroll.addView(grid, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return scroll;
+    }
+
+    private View hairline() {
+        View line = new View(this);
+        line.setBackgroundColor(Ui.theme.hairline);
+        line.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 1))));
+        return line;
+    }
+
+    /** One sharing app: round icon, its name and one line, and a chevron at the far end. */
+    private View shareRow(String name, String line, int iconRes, final int which,
+                          View.OnClickListener listener) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, Ui.dp(this, 11), 0, Ui.dp(this, 11));
+        row.setClickable(true);
+        row.setOnClickListener(listener);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(Ui.theme.ink);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int box = Ui.dp(this, 40);
+        int inset = Ui.dp(this, 10);
+        icon.setPadding(inset, inset, inset, inset);
+        icon.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 20)));
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(box, box);
+        iconParams.setMarginEnd(Ui.dp(this, 10));
+        row.addView(icon, iconParams);
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        row.addView(texts, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        LinearLayout nameRow = new LinearLayout(this);
+        nameRow.setOrientation(LinearLayout.HORIZONTAL);
+        nameRow.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
         title.setText(name);
-        title.setTextSize(16);
+        title.setTextSize(15);
         title.setTypeface(Ui.label());
         title.setTextColor(Ui.theme.ink);
-        head.addView(title, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        nameRow.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView state = new TextView(this);
-        state.setTextSize(11);
-        state.setTextColor(Ui.theme.muted);
-        head.addView(state);
-        card.addView(head);
+        state.setTextSize(10.5f);
+        state.setTextColor(Ui.theme.accent2);
+        LinearLayout.LayoutParams stateParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        stateParams.setMarginStart(Ui.dp(this, 8));
+        nameRow.addView(state, stateParams);
+        texts.addView(nameRow);
 
-        TextView subtitle = new TextView(this);
-        subtitle.setText(line);
-        subtitle.setTextSize(12);
-        subtitle.setTextColor(Ui.theme.inkSoft);
-        subtitle.setPadding(0, Ui.dp(this, 3), 0, Ui.dp(this, 10));
-        card.addView(subtitle);
+        TextView note = new TextView(this);
+        note.setText(line);
+        note.setTextSize(11.5f);
+        note.setTextColor(Ui.theme.inkSoft);
+        note.setPadding(0, Ui.dp(this, 2), 0, 0);
+        texts.addView(note);
 
-        TextView button = primaryButton(action, which == 3 ? Ui.theme.muted : Ui.theme.accent,
-                listener);
-        button.setTextSize(15);
-        card.addView(button, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48)));
+        TextView chevron = new TextView(this);
+        chevron.setText("\u2039");
+        chevron.setTextDirection(View.TEXT_DIRECTION_LTR);
+        chevron.setTextSize(20);
+        chevron.setTextColor(Ui.theme.muted);
+        chevron.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams chevronParams = new LinearLayout.LayoutParams(
+                Ui.dp(this, 14), ViewGroup.LayoutParams.WRAP_CONTENT);
+        chevronParams.setMarginStart(Ui.dp(this, 8));
+        row.addView(chevron, chevronParams);
 
         if (which == 1) {
             whatsappState = state;
@@ -392,7 +489,7 @@ public class MainActivity extends Activity {
         } else {
             signalState = state;
         }
-        return card;
+        return row;
     }
 
     private TextView fieldLabel(String text) {
@@ -401,32 +498,24 @@ public class MainActivity extends Activity {
         view.setTextSize(12);
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.inkSoft);
-        view.setLetterSpacing(0.06f);
-        view.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 6));
+        view.setLetterSpacing(0.04f);
+        view.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
         return view;
     }
 
     private EditText input(String hint) {
         EditText view = new EditText(this);
         view.setHint(hint);
-        view.setTextSize(16);
+        view.setTextSize(15);
         view.setTypeface(Ui.body());
         view.setTextColor(Ui.theme.ink);
         view.setHintTextColor(Ui.theme.muted);
-        view.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 12)));
+        view.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 14)));
         view.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
         view.setSingleLine(true);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = Ui.dp(this, 6);
-        view.setLayoutParams(params);
+        view.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return view;
-    }
-
-    private View buildGrid() {
-        grid = new GridLayout(this);
-        grid.setColumnCount(3);
-        return grid;
     }
 
     private TextView primaryButton(String text, int color, View.OnClickListener listener) {
@@ -449,21 +538,9 @@ public class MainActivity extends Activity {
         view.setTextSize(12);
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.accent2);
-        view.setPadding(0, Ui.dp(this, 10), 0, 0);
+        view.setPadding(0, Ui.dp(this, 12), 0, 0);
         view.setClickable(true);
         return view;
-    }
-
-    private LinearLayout.LayoutParams blockWrap() {
-        return new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-    }
-
-    private LinearLayout.LayoutParams topGap(int dp) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 56));
-        params.topMargin = Ui.dp(this, dp);
-        return params;
     }
 
     // ---------------------------------------------------------------- render
@@ -472,7 +549,6 @@ public class MainActivity extends Activity {
         renderGrid();
         renderCount();
         renderStates();
-        updateBottomAction();
     }
 
     private void renderGrid() {
@@ -480,22 +556,37 @@ public class MainActivity extends Activity {
             return;
         }
         grid.removeAllViews();
-        int gap = Ui.dp(this, 8);
-        int width = getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 40);
-        int cell = (width - gap * 2) / 3;
+        int gap = Ui.dp(this, 7);
+        int cell = Ui.dp(this, 80);
+
+        TextView add = new TextView(this);
+        add.setText("+");
+        add.setTextSize(26);
+        add.setTextColor(Ui.theme.inkSoft);
+        add.setGravity(Gravity.CENTER);
+        add.setBackground(Ui.dashed(Ui.theme.muted, Ui.dp(this, 16),
+                Math.max(1, Ui.dp(this, 1.2f)), Ui.dp(this, 4), Ui.dp(this, 4)));
+        LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(cell, cell);
+        addParams.setMarginEnd(gap);
+        add.setLayoutParams(addParams);
+        add.setClickable(true);
+        add.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pickImages();
+            }
+        });
 
         for (int i = 0; i < pack.stickers.size(); i++) {
             final int index = i;
             FrameLayout holder = new FrameLayout(this);
-            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-            params.width = cell;
-            params.height = cell;
-            params.setMargins(0, 0, gap, gap);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(cell, cell);
+            params.setMarginEnd(gap);
             holder.setLayoutParams(params);
 
             ImageView image = new ImageView(this);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            image.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 12)));
+            image.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 16)));
             File file = PackStore.file(this, pack.stickers.get(i));
             if (file.exists()) {
                 image.setImageBitmap(BitmapFactory.decodeFile(file.getAbsolutePath()));
@@ -522,6 +613,7 @@ public class MainActivity extends Activity {
             emojiBadge.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 11)));
             emojiBadge.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
             emojiBadge.setClickable(true);
+            Ui.emojiFace(this, emojiBadge);
             FrameLayout.LayoutParams emojiParams = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 22));
             emojiParams.gravity = Gravity.BOTTOM | Gravity.START;
@@ -556,35 +648,17 @@ public class MainActivity extends Activity {
             holder.addView(badge, badgeParams);
             grid.addView(holder);
         }
-
-        TextView add = new TextView(this);
-        add.setText("+");
-        add.setTextSize(28);
-        add.setTextColor(Ui.theme.ink);
-        add.setGravity(Gravity.CENTER);
-        add.setBackground(Ui.matteOutline(Ui.theme.card, Ui.theme.outline, Ui.dp(this, 12),
-                Math.max(1, Ui.dp(this, 1))));
-        GridLayout.LayoutParams addParams = new GridLayout.LayoutParams();
-        addParams.width = cell;
-        addParams.height = cell;
-        addParams.setMargins(0, 0, gap, gap);
-        add.setLayoutParams(addParams);
-        add.setClickable(true);
-        add.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                pickImages();
-            }
-        });
+        // the dashed tile closes the strip, so the newest picture sits next to it
         grid.addView(add);
     }
 
     private void renderCount() {
-        if (count == null) {
-            return;
+        if (count != null) {
+            count.setText(pack.stickers.size() + " " + Lang.t("صور"));
         }
-        count.setText(pack.stickers.size() + Lang.t(" من ") + PackStore.MAX_STICKERS
-                + Lang.t(" · دوس على الصورة تغيّر إيموجيها، ودوس على \u2715 تشيلها"));
+        if (stripHint != null) {
+            stripHint.setVisibility(pack.stickers.isEmpty() ? View.GONE : View.VISIBLE);
+        }
     }
 
     private void renderStates() {
@@ -600,35 +674,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void updateBottomAction() {
-        if (bottomAction == null) {
-            return;
-        }
-        if (pack.stickers.isEmpty()) {
-            bottomAction.setText(Lang.t("أضف صور"));
-        } else if (!PackCheck.problems(this).isEmpty()) {
-            bottomAction.setText(Lang.t("كمّل الحزمة"));
-        } else {
-            bottomAction.setText(Lang.t("أضِف على واتساب"));
-        }
-    }
-
     private void setStatus(String text) {
         if (status != null) {
             status.setText(text);
         }
-    }
-
-    private void nextStep() {
-        if (pack.stickers.isEmpty()) {
-            pickImages();
-            return;
-        }
-        if (!PackCheck.problems(this).isEmpty()) {
-            createPack();
-            return;
-        }
-        addToWhatsApp();
     }
 
     /** Wipes the pack from the main screen, with a tick to stop it asking every time. */
@@ -991,7 +1040,6 @@ public class MainActivity extends Activity {
         if (problems.isEmpty()) {
             setStatus(Lang.t("الحزمة جاهزة: ") + PackCheck.summary(this));
             renderStates();
-            updateBottomAction();
             return;
         }
         Dialogs.build(this)

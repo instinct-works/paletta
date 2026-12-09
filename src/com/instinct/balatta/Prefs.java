@@ -20,6 +20,10 @@ final class Prefs {
     private static final String KEY_BACKDROP = "backdrop";
     private static final String KEY_GLASS_STYLE = "glass_style";
     private static final String KEY_ICON = "icon";
+    private static final String KEY_EMOJI_STYLE = "emoji_style";
+
+    static final String EMOJI_STYLE_NORMAL = "normal";
+    static final String EMOJI_STYLE_OLD = "old";
 
     static final String THEME_SYSTEM = "system";
     static final String THEME_LIGHT = "light";
@@ -89,6 +93,14 @@ final class Prefs {
 
     static void setIcon(Context c, String value) {
         prefs(c).edit().putString(KEY_ICON, value).apply();
+    }
+
+    static String emojiStyle(Context c) {
+        return prefs(c).getString(KEY_EMOJI_STYLE, EMOJI_STYLE_NORMAL);
+    }
+
+    static void setEmojiStyle(Context c, String value) {
+        prefs(c).edit().putString(KEY_EMOJI_STYLE, value).apply();
     }
 
     static String emojiMode(Context c) {

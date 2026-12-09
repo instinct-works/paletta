@@ -92,6 +92,7 @@ public class AppearanceActivity extends Activity {
         target.addView(modeCard());
         target.addView(backgroundCard());
         target.addView(glassCard());
+        target.addView(emojiCard());
         target.addView(iconCard());
 
         TextView footer = new TextView(this);
@@ -135,6 +136,58 @@ public class AppearanceActivity extends Activity {
         });
         row.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
         return row;
+    }
+
+    // ------------------------------------------------------------------ emoji style
+
+    private View emojiCard() {
+        LinearLayout card = card();
+        card.addView(cardTitle(Lang.t("شكل الإيموجي")));
+        card.addView(cardNote(Lang.t(
+                "الشكل ده بيبان في كل حتة جوه بالتة. اللي بيتبعت لواتساب وتيليجرام وسيجنال هو نفس الحرف، وكل تطبيق بيرسمه بطريقته.")));
+
+        TextView sample = new TextView(this);
+        sample.setText("\uD83D\uDE00 \uD83D\uDE02 \uD83E\uDD70 \uD83D\uDC4D \uD83D\uDD25 \uD83C\uDF89");
+        sample.setTextSize(22);
+        sample.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 10));
+        Ui.emojiFace(this, sample);
+        card.addView(sample);
+
+        LinearLayout segment = new LinearLayout(this);
+        segment.setOrientation(LinearLayout.HORIZONTAL);
+        segment.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 14)));
+        int gap = Ui.dp(this, 3);
+        segment.setPadding(gap, gap, gap, gap);
+
+        String current = Prefs.emojiStyle(this);
+        segment.addView(emojiSegment(Lang.t("عادي"), Prefs.EMOJI_STYLE_NORMAL,
+                Prefs.EMOJI_STYLE_NORMAL.equals(current)));
+        segment.addView(emojiSegment(Lang.t("قديم"), Prefs.EMOJI_STYLE_OLD,
+                Prefs.EMOJI_STYLE_OLD.equals(current)));
+        card.addView(segment);
+        return card;
+    }
+
+    private View emojiSegment(String label, final String style, boolean selected) {
+        TextView view = new TextView(this);
+        view.setText(label);
+        view.setTextSize(14);
+        view.setTypeface(Ui.label());
+        view.setGravity(Gravity.CENTER);
+        view.setTextColor(selected ? Ui.theme.onAccent : Ui.theme.inkSoft);
+        view.setBackground(Ui.matte(selected ? Ui.theme.accent : 0x00000000, Ui.dp(this, 12)));
+        view.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 10));
+        view.setClickable(true);
+        view.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Prefs.setEmojiStyle(AppearanceActivity.this, style);
+                recreate();
+            }
+        });
+        view.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return view;
     }
 
     // ------------------------------------------------------------------ cards
@@ -321,7 +374,7 @@ public class AppearanceActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         String chosen = Prefs.backdrop(this);
-        String[] keys = {Backdrop.PAINT, Backdrop.NIGHT, Backdrop.OCHRE, Backdrop.OXBLOOD};
+        String[] keys = {Backdrop.PAINT, Backdrop.BOREAS, Backdrop.NIGHT, Backdrop.OXBLOOD};
         for (final String key : keys) {
             ImageView image = new ImageView(this);
             Backdrop.thumbnail(this, image, key);

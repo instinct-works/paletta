@@ -699,5 +699,17 @@ final class LangMore {
                 "Stickers");
         es("عام",
                 "General");
+        es("من صورة... لملصق",
+                "De una foto... a un sticker");
+        es("أنشئ الحزمة",
+                "Crear el paquete");
+        es("شكل الإيموجي",
+                "Estilo de emoji");
+        es("عادي",
+                "Normal");
+        es("قديم",
+                "Antiguo");
+        es("الشكل ده بيبان في كل حتة جوه بالتة. اللي بيتبعت لواتساب وتيليجرام وسيجنال هو نفس الحرف، وكل تطبيق بيرسمه بطريقته.",
+                "Esto solo cambia cómo se ven los emoji dentro de la app. Lo que se envía a WhatsApp, Telegram y Signal es el mismo carácter, y cada app lo dibuja a su manera.");
     }
 }

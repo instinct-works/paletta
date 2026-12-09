@@ -78,6 +78,7 @@ final class EmojiGrid extends BaseAdapter {
         cell.setTextSize(24);
         cell.setGravity(Gravity.CENTER);
         cell.setPadding(0, Ui.dp(c, 6), 0, Ui.dp(c, 6));
+        Ui.emojiFace(c, cell);
         return cell;
     }
 }
