@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -90,10 +91,24 @@ final class Backdrop {
         root.addView(image, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        View scrim = new View(activity);
-        scrim.setBackgroundColor(Ui.theme.scrim);
-        root.addView(scrim, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (!Ui.theme.dark) {
+            // light mode is the same painting under a cream wash: heavy at the top and at the
+            // bottom so the header and the closing button read, thinner through the middle
+            View wash = new View(activity);
+            GradientDrawable cream = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0xE0F5EEE5, 0x8CF5EEE5, 0xD6F5EEE5});
+            wash.setBackground(cream);
+            root.addView(wash, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else if (PHOTO.equals(key)) {
+            // the painting is dark enough on its own; his own picture may not be, so it keeps
+            // a veil under the cream type
+            View veil = new View(activity);
+            veil.setBackgroundColor(0x73000000);
+            root.addView(veil, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
     }
 
     /** A small version of the same backdrop, for the thumbnail row. */

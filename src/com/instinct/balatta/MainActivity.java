@@ -134,20 +134,10 @@ public class MainActivity extends Activity {
         pictures.addView(cardHead("1", Lang.t("اختار صورك"), count));
         pictures.addView(photoStrip());
 
-        stripHint = new TextView(this);
-        stripHint.setTextSize(11);
-        stripHint.setTextColor(Ui.theme.muted);
-        stripHint.setPadding(0, Ui.dp(this, 10), 0, 0);
-        String tapHint = Lang.t(" · دوس على الصورة تغيّر إيموجيها، ودوس على \u2715 تشيلها").trim();
-        if (tapHint.startsWith("·")) {
-            tapHint = tapHint.substring(1).trim();
-        }
-        stripHint.setText(tapHint);
-        pictures.addView(stripHint);
 
         progress = new TextView(this);
         progress.setTextSize(12);
-        progress.setTextColor(Ui.theme.accent);
+        progress.setTextColor(Ui.theme.inkSoft);
         progress.setPadding(0, Ui.dp(this, 6), 0, 0);
         progress.setVisibility(View.GONE);
         pictures.addView(progress);
@@ -218,32 +208,21 @@ public class MainActivity extends Activity {
         share.addView(signalSteps);
         column.addView(share);
 
-        // the closing strip gets a surface of its own: the note and the plain button are the
-        // last thing on the screen, and neither may sit straight on the painting
-        LinearLayout closing = card();
-
+        // the column ends here: the plain outlined button, no card and no note under it
         status = new TextView(this);
         status.setTextSize(12);
         status.setTextColor(Ui.theme.inkSoft);
-        status.setPadding(0, 0, 0, Ui.dp(this, 8));
+        status.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 6));
         status.setVisibility(View.GONE);
-        closing.addView(status);
+        column.addView(status);
 
-        TextView small = new TextView(this);
-        small.setText(Lang.t("الصور بتفضل على تليفونك. لما تبعتهم لتليجرام بنفسك بيوصلوا تيليجرام، ")
-                + Lang.t("وغير كده مفيش سيرفر ومفيش حساب."));
-        small.setTextSize(11);
-        small.setTextColor(Ui.theme.muted);
-        closing.addView(small);
-
-        // the plain button that closes the column: no floating bar over the cards
         TextView addMore = new TextView(this);
         addMore.setText(Lang.t("أضف صور"));
         addMore.setTextSize(15);
         addMore.setTypeface(Ui.label());
         addMore.setTextColor(Ui.theme.ink);
         addMore.setGravity(Gravity.CENTER);
-        addMore.setBackground(Ui.matteOutline(Ui.theme.field, Ui.theme.outline, Ui.dp(this, 16),
+        addMore.setBackground(Ui.matteOutline(Ui.theme.card, Ui.theme.outline, Ui.dp(this, 14),
                 Math.max(1, Ui.dp(this, 1))));
         addMore.setClickable(true);
         addMore.setFocusable(true);
@@ -254,10 +233,9 @@ public class MainActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 50));
-        addParams.topMargin = Ui.dp(this, 12);
-        closing.addView(addMore, addParams);
-        column.addView(closing);
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
+        addParams.topMargin = Ui.dp(this, 4);
+        column.addView(addMore, addParams);
 
         return root;
     }
@@ -276,14 +254,9 @@ public class MainActivity extends Activity {
         markParams.setMarginEnd(Ui.dp(this, 10));
         row.addView(mark, markParams);
 
-        // the title and its line sit on a soft plate the size of the words, so they read over a
-        // pale painting as well as a dark one, and no bar runs across the top of the screen
+        // the title and its line sit straight on the painting, level with the round mark
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        int platePad = Ui.dp(this, 10);
-        titles.setPadding(platePad, Ui.dp(this, 6), platePad, Ui.dp(this, 8));
-        int plate = Ui.theme.dark ? Ui.theme.card : ((Ui.theme.card & 0x00FFFFFF) | 0xE6000000);
-        titles.setBackground(Ui.matte(plate, Ui.dp(this, 18)));
         row.addView(titles, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -292,7 +265,7 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(Lang.t("بالتة"));
-        title.setTextSize(30);
+        title.setTextSize(34);
         title.setTypeface(Ui.display());
         title.setTextColor(Ui.theme.ink);
         titles.addView(title);
@@ -361,12 +334,12 @@ public class MainActivity extends Activity {
     private LinearLayout card() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 22)));
-        int p = Ui.dp(this, 16);
+        card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 14)));
+        int p = Ui.dp(this, 12);
         card.setPadding(p, p, p, p);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = Ui.dp(this, 14);
+        params.bottomMargin = Ui.dp(this, 30);
         card.setLayoutParams(params);
         return card;
     }
@@ -471,7 +444,7 @@ public class MainActivity extends Activity {
 
         TextView state = new TextView(this);
         state.setTextSize(10.5f);
-        state.setTextColor(Ui.theme.accent2);
+        state.setTextColor(Ui.theme.inkSoft);
         LinearLayout.LayoutParams stateParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         stateParams.setMarginStart(Ui.dp(this, 8));
@@ -539,7 +512,8 @@ public class MainActivity extends Activity {
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.onAccent);
         view.setGravity(Gravity.CENTER);
-        view.setBackground(Ui.matte(color, Ui.dp(this, 16)));
+        view.setBackground(color == Ui.theme.accent ? Ui.gold(Ui.dp(this, 12))
+                : Ui.matte(color, Ui.dp(this, 12)));
         view.setClickable(true);
         view.setFocusable(true);
         view.setOnClickListener(listener);
@@ -551,7 +525,7 @@ public class MainActivity extends Activity {
         view.setText(text);
         view.setTextSize(12);
         view.setTypeface(Ui.label());
-        view.setTextColor(Ui.theme.accent2);
+        view.setTextColor(Ui.theme.inkSoft);
         view.setPadding(0, Ui.dp(this, 12), 0, 0);
         view.setClickable(true);
         return view;
@@ -570,8 +544,8 @@ public class MainActivity extends Activity {
             return;
         }
         grid.removeAllViews();
-        int gap = Ui.dp(this, 7);
-        int cell = Ui.dp(this, 80);
+        int gap = Ui.dp(this, 4);
+        int cell = Ui.dp(this, 86);
 
         TextView add = new TextView(this);
         add.setText("+");

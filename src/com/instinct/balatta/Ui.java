@@ -159,6 +159,15 @@ final class Ui {
         return d;
     }
 
+    /** The create button: the gold runs from bright at the top to deep at the bottom. */
+    static GradientDrawable gold(int radiusPx) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFFF4B12A, 0xFFD98F0F});
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setCornerRadius(radiusPx);
+        return d;
+    }
+
     static GradientDrawable matteOutline(int fill, int strokeColor, int radiusPx, int strokePx) {
         GradientDrawable d = matte(fill, radiusPx);
         d.setStroke(strokePx, strokeColor);

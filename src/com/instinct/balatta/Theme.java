@@ -167,10 +167,10 @@ final class Theme {
     /** Cream paper, warm brown ink, and one gold accent, like the approved mockups. */
     static Theme light() {
         return new Theme(false,
-                0xFFF1E4D2, 0xE8F1E4D2, 0xFFFAF2E5, 0xFFF0E3CF,
+                0xFFF1E4D2, 0xE8F1E4D2, 0xFFFBF5EA, 0xFFEDE2CF,
                 0xFF4A2318, 0xFF7C5A48, 0xFFA0846F,
-                0xFFDFA033, 0xFF3A1B12, 0xFFDFA033,
-                0x334A2318, 0x224A2318);
+                0xFFE39C1E, 0xFF3A1B12, 0xFFE39C1E,
+                0x554A2318, 0x2A4A2318);
     }
 
     /** The painting seen through dark glass: warm cream type, the same gold accent. */
