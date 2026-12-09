@@ -23,7 +23,7 @@ final class LangIt {
     }
 
     static {
-        it("تأطير الصورة",
+        it("ظبّط الصورة",
                 "Inquadra la foto");
         it("اسحب الصورة عشان تحدد الجزء اللي هيبقى ستيكر، وقرّب بإصبعين.",
                 "Trascina la foto per scegliere la parte che diventa lo sticker, e pizzica per ingrandire.");
@@ -161,7 +161,7 @@ final class LangIt {
                 "Tutti e 30 sono occupati. Togline uno prima di aggiungere.");
         it("مش قادر أفتح الاستوديو.",
                 "Non riesco ad aprire la galleria.");
-        it("التأطير اتظبط.",
+        it("الصورة اتظبطت.",
                 "Inquadratura salvata.");
         it("تمت الإضافة",
                 "Aggiunto");
@@ -307,8 +307,6 @@ final class LangIt {
                 "Emoji cambiato.");
         it("صورة ",
                 "Foto ");
-        it("تأطير",
-                "Inquadra");
         it("شيل الصورة",
                 "Togli la foto");
         it("سيجنال عايز ستيكر متحرك بصيغة APNG، ودي مش مدعومة لسه. اعمله من الصور.",

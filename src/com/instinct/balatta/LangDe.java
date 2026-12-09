@@ -23,7 +23,7 @@ final class LangDe {
     }
 
     static {
-        de("تأطير الصورة",
+        de("ظبّط الصورة",
                 "Bild zuschneiden");
         de("اسحب الصورة عشان تحدد الجزء اللي هيبقى ستيكر، وقرّب بإصبعين.",
                 "Zieh das Bild, um den Teil für den Sticker zu wählen, und zoom mit zwei Fingern.");
@@ -161,7 +161,7 @@ final class LangDe {
                 "Alle 30 sind belegt. Entferne eines, bevor du hinzufügst.");
         de("مش قادر أفتح الاستوديو.",
                 "Ich komme nicht in die Galerie.");
-        de("التأطير اتظبط.",
+        de("الصورة اتظبطت.",
                 "Zuschnitt gespeichert.");
         de("تمت الإضافة",
                 "Hinzugefügt");
@@ -307,8 +307,6 @@ final class LangDe {
                 "Emoji geändert.");
         de("صورة ",
                 "Bild ");
-        de("تأطير",
-                "Zuschneiden");
         de("شيل الصورة",
                 "Foto entfernen");
         de("سيجنال عايز ستيكر متحرك بصيغة APNG، ودي مش مدعومة لسه. اعمله من الصور.",

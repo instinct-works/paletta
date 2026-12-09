@@ -502,9 +502,29 @@ public class MainActivity extends Activity {
             holder.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
+                    openCrop(index);
+                }
+            });
+
+            // the emoji sits on the picture as a badge; tapping it opens the emoji sheet
+            TextView emojiBadge = new TextView(this);
+            emojiBadge.setText(i < pack.emojis.size() ? pack.emojis.get(i) : "");
+            emojiBadge.setTextSize(12);
+            emojiBadge.setGravity(Gravity.CENTER);
+            emojiBadge.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 11)));
+            emojiBadge.setClickable(true);
+            FrameLayout.LayoutParams emojiParams = new FrameLayout.LayoutParams(
+                    Ui.dp(this, 22), Ui.dp(this, 22));
+            emojiParams.gravity = Gravity.BOTTOM | Gravity.START;
+            emojiParams.bottomMargin = Ui.dp(this, 4);
+            emojiParams.setMarginStart(Ui.dp(this, 4));
+            emojiBadge.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
                     showEmojiDialog(index);
                 }
             });
+            holder.addView(emojiBadge, emojiParams);
 
             TextView badge = new TextView(this);
             badge.setText("\u2715");
@@ -727,7 +747,7 @@ public class MainActivity extends Activity {
             pack = PackStore.load(this);
             renderAll();
             if (resultCode == RESULT_OK) {
-                setStatus(Lang.t("التأطير اتظبط."));
+                setStatus(Lang.t("الصورة اتظبطت."));
             }
             return;
         }
@@ -1079,6 +1099,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** The framing lives on the picture itself, so any sticker can be adjusted from the grid. */
+    private void openCrop(int index) {
+        if (index < 0 || index >= pack.sources.size() || pack.sources.get(index) == null
+                || pack.sources.get(index).isEmpty()) {
+            showEmojiDialog(index);
+            return;
+        }
+        Intent intent = new Intent(this, CropActivity.class);
+        intent.putExtra("index", index);
+        startActivityForResult(intent, REQ_CROP);
+    }
+
     private void showEmojiDialog(final int index) {
         if (index < 0 || index >= pack.stickers.size()) {
             return;
@@ -1132,30 +1164,12 @@ public class MainActivity extends Activity {
         }
         column.addView(emojiGrid);
 
-        boolean hasSource = index < pack.sources.size()
-                && pack.sources.get(index) != null
-                && !pack.sources.get(index).isEmpty();
         Dialogs.Builder builder = Dialogs.build(this)
                 .sheet()
                 .title(Lang.t("صورة ") + (index + 1))
                 .content(column)
                 .scroll();
-        if (hasSource) {
-            builder.positive(Lang.t("تأطير"), new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Intent intent = new Intent(MainActivity.this, CropActivity.class);
-                    intent.putExtra("index", index);
-                    startActivityForResult(intent, REQ_CROP);
-                }
-            });
-        }
-        builder.neutral(Lang.t("شيل الصورة"), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                confirmRemove(index);
-            }
-        }).negative(Lang.t("إلغاء"), null);
+        builder.positive(Lang.t("تمام"), null);
         holder[0] = builder.show();
     }
 

@@ -23,7 +23,7 @@ final class LangPt {
     }
 
     static {
-        pt("تأطير الصورة",
+        pt("ظبّط الصورة",
                 "Enquadrar a foto");
         pt("اسحب الصورة عشان تحدد الجزء اللي هيبقى ستيكر، وقرّب بإصبعين.",
                 "Arrasta a foto para escolher a parte que vira o sticker, e belisca para ampliar.");
@@ -161,7 +161,7 @@ final class LangPt {
                 "Os 30 estão usados. Tira um antes de adicionar.");
         pt("مش قادر أفتح الاستوديو.",
                 "Não consigo abrir a galeria.");
-        pt("التأطير اتظبط.",
+        pt("الصورة اتظبطت.",
                 "Enquadramento guardado.");
         pt("تمت الإضافة",
                 "Adicionado");
@@ -307,8 +307,6 @@ final class LangPt {
                 "Emoji mudado.");
         pt("صورة ",
                 "Foto ");
-        pt("تأطير",
-                "Enquadrar");
         pt("شيل الصورة",
                 "Tirar a foto");
         pt("سيجنال عايز ستيكر متحرك بصيغة APNG، ودي مش مدعومة لسه. اعمله من الصور.",

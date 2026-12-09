@@ -47,7 +47,7 @@ final class LangMore {
     }
 
     static {
-        es("تأطير الصورة",
+        es("ظبّط الصورة",
                 "Encuadrar la foto");
         es("اسحب الصورة عشان تحدد الجزء اللي هيبقى ستيكر، وقرّب بإصبعين.",
                 "Arrastra la foto para elegir la parte que será el sticker, y pellizca para acercar.");
@@ -185,7 +185,7 @@ final class LangMore {
                 "Los 30 están usados. Quita uno antes de añadir.");
         es("مش قادر أفتح الاستوديو.",
                 "No puedo abrir la galería.");
-        es("التأطير اتظبط.",
+        es("الصورة اتظبطت.",
                 "Encuadre guardado.");
         es("تمت الإضافة",
                 "Añadido");
@@ -331,8 +331,6 @@ final class LangMore {
                 "Emoji cambiado.");
         es("صورة ",
                 "Foto ");
-        es("تأطير",
-                "Encuadrar");
         es("شيل الصورة",
                 "Quitar la foto");
         es("سيجنال عايز ستيكر متحرك بصيغة APNG، ودي مش مدعومة لسه. اعمله من الصور.",

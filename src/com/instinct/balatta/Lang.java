@@ -71,7 +71,7 @@ final class Lang {
     }
 
     static {
-        m("تأطير الصورة", "Frame the picture");
+        m("ظبّط الصورة", "Adjust the picture");
         m("اسحب الصورة عشان تحدد الجزء اللي هيبقى ستيكر، وقرّب بإصبعين.",
                 "Drag the picture to choose the part that becomes the sticker, and pinch to zoom.");
         m("المربع ده هو اللي هيتبعت. الأصل محفوظ على تليفونك.",
@@ -154,7 +154,7 @@ final class Lang {
         m("خلصت الـ٣٠ صورة. شيل واحدة قبل ما تضيف.",
                 "All 30 are used. Remove one before adding.");
         m("مش قادر أفتح الاستوديو.", "I cannot open the gallery.");
-        m("التأطير اتظبط.", "Framing updated.");
+        m("الصورة اتظبطت.", "Picture adjusted.");
         m("تمت الإضافة", "Added");
         m("اتضافت على واتساب. افتح واتساب واختارها من الستيكرز.",
                 "Added to WhatsApp. Open WhatsApp and pick it from the stickers.");
@@ -247,7 +247,6 @@ final class Lang {
                 "The emoji is what people search in WhatsApp. Pick one:");
         m("الإيموجي اتغير.", "Emoji changed.");
         m("صورة ", "Picture ");
-        m("تأطير", "Frame");
         m("شيل الصورة", "Remove");
         m("سيجنال عايز ستيكر متحرك بصيغة APNG، ودي مش مدعومة لسه. اعمله من الصور.",
                 "Signal wants animated stickers as APNG, which is not supported yet. Make it from pictures.");

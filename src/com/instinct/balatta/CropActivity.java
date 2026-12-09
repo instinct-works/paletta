@@ -115,7 +115,7 @@ public class CropActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText(Lang.t("تأطير الصورة"));
+        title.setText(Lang.t("ظبّط الصورة"));
         title.setTextSize(28);
         title.setTypeface(Ui.display());
         title.setTextColor(Ui.theme.ink);

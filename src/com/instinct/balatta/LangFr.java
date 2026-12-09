@@ -23,7 +23,7 @@ final class LangFr {
     }
 
     static {
-        fr("تأطير الصورة",
+        fr("ظبّط الصورة",
                 "Cadrer la photo");
         fr("اسحب الصورة عشان تحدد الجزء اللي هيبقى ستيكر، وقرّب بإصبعين.",
                 "Fais glisser la photo pour choisir la partie qui devient le sticker, et pince pour zoomer.");
@@ -161,7 +161,7 @@ final class LangFr {
                 "Les 30 sont pris. Retires-en un avant d'ajouter.");
         fr("مش قادر أفتح الاستوديو.",
                 "Je n'arrive pas à ouvrir la galerie.");
-        fr("التأطير اتظبط.",
+        fr("الصورة اتظبطت.",
                 "Cadrage mis à jour.");
         fr("تمت الإضافة",
                 "Ajoutée");
@@ -307,8 +307,6 @@ final class LangFr {
                 "Emoji changé.");
         fr("صورة ",
                 "Photo ");
-        fr("تأطير",
-                "Cadre");
         fr("شيل الصورة",
                 "Retirer");
         fr("سيجنال عايز ستيكر متحرك بصيغة APNG، ودي مش مدعومة لسه. اعمله من الصور.",
