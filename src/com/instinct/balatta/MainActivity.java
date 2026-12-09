@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
 
         TextView addMore = new TextView(this);
         addMore.setText(Lang.t("أضف صور"));
-        addMore.setTextSize(15);
+        addMore.setTextSize(13.5f);
         addMore.setTypeface(Ui.label());
         addMore.setTextColor(Ui.theme.ink);
         addMore.setGravity(Gravity.CENTER);
@@ -244,7 +244,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, 0, 0, Ui.dp(this, 40));
+        row.setPadding(0, 0, 0, Ui.dp(this, 46));
 
         ImageView mark = new ImageView(this);
         mark.setImageResource(R.drawable.ic_header_mark);
@@ -265,7 +265,7 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(Lang.t("بالتة"));
-        title.setTextSize(34);
+        title.setTextSize(30);
         title.setTypeface(Ui.display());
         title.setTextColor(Ui.theme.ink);
         titles.addView(title);
@@ -353,11 +353,11 @@ public class MainActivity extends Activity {
 
         TextView badge = new TextView(this);
         badge.setText(number);
-        badge.setTextSize(12);
+        badge.setTextSize(11);
         badge.setTypeface(Ui.label());
         badge.setTextColor(Ui.theme.onAccent);
         badge.setGravity(Gravity.CENTER);
-        badge.setBackground(Ui.matte(Ui.theme.accent, Ui.dp(this, 12)));
+        badge.setBackground(Ui.matte(Ui.theme.accent, Ui.dp(this, 11)));
         LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(
                 Ui.dp(this, 24), Ui.dp(this, 24));
         badgeParams.setMarginEnd(Ui.dp(this, 9));
@@ -365,7 +365,7 @@ public class MainActivity extends Activity {
 
         TextView label = new TextView(this);
         label.setText(title);
-        label.setTextSize(19);
+        label.setTextSize(17);
         label.setTypeface(Ui.display());
         label.setTextColor(Ui.theme.ink);
         row.addView(label, new LinearLayout.LayoutParams(0,
@@ -379,7 +379,7 @@ public class MainActivity extends Activity {
 
     private TextView countView() {
         TextView view = new TextView(this);
-        view.setTextSize(11);
+        view.setTextSize(10);
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.muted);
         return view;
@@ -436,14 +436,14 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(name);
-        title.setTextSize(15);
+        title.setTextSize(13.5f);
         title.setTypeface(Ui.label());
         title.setTextColor(Ui.theme.ink);
         nameRow.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView state = new TextView(this);
-        state.setTextSize(10.5f);
+        state.setTextSize(10f);
         state.setTextColor(Ui.theme.inkSoft);
         LinearLayout.LayoutParams stateParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -453,7 +453,7 @@ public class MainActivity extends Activity {
 
         TextView note = new TextView(this);
         note.setText(line);
-        note.setTextSize(11.5f);
+        note.setTextSize(10.5f);
         note.setTextColor(Ui.theme.inkSoft);
         note.setPadding(0, Ui.dp(this, 2), 0, 0);
         texts.addView(note);
@@ -482,7 +482,7 @@ public class MainActivity extends Activity {
     private TextView fieldLabel(String text) {
         TextView view = new TextView(this);
         view.setText(text);
-        view.setTextSize(12);
+        view.setTextSize(11);
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.inkSoft);
         view.setLetterSpacing(0.04f);
@@ -493,7 +493,7 @@ public class MainActivity extends Activity {
     private EditText input(String hint) {
         EditText view = new EditText(this);
         view.setHint(hint);
-        view.setTextSize(15);
+        view.setTextSize(13.5f);
         view.setTypeface(Ui.body());
         view.setTextColor(Ui.theme.ink);
         view.setHintTextColor(Ui.theme.muted);
@@ -508,7 +508,7 @@ public class MainActivity extends Activity {
     private TextView primaryButton(String text, int color, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(text);
-        view.setTextSize(16);
+        view.setTextSize(14.5f);
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.onAccent);
         view.setGravity(Gravity.CENTER);
@@ -523,7 +523,7 @@ public class MainActivity extends Activity {
     private TextView linkText(String text) {
         TextView view = new TextView(this);
         view.setText(text);
-        view.setTextSize(12);
+        view.setTextSize(11);
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.inkSoft);
         view.setPadding(0, Ui.dp(this, 12), 0, 0);

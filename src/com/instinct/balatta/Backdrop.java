@@ -97,7 +97,7 @@ final class Backdrop {
             View wash = new View(activity);
             GradientDrawable cream = new GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xE0F5EEE5, 0x8CF5EEE5, 0xD6F5EEE5});
+                    new int[]{0xF0F5EEE5, 0x8CF5EEE5, 0xE6F5EEE5});
             wash.setBackground(cream);
             root.addView(wash, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
