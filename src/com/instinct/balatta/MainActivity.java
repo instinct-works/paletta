@@ -244,7 +244,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, 0, 0, Ui.dp(this, 16));
+        row.setPadding(0, 0, 0, Ui.dp(this, 40));
 
         ImageView mark = new ImageView(this);
         mark.setImageResource(R.drawable.ic_header_mark);
@@ -339,7 +339,7 @@ public class MainActivity extends Activity {
         card.setPadding(p, p, p, p);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = Ui.dp(this, 30);
+        params.bottomMargin = Ui.dp(this, 56);
         card.setLayoutParams(params);
         return card;
     }
@@ -587,6 +587,14 @@ public class MainActivity extends Activity {
                     openCrop(index);
                 }
             });
+            // the emoji badge is invisible until he picks one, so a long press is the way in
+            holder.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    showEmojiDialog(index);
+                    return true;
+                }
+            });
 
             // his emojis sit on the picture as a badge; tapping it opens the picker
             TextView emojiBadge = new TextView(this);
@@ -596,6 +604,8 @@ public class MainActivity extends Activity {
                 chosenNow.append(chosenEmoji.get(e));
             }
             emojiBadge.setText(chosenNow.toString());
+            // nothing chosen yet: no empty pill sitting on the picture
+            emojiBadge.setVisibility(chosenNow.length() == 0 ? View.GONE : View.VISIBLE);
             emojiBadge.setTextSize(11);
             emojiBadge.setGravity(Gravity.CENTER);
             emojiBadge.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 11)));
