@@ -461,12 +461,13 @@ public class MainActivity extends Activity {
         TextView chevron = new TextView(this);
         chevron.setText("\u2039");
         chevron.setTextDirection(View.TEXT_DIRECTION_LTR);
-        chevron.setTextSize(20);
+        chevron.setTextSize(22);
         chevron.setTextColor(Ui.theme.muted);
         chevron.setGravity(Gravity.CENTER);
+        chevron.setIncludeFontPadding(false);
         LinearLayout.LayoutParams chevronParams = new LinearLayout.LayoutParams(
-                Ui.dp(this, 14), ViewGroup.LayoutParams.WRAP_CONTENT);
-        chevronParams.setMarginStart(Ui.dp(this, 8));
+                Ui.dp(this, 24), Ui.dp(this, 32));
+        chevronParams.setMarginStart(Ui.dp(this, 10));
         row.addView(chevron, chevronParams);
 
         if (which == 1) {

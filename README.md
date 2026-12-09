@@ -34,4 +34,4 @@ aapt2 compile / link, then javac, then d8, then zipalign and apksigner
 
 ## Licence
 
-MIT. See LICENSE.
+GNU General Public License v3.0 or later. See LICENSE.

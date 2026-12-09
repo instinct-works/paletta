@@ -101,13 +101,25 @@ final class Backdrop {
             wash.setBackground(cream);
             root.addView(wash, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        } else if (PHOTO.equals(key)) {
-            // the painting is dark enough on its own; his own picture may not be, so it keeps
-            // a veil under the cream type
+        } else {
+            // dark: a soft veil at the top only, strongest at the very top and gone by the
+            // first card, so the title and its line read at a glance on bright paint
             View veil = new View(activity);
-            veil.setBackgroundColor(0x73000000);
-            root.addView(veil, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            GradientDrawable shade = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0xC2000000, 0x00000000});
+            veil.setBackground(shade);
+            FrameLayout.LayoutParams veilParams = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 200));
+            veilParams.gravity = android.view.Gravity.TOP;
+            root.addView(veil, veilParams);
+            if (PHOTO.equals(key)) {
+                // his own picture can be bright anywhere, so it keeps a full veil as well
+                View flat = new View(activity);
+                flat.setBackgroundColor(0x59000000);
+                root.addView(flat, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            }
         }
     }
 
