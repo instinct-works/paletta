@@ -107,7 +107,7 @@ final class Backdrop {
             View veil = new View(activity);
             GradientDrawable shade = new GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xC2000000, 0x00000000});
+                    new int[]{0xD8000000, 0x00000000});
             veil.setBackground(shade);
             FrameLayout.LayoutParams veilParams = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 200));
