@@ -218,11 +218,23 @@ public class MainActivity extends Activity {
         share.addView(signalSteps);
         column.addView(share);
 
+        // the closing strip gets a surface of its own: the note and the plain button are the
+        // last thing on the screen, and neither may sit straight on the painting
+        LinearLayout closing = card();
+
         status = new TextView(this);
         status.setTextSize(12);
         status.setTextColor(Ui.theme.inkSoft);
-        status.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 10));
-        column.addView(status);
+        status.setPadding(0, 0, 0, Ui.dp(this, 8));
+        status.setVisibility(View.GONE);
+        closing.addView(status);
+
+        TextView small = new TextView(this);
+        small.setText(Lang.t("الصور بتفضل على تليفونك. لما تبعتهم لتليجرام بنفسك بيوصلوا تيليجرام، ")
+                + Lang.t("وغير كده مفيش سيرفر ومفيش حساب."));
+        small.setTextSize(11);
+        small.setTextColor(Ui.theme.muted);
+        closing.addView(small);
 
         // the plain button that closes the column: no floating bar over the cards
         TextView addMore = new TextView(this);
@@ -231,7 +243,7 @@ public class MainActivity extends Activity {
         addMore.setTypeface(Ui.label());
         addMore.setTextColor(Ui.theme.ink);
         addMore.setGravity(Gravity.CENTER);
-        addMore.setBackground(Ui.matteOutline(0x00000000, Ui.theme.outline, Ui.dp(this, 16),
+        addMore.setBackground(Ui.matteOutline(Ui.theme.field, Ui.theme.outline, Ui.dp(this, 16),
                 Math.max(1, Ui.dp(this, 1))));
         addMore.setClickable(true);
         addMore.setFocusable(true);
@@ -243,16 +255,9 @@ public class MainActivity extends Activity {
         });
         LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 50));
-        addParams.topMargin = Ui.dp(this, 8);
-        column.addView(addMore, addParams);
-
-        TextView small = new TextView(this);
-        small.setText(Lang.t("الصور بتفضل على تليفونك. لما تبعتهم لتليجرام بنفسك بيوصلوا تيليجرام، ")
-                + Lang.t("وغير كده مفيش سيرفر ومفيش حساب."));
-        small.setTextSize(11);
-        small.setTextColor(Ui.theme.muted);
-        small.setPadding(0, Ui.dp(this, 12), 0, 0);
-        column.addView(small);
+        addParams.topMargin = Ui.dp(this, 12);
+        closing.addView(addMore, addParams);
+        column.addView(closing);
 
         return root;
     }
@@ -677,6 +682,7 @@ public class MainActivity extends Activity {
     private void setStatus(String text) {
         if (status != null) {
             status.setText(text);
+            status.setVisibility(text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
         }
     }
 
