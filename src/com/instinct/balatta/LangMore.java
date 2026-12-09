@@ -694,4 +694,12 @@ final class LangMore {
         es("زجاج افتراضي",
                 "Cristal predeterminado");
     }
+    static {
+        es("أساسي",
+                "Básico");
+        es("الملصقات",
+                "Stickers");
+        es("عام",
+                "General");
+    }
 }

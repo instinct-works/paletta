@@ -670,4 +670,12 @@ final class LangDe {
         de("زجاج افتراضي",
                 "Standardglas");
     }
+    static {
+        de("أساسي",
+                "Grundlagen");
+        de("الملصقات",
+                "Sticker");
+        de("عام",
+                "Allgemein");
+    }
 }

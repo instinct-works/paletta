@@ -555,4 +555,9 @@ final class Lang {
         String english = ENGLISH.get(arabic);
         return english != null ? english : arabic;
     }
+    static {
+        m("أساسي", "Basic");
+        m("الملصقات", "Stickers");
+        m("عام", "General");
+    }
 }

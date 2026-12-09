@@ -146,7 +146,7 @@ public class SettingsActivity extends Activity {
         header.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
         target.addView(header);
 
-        group(target, Lang.t("اللغة"));
+        group(target, Lang.t("أساسي"));
         row(target, Lang.t("لغة التطبيق"), Lang.NAMES[Lang.index(this)],
                 new View.OnClickListener() {
                     @Override
@@ -155,7 +155,6 @@ public class SettingsActivity extends Activity {
                     }
                 });
 
-        group(target, Lang.t("الشكل"));
         row(target, Lang.t("المظهر"), appearanceName(), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -163,7 +162,7 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        group(target, Lang.t("تقني"));
+        group(target, Lang.t("الملصقات"));
         row(target, Lang.t("قصّ الخلفية"), cutoutName(), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -222,7 +221,7 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        group(target, Lang.t("الحزمة"));
+        group(target, Lang.t("عام"));
         row(target, Lang.t("امسح كل الصور"), "", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -239,7 +238,6 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        group(target, Lang.t("عن التطبيق"));
         note(target, Lang.t("بالتة — حزمة ستيكرز واحدة لواتساب وتيليجرام وسيجنال.") + " · " + versionName());
         note(target, Lang.t("الصور بتفضل على تليفونك. الحزمة بتتقرأ من التطبيق مباشرة، ")
                 + Lang.t("ومفيش سيرفر ولا حساب."));

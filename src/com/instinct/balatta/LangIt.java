@@ -670,4 +670,12 @@ final class LangIt {
         it("زجاج افتراضي",
                 "Vetro predefinito");
     }
+    static {
+        it("أساسي",
+                "Base");
+        it("الملصقات",
+                "Sticker");
+        it("عام",
+                "Generale");
+    }
 }

@@ -670,4 +670,12 @@ final class LangPt {
         pt("زجاج افتراضي",
                 "Vidro predefinido");
     }
+    static {
+        pt("أساسي",
+                "Básico");
+        pt("الملصقات",
+                "Stickers");
+        pt("عام",
+                "Geral");
+    }
 }

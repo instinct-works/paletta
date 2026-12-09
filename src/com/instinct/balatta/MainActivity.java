@@ -1084,6 +1084,7 @@ public class MainActivity extends Activity {
             return;
         }
         final Dialog[] holder = new Dialog[1];
+        final Theme solid = Theme.current(this).solid();
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
 
@@ -1091,7 +1092,7 @@ public class MainActivity extends Activity {
         hint.setText(Lang.t("الإيموجي بيستخدم في البحث جوه واتساب. اختار واحد:"));
         hint.setTextSize(13);
         hint.setTypeface(Ui.body());
-        hint.setTextColor(Ui.theme.inkSoft);
+        hint.setTextColor(solid.inkSoft);
         hint.setPadding(0, 0, 0, Ui.dp(this, 12));
         column.addView(hint);
 
@@ -1106,9 +1107,9 @@ public class MainActivity extends Activity {
             cellView.setGravity(Gravity.CENTER);
             boolean picked = emoji.equals(current);
             cellView.setBackground(picked
-                    ? Ui.matteOutline(Ui.theme.field, Ui.theme.accent, cell / 2,
+                    ? Ui.matteOutline(solid.field, solid.accent, cell / 2,
                     Math.max(2, Ui.dp(this, 1.5f)))
-                    : Ui.matte(Ui.theme.field, cell / 2));
+                    : Ui.matte(solid.field, cell / 2));
             GridLayout.LayoutParams params = new GridLayout.LayoutParams();
             params.width = cell;
             params.height = cell;

@@ -670,4 +670,12 @@ final class LangFr {
         fr("زجاج افتراضي",
                 "Verre par défaut");
     }
+    static {
+        fr("أساسي",
+                "Essentiel");
+        fr("الملصقات",
+                "Stickers");
+        fr("عام",
+                "Général");
+    }
 }
