@@ -17,9 +17,11 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
+import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -27,6 +29,7 @@ import android.widget.TextView;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
 /** One screen: pick the pictures, name the pack, share it three ways. */
 public class MainActivity extends Activity {
@@ -506,15 +509,21 @@ public class MainActivity extends Activity {
                 }
             });
 
-            // the emoji sits on the picture as a badge; tapping it opens the emoji sheet
+            // his emojis sit on the picture as a badge; tapping it opens the picker
             TextView emojiBadge = new TextView(this);
-            emojiBadge.setText(i < pack.emojis.size() ? pack.emojis.get(i) : "");
-            emojiBadge.setTextSize(12);
+            StringBuilder chosenNow = new StringBuilder();
+            List<String> chosenEmoji = pack.emojisFor(i);
+            for (int e = 0; e < chosenEmoji.size() && e < 3; e++) {
+                chosenNow.append(chosenEmoji.get(e));
+            }
+            emojiBadge.setText(chosenNow.toString());
+            emojiBadge.setTextSize(11);
             emojiBadge.setGravity(Gravity.CENTER);
             emojiBadge.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 11)));
+            emojiBadge.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
             emojiBadge.setClickable(true);
             FrameLayout.LayoutParams emojiParams = new FrameLayout.LayoutParams(
-                    Ui.dp(this, 22), Ui.dp(this, 22));
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 22));
             emojiParams.gravity = Gravity.BOTTOM | Gravity.START;
             emojiParams.bottomMargin = Ui.dp(this, 4);
             emojiParams.setMarginStart(Ui.dp(this, 4));
@@ -1115,62 +1124,41 @@ public class MainActivity extends Activity {
         if (index < 0 || index >= pack.stickers.size()) {
             return;
         }
-        final Dialog[] holder = new Dialog[1];
         final Theme solid = Theme.current(this).solid();
-        LinearLayout column = new LinearLayout(this);
-        column.setOrientation(LinearLayout.VERTICAL);
 
-        TextView hint = new TextView(this);
-        hint.setText(Lang.t("الإيموجي بيستخدم في البحث جوه واتساب. اختار واحد:"));
-        hint.setTextSize(13);
-        hint.setTypeface(Ui.body());
-        hint.setTextColor(solid.inkSoft);
-        hint.setPadding(0, 0, 0, Ui.dp(this, 12));
-        column.addView(hint);
+        // the whole emoji keyboard, and he can pick as many as he likes for one sticker
+        final EmojiGrid adapter = new EmojiGrid(this, solid, pack.emojisFor(index));
+        GridView gridView = new GridView(this);
+        gridView.setNumColumns(7);
+        gridView.setVerticalScrollBarEnabled(false);
+        gridView.setAdapter(adapter);
+        gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                adapter.toggle(position);
+            }
+        });
 
-        String current = index < pack.emojis.size() ? pack.emojis.get(index) : "";
-        GridLayout emojiGrid = new GridLayout(this);
-        emojiGrid.setColumnCount(6);
-        int cell = Ui.dp(this, 46);
-        for (final String emoji : PackStore.EMOJI_PALETTE) {
-            TextView cellView = new TextView(this);
-            cellView.setText(emoji);
-            cellView.setTextSize(22);
-            cellView.setGravity(Gravity.CENTER);
-            boolean picked = emoji.equals(current);
-            cellView.setBackground(picked
-                    ? Ui.matteOutline(solid.field, solid.accent, cell / 2,
-                    Math.max(2, Ui.dp(this, 1.5f)))
-                    : Ui.matte(solid.field, cell / 2));
-            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-            params.width = cell;
-            params.height = cell;
-            params.setMargins(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
-            cellView.setLayoutParams(params);
-            cellView.setClickable(true);
-            cellView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    PackStore.setEmoji(MainActivity.this, index, emoji);
-                    pack = PackStore.load(MainActivity.this);
-                    renderAll();
-                    if (holder[0] != null) {
-                        holder[0].dismiss();
-                    }
-                    setStatus(Lang.t("الإيموجي اتغير."));
-                }
-            });
-            emojiGrid.addView(cellView);
-        }
-        column.addView(emojiGrid);
+        int height = Math.min(Ui.dp(this, 380),
+                Math.round(getResources().getDisplayMetrics().heightPixels * 0.52f));
+        FrameLayout box = new FrameLayout(this);
+        box.addView(gridView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, height));
 
         Dialogs.Builder builder = Dialogs.build(this)
                 .sheet()
                 .title(Lang.t("صورة ") + (index + 1))
-                .content(column)
-                .scroll();
-        builder.positive(Lang.t("تمام"), null);
-        holder[0] = builder.show();
+                .content(box);
+        builder.positive(Lang.t("تمام"), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                PackStore.setEmojis(MainActivity.this, index, adapter.chosen());
+                pack = PackStore.load(MainActivity.this);
+                renderAll();
+                setStatus(Lang.t("الإيموجي اتغير."));
+            }
+        });
+        builder.show();
     }
 
     private void exportSignal() {

@@ -39,11 +39,15 @@ final class SignalExport {
                 continue;
             }
             addFile(zip, "stickers/" + name, source);
-            String emoji = i < pack.emojis.size() ? pack.emojis.get(i) : "";
-            if (emoji == null) {
-                emoji = "";
+            // every emoji he picked for this sticker, so he can choose one on the desktop
+            StringBuilder picked = new StringBuilder();
+            for (String one : pack.emojisFor(i)) {
+                if (picked.length() > 0) {
+                    picked.append(' ');
+                }
+                picked.append(one);
             }
-            emojiMap.append(name).append("  ").append(emoji).append('\n');
+            emojiMap.append(name).append("  ").append(picked.toString()).append('\n');
         }
         // Signal's cover is 512x512 PNG or WebP; the first sticker already is one.
         addFile(zip, "cover.webp", PackStore.file(c, pack.stickers.get(0)));

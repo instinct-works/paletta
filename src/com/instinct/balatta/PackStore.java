@@ -50,20 +50,6 @@ final class PackStore {
     static final int FULL = -2;
     static final int ANIMATED_CONFLICT = -3;
 
-    static final String[] EMOJI_PALETTE = {
-            "\uD83D\uDE00", "\uD83D\uDE01", "\uD83D\uDE02", "\uD83E\uDD23", "\uD83D\uDE0A",
-            "\uD83D\uDE0D", "\uD83D\uDE18", "\uD83D\uDE0E", "\uD83E\uDD29", "\uD83E\uDD73",
-            "\uD83D\uDE2D", "\uD83D\uDE31", "\uD83D\uDE34", "\uD83E\uDD14", "\uD83D\uDE42",
-            "\uD83D\uDE07", "\uD83E\uDD70", "\uD83D\uDE0F", "\uD83D\uDE12", "\uD83E\uDD2F",
-            "\uD83D\uDE21", "\uD83D\uDE24", "\uD83D\uDE2C", "\uD83D\uDE36", "\uD83E\uDD2C",
-            "\uD83E\uDD75", "\uD83E\uDD24", "\uD83D\uDE37", "\uD83D\uDE08", "\uD83D\uDC7B",
-            "\uD83D\uDC80", "\uD83D\uDC7D", "\uD83E\uDD16", "\uD83D\uDC31", "\uD83E\uDD81",
-            "\uD83E\uDD84", "\uD83C\uDF19", "\uD83D\uDD25", "\uD83D\uDC94", "\u2728",
-            "\uD83C\uDF89", "\u2764\uFE0F", "\uD83D\uDC9C", "\uD83D\uDC4D", "\uD83D\uDC4F",
-            "\uD83D\uDE4F", "\uD83D\uDCAA", "\uD83E\uDD1D", "\uD83D\uDC40", "\uD83C\uDF7F",
-            "\u2615", "\uD83C\uDF55", "\uD83C\uDF19", "\u2B50", "\u26A1", "\uD83C\uDF88",
-            "\uD83E\uDDFF", "\uD83E\uDE84"};
-
     String title = "";
     String author = "";
     String trayFile = "tray.png";
@@ -72,6 +58,8 @@ final class PackStore {
     boolean animated;
     final List<String> stickers = new ArrayList<String>();
     final List<String> emojis = new ArrayList<String>();
+    /** Every emoji he picked for each sticker, in the order he picked them. */
+    final List<List<String>> emojiSets = new ArrayList<List<String>>();
     final List<String> hashes = new ArrayList<String>();
     final List<String> sources = new ArrayList<String>();
     final List<Float> zooms = new ArrayList<Float>();
@@ -121,6 +109,19 @@ final class PackStore {
             if (e != null) {
                 for (int i = 0; i < e.length(); i++) {
                     p.emojis.add(e.getString(i));
+                }
+            }
+            JSONArray sets = o.optJSONArray("emojiSets");
+            if (sets != null) {
+                for (int i = 0; i < sets.length(); i++) {
+                    JSONArray one = sets.optJSONArray(i);
+                    List<String> set = new ArrayList<String>();
+                    if (one != null) {
+                        for (int j = 0; j < one.length(); j++) {
+                            set.add(one.getString(j));
+                        }
+                    }
+                    p.emojiSets.add(set);
                 }
             }
             JSONArray h = o.optJSONArray("hashes");
@@ -180,6 +181,24 @@ final class PackStore {
             while (p.emojis.size() < p.stickers.size()) {
                 p.emojis.add(defaultEmoji(Prefs.emojiMode(c)));
             }
+            // The set is the truth; the single emoji is what WhatsApp and Telegram take,
+            // so it is always the first one he picked.
+            while (p.emojiSets.size() < p.stickers.size()) {
+                p.emojiSets.add(new ArrayList<String>());
+            }
+            while (p.emojiSets.size() > p.stickers.size()) {
+                p.emojiSets.remove(p.emojiSets.size() - 1);
+            }
+            for (int i = 0; i < p.stickers.size(); i++) {
+                List<String> set = p.emojiSets.get(i);
+                if (set.isEmpty() && i < p.emojis.size() && p.emojis.get(i) != null
+                        && !p.emojis.get(i).trim().isEmpty()) {
+                    set.add(p.emojis.get(i));
+                }
+                if (i < p.emojis.size()) {
+                    p.emojis.set(i, set.isEmpty() ? "" : set.get(0));
+                }
+            }
         } catch (Exception ex) {
             Log.w(TAG, "could not read pack.json", ex);
         }
@@ -218,6 +237,17 @@ final class PackStore {
                 e.put(s);
             }
             o.put("emojis", e);
+            JSONArray sets = new JSONArray();
+            for (int i = 0; i < stickers.size(); i++) {
+                JSONArray one = new JSONArray();
+                if (i < emojiSets.size()) {
+                    for (String s3 : emojiSets.get(i)) {
+                        one.put(s3);
+                    }
+                }
+                sets.put(one);
+            }
+            o.put("emojiSets", sets);
             JSONArray h = new JSONArray();
             for (String s2 : hashes) {
                 h.put(s2);
@@ -266,23 +296,58 @@ final class PackStore {
         return "\uD83D\uDE42";
     }
 
-    static String randomEmoji() {
-        int index = (int) (Math.random() * EMOJI_PALETTE.length);
-        if (index < 0 || index >= EMOJI_PALETTE.length) {
-            index = 0;
+    /** The emoji a new sticker starts with, as a set of one (or none). */
+    static List<String> defaultSet(String mode) {
+        List<String> set = new ArrayList<String>();
+        String one = defaultEmoji(mode);
+        if (one != null && !one.trim().isEmpty()) {
+            set.add(one);
         }
-        return EMOJI_PALETTE[index];
+        return set;
     }
 
-    static void setEmoji(Context c, int index, String emoji) {
+    static String randomEmoji() {
+        int index = (int) (Math.random() * EmojiData.ALL.length);
+        if (index < 0 || index >= EmojiData.ALL.length) {
+            index = 0;
+        }
+        return EmojiData.ALL[index];
+    }
+
+    /** The emojis he picked for one sticker, never null. */
+    List<String> emojisFor(int index) {
+        if (index >= 0 && index < emojiSets.size() && !emojiSets.get(index).isEmpty()) {
+            return emojiSets.get(index);
+        }
+        List<String> one = new ArrayList<String>();
+        if (index >= 0 && index < emojis.size() && emojis.get(index) != null
+                && !emojis.get(index).trim().isEmpty()) {
+            one.add(emojis.get(index));
+        }
+        return one;
+    }
+
+    static void setEmojis(Context c, int index, List<String> set) {
         PackStore p = load(c);
         if (index < 0 || index >= p.stickers.size()) {
             return;
         }
         while (p.emojis.size() <= index) {
-            p.emojis.add(defaultEmoji(Prefs.emojiMode(c)));
+            p.emojis.add("");
         }
-        p.emojis.set(index, emoji == null ? "" : emoji);
+        while (p.emojiSets.size() <= index) {
+            p.emojiSets.add(new ArrayList<String>());
+        }
+        List<String> clean = new ArrayList<String>();
+        if (set != null) {
+            for (String s : set) {
+                if (s != null && !s.trim().isEmpty()) {
+                    clean.add(s);
+                }
+            }
+        }
+        p.emojiSets.set(index, clean);
+        p.emojis.set(index, clean.isEmpty() ? "" : clean.get(0));
         p.save(c);
     }
 
@@ -350,7 +415,9 @@ final class PackStore {
             p.cxs.add(0.5f);
             p.cys.add(0.5f);
             p.mediaIds.add(mediaId == null ? "" : mediaId);
-            p.emojis.add(defaultEmoji(Prefs.emojiMode(c)));
+            List<String> start = defaultSet(Prefs.emojiMode(c));
+            p.emojis.add(start.isEmpty() ? "" : start.get(0));
+            p.emojiSets.add(start);
             if (p.stickers.size() == 1) {
                 writeTray(c, p, square);
             }
@@ -405,7 +472,9 @@ final class PackStore {
             p.cxs.add(0.5f);
             p.cys.add(0.5f);
             p.mediaIds.add(mediaId == null ? "" : mediaId);
-            p.emojis.add(defaultEmoji(Prefs.emojiMode(c)));
+            List<String> start = defaultSet(Prefs.emojiMode(c));
+            p.emojis.add(start.isEmpty() ? "" : start.get(0));
+            p.emojiSets.add(start);
             p.animated = true;
             if (p.stickers.size() == 1) {
                 Bitmap first = BitmapFactory.decodeFile(out.getAbsolutePath());
@@ -481,6 +550,9 @@ final class PackStore {
         }
         if (p.emojis.size() > index) {
             p.emojis.remove(index);
+        }
+        if (p.emojiSets.size() > index) {
+            p.emojiSets.remove(index);
         }
         if (p.hashes.size() > index) {
             p.hashes.remove(index);
