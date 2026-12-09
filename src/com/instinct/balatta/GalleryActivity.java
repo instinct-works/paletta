@@ -160,17 +160,7 @@ public class GalleryActivity extends Activity {
     }
 
     private void systemBars() {
-        Window window = getWindow();
-        window.setStatusBarColor(Ui.theme.bg);
-        window.setNavigationBarColor(Ui.theme.bg);
-        View decor = window.getDecorView();
-        int flags = decor.getSystemUiVisibility();
-        if (Ui.theme.dark) {
-            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        } else {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        }
-        decor.setSystemUiVisibility(flags);
+        Inset.systemBars(this, Ui.theme.dark);
     }
 
     private View build() {
@@ -193,6 +183,7 @@ public class GalleryActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(scroll, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        Inset.pad(scroll, 0, 0, 0, 0);
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
@@ -274,7 +265,7 @@ public class GalleryActivity extends Activity {
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.VERTICAL);
-        bar.setPadding(pad, Ui.dp(this, 10), pad, Ui.dp(this, 14));
+        Inset.pad(bar, pad, Ui.dp(this, 10), pad, Ui.dp(this, 14));
         bar.setBackgroundColor(Ui.theme.bg);
         addButton = new TextView(this);
         addButton.setText(Lang.t("أضف الصور"));

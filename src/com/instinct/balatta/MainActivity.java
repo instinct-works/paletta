@@ -98,24 +98,7 @@ public class MainActivity extends Activity {
     }
 
     private void applySystemBars() {
-        Window window = getWindow();
-        window.setStatusBarColor(Ui.theme.bg);
-        window.setNavigationBarColor(Ui.theme.bg);
-        View decor = window.getDecorView();
-        int flags = decor.getSystemUiVisibility();
-        if (Ui.theme.dark) {
-            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        } else {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        }
-        if (Build.VERSION.SDK_INT >= 26) {
-            if (Ui.theme.dark) {
-                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            } else {
-                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            }
-        }
-        decor.setSystemUiVisibility(flags);
+        Inset.systemBars(this, Ui.theme.dark);
     }
 
     // ---------------------------------------------------------------- screen
@@ -127,16 +110,23 @@ public class MainActivity extends Activity {
 
         Backdrop.attach(this, root);
 
+        // The list and the bottom action are two rows of one column, so the button can never
+        // land on top of the cards above it.
+        LinearLayout shell = new LinearLayout(this);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        root.addView(shell, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         int pad = Ui.dp(this, 20);
-        column.setPadding(pad, Ui.dp(this, 26), pad, Ui.dp(this, 110));
+        column.setPadding(pad, Ui.dp(this, 26), pad, Ui.dp(this, 24));
         scroll.addView(column, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        root.addView(scroll, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        shell.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         column.addView(buildHeader());
 
@@ -240,11 +230,11 @@ public class MainActivity extends Activity {
         });
         bar.addView(bottomAction, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 56)));
-        FrameLayout.LayoutParams barParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        barParams.gravity = Gravity.BOTTOM;
-        root.addView(bar, barParams);
+        shell.addView(bar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        // clear of the status bar, the navigation bar and any cutout
+        Inset.pad(shell, 0, 0, 0, 0);
         return root;
     }
 
