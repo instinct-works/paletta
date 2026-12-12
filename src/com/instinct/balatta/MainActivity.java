@@ -40,6 +40,8 @@ public class MainActivity extends Activity {
     private static final int REQ_SETTINGS = 13;
     private static final int REQ_CROP = 14;
     private static final int REQ_GALLERY = 15;
+    private static final int REQ_EMOJI = 16;
+    private int emojiTarget = 0;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private PackStore pack;
@@ -60,6 +62,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!Prefs.welcomeSeen(this)) {
+            startActivity(new Intent(this, WelcomeActivity.class));
+            finish();
+            return;
+        }
         Ui.apply(this);
         Lang.apply(this);
         getWindow().getDecorView().setLayoutDirection(Lang.rtl(this)
@@ -208,7 +215,7 @@ public class MainActivity extends Activity {
                 }));
         share.addView(hairline());
         share.addView(shareRow(Lang.t("سيجنال"),
-                Lang.t("سيجنال مفيش فيه رفع من التليفون. التطبيق بيجهّزلك الحزمة جاهزة للكمبيوتر."),
+                Lang.t("التطبيق بيجهّز الحزمة على تليفونك من غير إنترنت، وبعدها الكمبيوتر مرة واحدة."),
                 R.drawable.ic_share_signal, 3, new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -234,6 +241,17 @@ public class MainActivity extends Activity {
         status.setVisibility(View.GONE);
         column.addView(status);
 
+        // the painted mascot sits at the bottom, where his thumb already is,
+        // instead of up in the header where he never looks
+        ImageView mascot = new ImageView(this);
+        mascot.setImageResource(R.mipmap.ic_launcher);
+        mascot.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams mascotParams = new LinearLayout.LayoutParams(
+                Ui.dp(this, 64), Ui.dp(this, 64));
+        mascotParams.gravity = Gravity.CENTER_HORIZONTAL;
+        mascotParams.topMargin = Ui.dp(this, 6);
+        mascotParams.bottomMargin = Ui.dp(this, 14);
+        column.addView(mascot, mascotParams);
 
         return root;
     }
@@ -592,7 +610,7 @@ public class MainActivity extends Activity {
             holder.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override
                 public boolean onLongClick(View v) {
-                    showEmojiDialog(index);
+                    openEmojiPicker(index);
                     return true;
                 }
             });
@@ -621,7 +639,7 @@ public class MainActivity extends Activity {
             emojiBadge.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    showEmojiDialog(index);
+                    openEmojiPicker(index);
                 }
             });
             holder.addView(emojiBadge, emojiParams);
@@ -798,9 +816,32 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** The picker is its own screen now: search, packs and thumb-sized tiles. */
+    private void openEmojiPicker(final int index) {
+        emojiTarget = index;
+        startActivityForResult(new Intent(this, EmojiPickerActivity.class), REQ_EMOJI);
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_EMOJI) {
+            if (resultCode == RESULT_OK && data != null) {
+                String emoji = data.getStringExtra(EmojiPickerActivity.EXTRA_EMOJI);
+                if (emoji != null && !emoji.isEmpty()) {
+                    pack = PackStore.load(this);
+                    ArrayList<String> set = new ArrayList<String>(pack.emojisFor(emojiTarget));
+                    set.add(emoji);
+                    while (set.size() > 3) {
+                        set.remove(0);
+                    }
+                    PackStore.setEmojis(this, emojiTarget, set);
+                    pack = PackStore.load(this);
+                    renderAll();
+                }
+            }
+            return;
+        }
         if (requestCode == REQ_CROP) {
             pack = PackStore.load(this);
             renderAll();
@@ -1250,8 +1291,11 @@ public class MainActivity extends Activity {
                         if (signalState != null) {
                             signalState.setText(Lang.t("تم التجهيز"));
                         }
-                        setStatus(Lang.t("الملف جاهز: ") + (built.length() / 1024) + Lang.t(" كيلو."));
-                        showSignalReady(built);
+                        // one tap, then straight to where he sends the file: no extra screen
+                        setStatus(Lang.t("الملف جاهز (") + (built.length() / 1024)
+                                + Lang.t(" كيلو). بعته لنفسك، وبعدها على الكمبيوتر: ")
+                                + Lang.t("File ← Create/Upload Sticker Pack."));
+                        shareExport(built);
                     }
                 });
             }
@@ -1324,4 +1368,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-                                                      }
+}
