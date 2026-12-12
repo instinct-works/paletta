@@ -48,6 +48,16 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
+        <activity
+            android:name=".WelcomeActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".EmojiPickerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
         <!-- One launcher entry per painted icon. Exactly one alias is enabled, chosen in Appearance. -->
         <activity-alias
             android:name=".IconMain"
