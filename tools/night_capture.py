@@ -85,10 +85,9 @@ def seed_pack():
     for name in ("s1.png", "s2.png", "s3.png", "pack.json"):
         sh("adb push %s %s/pack/%s" % (name, base, name))
     uid = ""
-    for line in sh("adb shell dumpsys package %s" % PKG, capture=True).splitlines():
-        if "userId=" in line:
-            uid = line.split("userId=")[1].split()[0]
-            break
+    listing = sh("adb shell pm list packages -U %s" % PKG, capture=True)
+    if "uid:" in listing:
+        uid = listing.split("uid:")[1].split()[0].strip()
     if uid:
         sh("adb shell chown -R %s:%s %s/pack" % (uid, uid, base))
     else:
@@ -171,8 +170,9 @@ def main():
     after = sh("adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER %s" % PKG, capture=True)
 
     # 6 — scroll down to the emoji style and tap it: the page must stay where it is
-    sh("adb shell input swipe 540 1500 540 700 400")
-    time.sleep(2)
+    for _ in range(3):
+        sh("adb shell input swipe 540 1500 540 700 400")
+        time.sleep(1)
     shot("09-appearance-scrolled.png")
     if tap_text(dump(), ["قديم", "عادي"], wait=3):
         shot("10-emoji-style-after-tap.png")
