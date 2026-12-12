@@ -1,0 +1,1327 @@
+package com.instinct.balatta;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Dialog;
+import android.content.ClipData;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.MediaStore;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.AdapterView;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.GridLayout;
+import android.widget.GridView;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+/** One screen: pick the pictures, name the pack, share it three ways. */
+public class MainActivity extends Activity {
+
+    private static final int REQ_PICK = 11;
+    private static final int REQ_WHATSAPP = 12;
+    private static final int REQ_SETTINGS = 13;
+    private static final int REQ_CROP = 14;
+    private static final int REQ_GALLERY = 15;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private PackStore pack;
+    private EditText titleInput;
+    private EditText authorInput;
+    private LinearLayout grid;
+    private TextView count;
+    private TextView stripHint;
+    private FrameLayout wordmarkSlot;
+    private TextView progress;
+    private TextView status;
+    private TextView whatsappState;
+    private TextView telegramState;
+    private TextView signalState;
+    private String themeSignature;
+    private boolean busy;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Ui.apply(this);
+        Lang.apply(this);
+        getWindow().getDecorView().setLayoutDirection(Lang.rtl(this)
+                ? android.view.View.LAYOUT_DIRECTION_RTL
+                : android.view.View.LAYOUT_DIRECTION_LTR);
+        setTheme(Ui.theme.dark
+                ? android.R.style.Theme_Material_NoActionBar
+                : android.R.style.Theme_Material_Light_NoActionBar);
+        themeSignature = Theme.signature(this);
+        applySystemBars();
+        pack = PackStore.load(this);
+        setContentView(buildScreen());
+        renderAll();
+        if (!Lang.chosen(this)) {
+            handler.post(new Runnable() {
+                @Override
+                public void run() {
+                    Lang.pick(MainActivity.this, true);
+                }
+            });
+        }
+        if (pack.stickers.isEmpty()) {
+            setStatus(Lang.t("ابدأ بصور: اضغط + واختار الصور اللي تحبها."));
+        } else {
+            setStatus(Lang.t("الحزمة جاهزة على تليفونك."));
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!Theme.signature(this).equals(themeSignature)) {
+            recreate();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        saveFields();
+    }
+
+    private void applySystemBars() {
+        Inset.systemBars(this, Ui.theme.dark);
+    }
+
+    // ---------------------------------------------------------------- screen
+
+    private View buildScreen() {
+        FrameLayout root = new FrameLayout(this);
+        root.setLayoutDirection(Lang.rtl(this)
+                ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        Backdrop.attach(this, root);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(this, 18);
+        column.setPadding(pad, Ui.dp(this, 18), pad, Ui.dp(this, 30));
+        scroll.addView(column, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        Inset.pad(scroll, 0, 0, 0, 0);
+
+        column.addView(buildHeader());
+
+        // 1 — the pictures: one card, a strip of squares, and a dashed tile to add more
+        LinearLayout pictures = card();
+        count = countView();
+        pictures.addView(cardHead("1", Lang.t("اختر صورك أو فيديوهاتك"), count));
+        pictures.addView(photoStrip());
+
+
+        progress = new TextView(this);
+        progress.setTextSize(12);
+        progress.setTextColor(Ui.theme.inkSoft);
+        progress.setPadding(0, Ui.dp(this, 6), 0, 0);
+        progress.setVisibility(View.GONE);
+        pictures.addView(progress);
+        column.addView(pictures);
+
+        // 2 — one pack: the name it carries
+        LinearLayout packCard = card();
+        packCard.addView(cardHead("2", Lang.t("اعمل حزمة واحدة"), null));
+        // the two fields sit side by side so the card stays compact
+        LinearLayout fields = new LinearLayout(this);
+        fields.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout nameCol = new LinearLayout(this);
+        nameCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams nameColParams = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        nameColParams.setMarginEnd(Ui.dp(this, 5));
+        fields.addView(nameCol, nameColParams);
+        nameCol.addView(fieldLabel(Lang.t("اسم الحزمة")));
+        titleInput = input(Lang.t("مثال: ستيكرز الشلة"));
+        titleInput.setText(pack.title);
+        nameCol.addView(titleInput);
+
+        LinearLayout authorCol = new LinearLayout(this);
+        authorCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams authorColParams = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        authorColParams.setMarginStart(Ui.dp(this, 5));
+        fields.addView(authorCol, authorColParams);
+        authorCol.addView(fieldLabel(Lang.t("اسم المؤلف")));
+        authorInput = input(Lang.t("مثال: عمر"));
+        authorInput.setText(pack.author);
+        authorCol.addView(authorInput);
+
+        packCard.addView(fields);
+
+        LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 50));
+        makeParams.topMargin = Ui.dp(this, 14);
+        packCard.addView(primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        createPack();
+                    }
+                }), makeParams);
+        column.addView(packCard);
+
+        // 3 — share: one card, three rows
+        LinearLayout share = card();
+        share.addView(cardHead("3", Lang.t("شارك"), null));
+
+        share.addView(shareRow(Lang.t("واتساب"),
+                Lang.t("الحزمة بتتقرأ من التطبيق على تليفونك، من غير رفع."),
+                R.drawable.ic_share_whatsapp, 1, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        addToWhatsApp();
+                    }
+                }));
+        share.addView(hairline());
+        share.addView(shareRow(Lang.t("تيليجرام"),
+                Lang.t("تيليجرام بيعمل الحزمة في حسابك بعد ما تأكد."),
+                R.drawable.ic_share_telegram, 2, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        sendToTelegram();
+                    }
+                }));
+        share.addView(hairline());
+        share.addView(shareRow(Lang.t("سيجنال"),
+                Lang.t("سيجنال مفيش فيه رفع من التليفون. التطبيق بيجهّزلك الحزمة جاهزة للكمبيوتر."),
+                R.drawable.ic_share_signal, 3, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        exportSignal();
+                    }
+                }));
+
+        TextView signalSteps = linkText(Lang.t("الخطوات وليه لازم كمبيوتر"));
+        signalSteps.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showSignalSteps();
+            }
+        });
+        share.addView(signalSteps);
+        column.addView(share);
+
+        // the column ends here: the plain outlined button, no card and no note under it
+        status = new TextView(this);
+        status.setTextSize(12);
+        status.setTextColor(Ui.theme.inkSoft);
+        status.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 6));
+        status.setVisibility(View.GONE);
+        column.addView(status);
+
+
+        return root;
+    }
+
+    private View buildHeader() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, 0, 0, Ui.dp(this, 46));
+
+        ImageView mark = new ImageView(this);
+        mark.setImageResource(R.drawable.ic_header_mark);
+        mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(
+                Ui.dp(this, 40), Ui.dp(this, 40));
+        markParams.setMarginEnd(Ui.dp(this, 10));
+        row.addView(mark, markParams);
+
+        // the title and its line sit straight on the painting, level with the round mark
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        row.addView(titles, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        View spacer = new View(this);
+        row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+
+        TextView title = new TextView(this);
+        title.setText(Lang.t("بالتة"));
+        title.setTextSize(30);
+        title.setTypeface(Ui.display());
+        title.setTextColor(Ui.theme.ink);
+        titles.addView(title);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText(Lang.t("من صورة... لملصق"));
+        subtitle.setTextSize(12);
+        subtitle.setTextColor(Ui.theme.inkSoft);
+        subtitle.setPadding(0, Ui.dp(this, 1), 0, 0);
+        titles.addView(subtitle);
+
+        // the painted wordmark lands in this slot when it arrives; the plain title is not
+        // stretched to stand in for it, so the header keeps its shape either way
+        wordmarkSlot = new FrameLayout(this);
+        wordmarkSlot.setVisibility(View.GONE);
+        titles.addView(wordmarkSlot, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView clearButton = new TextView(this);
+        clearButton.setText(Lang.t("مسح"));
+        clearButton.setTextSize(12);
+        clearButton.setTypeface(Ui.label());
+        clearButton.setTextColor(Ui.theme.inkSoft);
+        clearButton.setGravity(Gravity.CENTER);
+        clearButton.setBackground(Ui.matteOutline(Ui.theme.card, Ui.theme.outline,
+                Ui.dp(this, 16), Math.max(1, Ui.dp(this, 1))));
+        clearButton.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
+        clearButton.setClickable(true);
+        clearButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                clearAll();
+            }
+        });
+        LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 36));
+        clearParams.setMarginStart(Ui.dp(this, 6));
+        row.addView(clearButton, clearParams);
+
+        TextView gear = new TextView(this);
+        gear.setText("⚙ " + Lang.t("الإعدادات"));
+        gear.setTextSize(12);
+        gear.setTypeface(Ui.label());
+        gear.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
+        gear.setTextColor(Ui.theme.ink);
+        gear.setGravity(Gravity.CENTER);
+        gear.setBackground(Ui.matteOutline(Ui.theme.card, Ui.theme.outline, Ui.dp(this, 18),
+                Math.max(1, Ui.dp(this, 1))));
+        Ui.emojiFace(this, gear);
+        gear.setClickable(true);
+        gear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                saveFields();
+                startActivityForResult(new Intent(MainActivity.this, SettingsActivity.class),
+                        REQ_SETTINGS);
+            }
+        });
+        LinearLayout.LayoutParams gearParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 36));
+        gearParams.setMarginStart(Ui.dp(this, 6));
+        row.addView(gear, gearParams);
+        return row;
+    }
+
+    // ------------------------------------------------------------------ cards
+
+    private LinearLayout card() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 14)));
+        int p = Ui.dp(this, 12);
+        card.setPadding(p, p, p, p);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = Ui.dp(this, 56);
+        card.setLayoutParams(params);
+        return card;
+    }
+
+    /** A gold number, the card's name, and whatever sits at the far end of the row. */
+    private View cardHead(String number, String title, View trailing) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, 0, 0, Ui.dp(this, 12));
+
+        TextView badge = new TextView(this);
+        badge.setText(number);
+        badge.setTextSize(11);
+        badge.setTypeface(Ui.label());
+        badge.setTextColor(Ui.theme.onAccent);
+        badge.setGravity(Gravity.CENTER);
+        badge.setBackground(Ui.matte(Ui.theme.accent, Ui.dp(this, 11)));
+        LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(
+                Ui.dp(this, 24), Ui.dp(this, 24));
+        badgeParams.setMarginEnd(Ui.dp(this, 9));
+        row.addView(badge, badgeParams);
+
+        TextView label = new TextView(this);
+        label.setText(title);
+        label.setTextSize(17);
+        label.setTypeface(Ui.display());
+        label.setTextColor(Ui.theme.ink);
+        row.addView(label, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (trailing != null) {
+            row.addView(trailing);
+        }
+        return row;
+    }
+
+    private TextView countView() {
+        TextView view = new TextView(this);
+        view.setTextSize(10);
+        view.setTypeface(Ui.label());
+        view.setTextColor(Ui.theme.muted);
+        return view;
+    }
+
+    private View photoStrip() {
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.HORIZONTAL);
+        scroll.addView(grid, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return scroll;
+    }
+
+    private View hairline() {
+        View line = new View(this);
+        line.setBackgroundColor(Ui.theme.hairline);
+        line.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 1))));
+        return line;
+    }
+
+    /** One sharing app: round icon, its name and one line, and a chevron at the far end. */
+    private View shareRow(String name, String line, int iconRes, final int which,
+                          View.OnClickListener listener) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, Ui.dp(this, 11), 0, Ui.dp(this, 11));
+        row.setClickable(true);
+        row.setOnClickListener(listener);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(Ui.theme.ink);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int box = Ui.dp(this, 40);
+        int inset = Ui.dp(this, 10);
+        icon.setPadding(inset, inset, inset, inset);
+        icon.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 20)));
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(box, box);
+        iconParams.setMarginEnd(Ui.dp(this, 10));
+        row.addView(icon, iconParams);
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        row.addView(texts, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        LinearLayout nameRow = new LinearLayout(this);
+        nameRow.setOrientation(LinearLayout.HORIZONTAL);
+        nameRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView title = new TextView(this);
+        title.setText(name);
+        title.setTextSize(13.5f);
+        title.setTypeface(Ui.label());
+        title.setTextColor(Ui.theme.ink);
+        nameRow.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView state = new TextView(this);
+        state.setTextSize(10f);
+        state.setTextColor(Ui.theme.inkSoft);
+        LinearLayout.LayoutParams stateParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        stateParams.setMarginStart(Ui.dp(this, 8));
+        nameRow.addView(state, stateParams);
+        texts.addView(nameRow);
+
+        TextView note = new TextView(this);
+        note.setText(line);
+        note.setTextSize(10.5f);
+        note.setTextColor(Ui.theme.inkSoft);
+        note.setPadding(0, Ui.dp(this, 2), 0, 0);
+        texts.addView(note);
+
+        TextView chevron = new TextView(this);
+        chevron.setText("\u2039");
+        chevron.setTextDirection(View.TEXT_DIRECTION_LTR);
+        chevron.setTextSize(22);
+        chevron.setTextColor(Ui.theme.muted);
+        chevron.setGravity(Gravity.CENTER);
+        chevron.setIncludeFontPadding(false);
+        LinearLayout.LayoutParams chevronParams = new LinearLayout.LayoutParams(
+                Ui.dp(this, 24), Ui.dp(this, 32));
+        chevronParams.setMarginStart(Ui.dp(this, 10));
+        row.addView(chevron, chevronParams);
+
+        if (which == 1) {
+            whatsappState = state;
+        } else if (which == 2) {
+            telegramState = state;
+        } else {
+            signalState = state;
+        }
+        return row;
+    }
+
+    private TextView fieldLabel(String text) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(11);
+        view.setTypeface(Ui.label());
+        view.setTextColor(Ui.theme.inkSoft);
+        view.setLetterSpacing(0.04f);
+        view.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
+        return view;
+    }
+
+    private EditText input(String hint) {
+        EditText view = new EditText(this);
+        view.setHint(hint);
+        view.setTextSize(13.5f);
+        view.setTypeface(Ui.body());
+        view.setTextColor(Ui.theme.ink);
+        view.setHintTextColor(Ui.theme.muted);
+        view.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 14)));
+        view.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+        view.setSingleLine(true);
+        view.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return view;
+    }
+
+    private TextView primaryButton(String text, int color, View.OnClickListener listener) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(14.5f);
+        view.setTypeface(Ui.label());
+        view.setTextColor(Ui.theme.onAccent);
+        view.setGravity(Gravity.CENTER);
+        view.setBackground(color == Ui.theme.accent ? Ui.gold(Ui.dp(this, 12))
+                : Ui.matte(color, Ui.dp(this, 12)));
+        view.setClickable(true);
+        view.setFocusable(true);
+        view.setOnClickListener(listener);
+        return view;
+    }
+
+    private TextView linkText(String text) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(11);
+        view.setTypeface(Ui.label());
+        view.setTextColor(Ui.theme.inkSoft);
+        view.setPadding(0, Ui.dp(this, 12), 0, 0);
+        view.setClickable(true);
+        return view;
+    }
+
+    // ---------------------------------------------------------------- render
+
+    private void renderAll() {
+        renderGrid();
+        renderCount();
+        renderStates();
+    }
+
+    private void renderGrid() {
+        if (grid == null) {
+            return;
+        }
+        grid.removeAllViews();
+        int gap = Ui.dp(this, 4);
+        int cell = Ui.dp(this, 86);
+
+        TextView add = new TextView(this);
+        add.setText("+");
+        add.setTextSize(26);
+        add.setTextColor(Ui.theme.inkSoft);
+        add.setGravity(Gravity.CENTER);
+        add.setBackground(Ui.dashed(Ui.theme.muted, Ui.dp(this, 16),
+                Math.max(1, Ui.dp(this, 1.2f)), Ui.dp(this, 4), Ui.dp(this, 4)));
+        LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(cell, cell);
+        addParams.setMarginEnd(gap);
+        add.setLayoutParams(addParams);
+        add.setClickable(true);
+        add.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pickImages();
+            }
+        });
+
+        for (int i = 0; i < pack.stickers.size(); i++) {
+            final int index = i;
+            FrameLayout holder = new FrameLayout(this);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(cell, cell);
+            params.setMarginEnd(gap);
+            holder.setLayoutParams(params);
+
+            ImageView image = new ImageView(this);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 16)));
+            File file = PackStore.file(this, pack.stickers.get(i));
+            if (file.exists()) {
+                image.setImageBitmap(BitmapFactory.decodeFile(file.getAbsolutePath()));
+            }
+            holder.addView(image, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            holder.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openCrop(index);
+                }
+            });
+            // the emoji badge is invisible until he picks one, so a long press is the way in
+            holder.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    showEmojiDialog(index);
+                    return true;
+                }
+            });
+
+            // his emojis sit on the picture as a badge; tapping it opens the picker
+            TextView emojiBadge = new TextView(this);
+            StringBuilder chosenNow = new StringBuilder();
+            List<String> chosenEmoji = pack.emojisFor(i);
+            for (int e = 0; e < chosenEmoji.size() && e < 3; e++) {
+                chosenNow.append(chosenEmoji.get(e));
+            }
+            emojiBadge.setText(chosenNow.toString());
+            // nothing chosen yet: no empty pill sitting on the picture
+            emojiBadge.setVisibility(chosenNow.length() == 0 ? View.GONE : View.VISIBLE);
+            emojiBadge.setTextSize(11);
+            emojiBadge.setGravity(Gravity.CENTER);
+            emojiBadge.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 11)));
+            emojiBadge.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
+            emojiBadge.setClickable(true);
+            Ui.emojiFace(this, emojiBadge);
+            FrameLayout.LayoutParams emojiParams = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 22));
+            emojiParams.gravity = Gravity.BOTTOM | Gravity.START;
+            emojiParams.bottomMargin = Ui.dp(this, 4);
+            emojiParams.setMarginStart(Ui.dp(this, 4));
+            emojiBadge.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showEmojiDialog(index);
+                }
+            });
+            holder.addView(emojiBadge, emojiParams);
+
+            TextView badge = new TextView(this);
+            badge.setText("\u2715");
+            badge.setTextSize(11);
+            badge.setTextColor(Ui.theme.onAccent);
+            badge.setGravity(Gravity.CENTER);
+            badge.setBackground(Ui.matte(Ui.theme.ink, Ui.dp(this, 11)));
+            badge.setClickable(true);
+            FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
+                    Ui.dp(this, 22), Ui.dp(this, 22));
+            badgeParams.gravity = Gravity.TOP | Gravity.END;
+            badgeParams.topMargin = Ui.dp(this, 4);
+            badgeParams.setMarginEnd(Ui.dp(this, 4));
+            badge.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    confirmRemove(index);
+                }
+            });
+            holder.addView(badge, badgeParams);
+            grid.addView(holder);
+        }
+        // the dashed tile closes the strip, so the newest picture sits next to it
+        grid.addView(add);
+    }
+
+    private void renderCount() {
+        if (count != null) {
+            count.setText(pack.stickers.size() + " " + Lang.t("صور"));
+        }
+        if (stripHint != null) {
+            stripHint.setVisibility(pack.stickers.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    private void renderStates() {
+        if (whatsappState != null && whatsappState.getText().length() == 0) {
+            whatsappState.setText(pack.stickers.size() >= PackStore.MIN_STICKERS
+                    ? Lang.t("جاهز") : Lang.t("محتاج ٣ صور"));
+        }
+        if (telegramState != null && telegramState.getText().length() == 0) {
+            telegramState.setText(pack.stickers.isEmpty() ? Lang.t("محتاج صور") : Lang.t("جاهز"));
+        }
+        if (signalState != null && signalState.getText().length() == 0) {
+            signalState.setText(pack.stickers.isEmpty() ? Lang.t("محتاج صور") : Lang.t("جاهز للتصدير"));
+        }
+    }
+
+    private void setStatus(String text) {
+        if (status != null) {
+            status.setText(text);
+            status.setVisibility(text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    /** Wipes the pack from the main screen, with a tick to stop it asking every time. */
+    private void clearAll() {
+        if (pack.stickers.isEmpty()) {
+            setStatus(Lang.t("مفيش حاجة تتمسح."));
+            return;
+        }
+        if (Prefs.skipClearConfirm(this)) {
+            PackStore.clear(this);
+            pack = PackStore.load(this);
+            renderAll();
+            setStatus(Lang.t("اتمسح كله. ابدأ من جديد."));
+            return;
+        }
+        final boolean[] dontAsk = new boolean[]{false};
+        Dialogs.build(this)
+                .title(Lang.t("أمسح كل الصور؟"))
+                .body(Lang.t("هتمسح ") + pack.stickers.size() + Lang.t(" ملصق من الحزمة. الاسم زي ما هو."))
+                .content(dontAskRow(dontAsk))
+                .negative(Lang.t("لا"), null)
+                .positive(Lang.t("امسح"), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (dontAsk[0]) {
+                            Prefs.setSkipClearConfirm(MainActivity.this, true);
+                        }
+                        PackStore.clear(MainActivity.this);
+                        pack = PackStore.load(MainActivity.this);
+                        renderAll();
+                        setStatus(Lang.t("اتمسح كله. ابدأ من جديد."));
+                    }
+                })
+                .show();
+    }
+
+    /** A matte row with a box that ticks, in place of the system checkbox. */
+    private View dontAskRow(final boolean[] state) {
+        final LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 14)));
+        int pad = Ui.dp(this, 12);
+        row.setPadding(pad, pad, pad, pad);
+
+        final TextView box = new TextView(this);
+        box.setTextSize(14);
+        box.setTypeface(Ui.label());
+        box.setTextColor(Ui.theme.accent);
+        box.setGravity(Gravity.CENTER);
+        int side = Ui.dp(this, 24);
+        box.setBackground(Ui.matteOutline(0x00000000, Ui.theme.outline, Ui.dp(this, 7),
+                Math.max(1, Ui.dp(this, 1))));
+        row.addView(box, new LinearLayout.LayoutParams(side, side));
+
+        TextView label = new TextView(this);
+        label.setText(Lang.t("متسألنيش تاني"));
+        label.setTextSize(14);
+        label.setTypeface(Ui.body());
+        label.setTextColor(Ui.theme.ink);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        labelParams.setMarginStart(Ui.dp(this, 10));
+        row.addView(label, labelParams);
+
+        row.setClickable(true);
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                state[0] = !state[0];
+                box.setText(state[0] ? "\u2713" : "");
+            }
+        });
+        return row;
+    }
+
+    private void confirmRemove(final int index) {
+        Dialogs.build(this)
+                .body(Lang.t("أشيل الصورة دي من الحزمة؟"))
+                .negative(Lang.t("سيبها"), null)
+                .positive(Lang.t("شيلها"), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        PackStore.remove(MainActivity.this, index);
+                        pack = PackStore.load(MainActivity.this);
+                        renderAll();
+                        setStatus(Lang.t("اتشالت. الحزمة اتحدّثت."));
+                    }
+                })
+                .show();
+    }
+
+    // ---------------------------------------------------------------- actions
+
+    private void saveFields() {
+        if (titleInput == null || authorInput == null) {
+            return;
+        }
+        String title = titleInput.getText().toString().trim();
+        String author = authorInput.getText().toString().trim();
+        if (!title.equals(pack.title) || !author.equals(pack.author)) {
+            pack.title = title;
+            pack.author = author;
+            pack.save(this);
+        }
+    }
+
+    private void pickImages() {
+        saveFields();
+        if (pack.stickers.size() >= PackStore.MAX_STICKERS) {
+            setStatus(Lang.t("خلصت الـ٣٠ صورة. شيل واحدة قبل ما تضيف."));
+            return;
+        }
+        try {
+            startActivityForResult(new Intent(this, GalleryActivity.class), REQ_GALLERY);
+        } catch (Exception ex) {
+            setStatus(Lang.t("مش قادر أفتح الاستوديو."));
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_CROP) {
+            pack = PackStore.load(this);
+            renderAll();
+            if (resultCode == RESULT_OK) {
+                setStatus(Lang.t("الصورة اتظبطت."));
+            }
+            return;
+        }
+        if (requestCode == REQ_SETTINGS) {
+            pack = PackStore.load(this);
+            renderAll();
+            return;
+        }
+        if (requestCode == REQ_WHATSAPP) {
+            String reason = data == null ? null : data.getStringExtra("validation_error");
+            if (resultCode == RESULT_OK) {
+                if (whatsappState != null) {
+                    whatsappState.setText(Lang.t("تمت الإضافة"));
+                }
+                setStatus(Lang.t("اتضافت على واتساب. افتح واتساب واختارها من الستيكرز."));
+            } else if (reason != null && !reason.trim().isEmpty()) {
+                if (whatsappState != null) {
+                    whatsappState.setText(Lang.t("واتساب رفض"));
+                }
+                String extra = PackCheck.problems(this);
+                Dialogs.build(this)
+                        .title(Lang.t("واتساب رفض الحزمة"))
+                        .body(reason + (extra.isEmpty()
+                                ? "" : Lang.t("\n\nالفحص من جوه التطبيق:\n") + extra)
+                                + "\n\n" + PackCheck.summary(this))
+                        .positive(Lang.t("تمام"), null)
+                        .show();
+                setStatus(Lang.t("واتساب رفض الحزمة."));
+            } else {
+                // He closed WhatsApp's own sheet. Nothing failed, so nothing to report.
+                if (whatsappState != null) {
+                    whatsappState.setText(Lang.t("اتلغت"));
+                }
+                setStatus(Lang.t("الإضافة اتلغت، والحزمة زي ما هي."));
+            }
+            return;
+        }
+        if (requestCode == REQ_GALLERY) {
+            if (resultCode != RESULT_OK || data == null) {
+                return;
+            }
+            if (data.getBooleanExtra("video", false)) {
+                Uri video = data.getParcelableExtra("uri");
+                if (video != null) {
+                    encodeVideo(video);
+                }
+                return;
+            }
+            ArrayList<Uri> picked = data.getParcelableArrayListExtra("uris");
+            if (picked == null || picked.isEmpty()) {
+                return;
+            }
+            generate(picked);
+            return;
+        }
+        if (requestCode != REQ_PICK || data == null) {
+            return;
+        }
+        final ArrayList<Uri> uris = new ArrayList<Uri>();
+        if (data.getClipData() != null) {
+            for (int i = 0; i < data.getClipData().getItemCount(); i++) {
+                uris.add(data.getClipData().getItemAt(i).getUri());
+            }
+        } else if (data.getData() != null) {
+            uris.add(data.getData());
+        }
+        if (uris.isEmpty()) {
+            return;
+        }
+        generate(uris);
+    }
+
+    private void generate(final ArrayList<Uri> uris) {
+        if (busy) {
+            return;
+        }
+        busy = true;
+        setStatus(Lang.t("بجهز الصور…"));
+        progress.setVisibility(View.VISIBLE);
+        progress.setText(Lang.t("تم إنشاء ٠ من ") + uris.size() + Lang.t(" ملصق"));
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                int added = 0;
+                int duplicates = 0;
+                for (int i = 0; i < uris.size(); i++) {
+                    Uri one = uris.get(i);
+                    String mediaId = "";
+                    try {
+                        String authority = one.getAuthority();
+                        if (authority != null && authority.startsWith("media")) {
+                            mediaId = String.valueOf(android.content.ContentUris.parseId(one));
+                        }
+                    } catch (Exception ignored) {
+                        mediaId = "";
+                    }
+                    int result = PackStore.addImage(MainActivity.this, one, mediaId);
+                    if (result == PackStore.ADDED) {
+                        added++;
+                    } else if (result == PackStore.DUPLICATE) {
+                        duplicates++;
+                    }
+                    final int done = i + 1;
+                    final int made = added;
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            progress.setText(Lang.t("تم إنشاء ") + made + Lang.t(" من ") + uris.size() + Lang.t(" ملصق"));
+                        }
+                    });
+                }
+                final int total = added;
+                final int skipped = duplicates;
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        busy = false;
+                        pack = PackStore.load(MainActivity.this);
+                        renderAll();
+                        progress.setVisibility(View.GONE);
+                        if (total == 0 && skipped > 0) {
+                            setStatus(Lang.t("الصور دي موجودة في الحزمة أصلاً، مش هتتكرر."));
+                        } else if (total == 0) {
+                            setStatus(Lang.t("مقدرتش أضيف الصور. جرب صور تانية."));
+                        } else if (skipped > 0) {
+                            setStatus(Lang.t("اتضاف ") + total + Lang.t("، واتخطى ") + skipped + Lang.t(" مكرر."));
+                        } else {
+                            setStatus(Lang.t("اتضاف ") + total + Lang.t(" ملصق."));
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void encodeVideo(final Uri video) {
+        if (busy) {
+            return;
+        }
+        busy = true;
+        setStatus(Lang.t("بجهّز الفيديو… (ممكن ياخد كام ثانية)"));
+        progress.setVisibility(View.VISIBLE);
+        progress.setText(Lang.t("بسحب الفريمات وأعمل WebP متحرك"));
+        final String mediaId = mediaIdOf(video);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final int result = PackStore.addVideo(MainActivity.this, video, mediaId);
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        busy = false;
+                        progress.setVisibility(View.GONE);
+                        pack = PackStore.load(MainActivity.this);
+                        renderAll();
+                        if (result == PackStore.ADDED) {
+                            setStatus(Lang.t("اتضاف فيديو متحرك. الحزمة بقت متحركة، ودي على واتساب بس."));
+                        } else if (result == PackStore.ANIMATED_CONFLICT) {
+                            offerAnimatedRestart();
+                        } else if (result == PackStore.DUPLICATE) {
+                            setStatus(Lang.t("الفيديو ده موجود في الحزمة أصلاً."));
+                        } else {
+                            showVideoProblem();
+                            setStatus(Lang.t("مقدرتش أطلع الستيكر من الفيديو ده."));
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void showVideoProblem() {
+        int code = PackStore.lastVideoCode;
+        long bytes = PackStore.lastVideoBytes;
+        if (code == VideoSticker.NO_LIB) {
+            Dialogs.note(this, Lang.t("مشكلة في النسخة"),
+                    Lang.t("مكتبة ترميز الفيديو مش موجودة في النسخة اللي على تليفونك، فمفيش فيديو ")
+                            + Lang.t("هيتحول. دي غلطة في البناء مش في الفيديو، وهتتظبط في النسخة الجاية."));
+        } else if (code == VideoSticker.NO_DECODE) {
+            Dialogs.note(this, Lang.t("مقدرتش أقرأ الفيديو"),
+                    Lang.t("التطبيق مش قادر يفتح الفيديو ده. جرّب فيديو من معرض التليفون نفسه، ")
+                            + Lang.t("مش من تطبيق تاني."));
+        } else if (code == VideoSticker.TOO_BIG) {
+            Dialogs.note(this, Lang.t("الفيديو تقيل على واتساب"),
+                    Lang.t("أصغر نسخة طلعت ") + Math.max(1, bytes / 1024)
+                            + Lang.t(" كيلو، وواتساب بيسيب ٥٠٠ كيلو للستيكر المتحرك. ")
+                            + Lang.t("جرّب فيديو أقصر أو حركة أهدى."));
+        } else {
+            Dialogs.note(this, Lang.t("الفيديو مش نافع"),
+                    Lang.t("حصلت مشكلة وأنا بحوّل الفيديو. جرّب فيديو تاني، ولو حصل تاني ابعتلي الفيديو نفسه."));
+        }
+    }
+
+    private void offerAnimatedRestart() {
+        Dialogs.build(this)
+                .title(Lang.t("الحزمة فيها صور ثابتة"))
+                .body(Lang.t("واتساب بيطلب الحزمة تكون كلها متحركة أو كلها ثابتة. ")
+                        + Lang.t("تحب أمسح الصور الثابتة وأبدأ حزمة متحركة؟"))
+                .negative(Lang.t("لا"), null)
+                .positive(Lang.t("امسح وابدأ"), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        PackStore.clear(MainActivity.this);
+                        pack = PackStore.load(MainActivity.this);
+                        renderAll();
+                        setStatus(Lang.t("الحزمة اتفضت. أضف فيديوهات."));
+                    }
+                })
+                .show();
+    }
+
+    private String mediaIdOf(Uri uri) {
+        try {
+            String authority = uri.getAuthority();
+            if (authority != null && authority.startsWith("media")) {
+                return String.valueOf(android.content.ContentUris.parseId(uri));
+            }
+        } catch (Exception ignored) {
+            return "";
+        }
+        return "";
+    }
+
+    private void createPack() {
+        saveFields();
+        pack = PackStore.load(this);
+        if (pack.stickers.isEmpty()) {
+            setStatus(Lang.t("محتاج صور الأول."));
+            return;
+        }
+        String problems = PackCheck.problems(this);
+        if (problems.isEmpty()) {
+            setStatus(Lang.t("الحزمة جاهزة: ") + PackCheck.summary(this));
+            renderStates();
+            return;
+        }
+        Dialogs.build(this)
+                .title(Lang.t("الحزمة فيها حاجة ناقصة"))
+                .body(problems)
+                .positive(Lang.t("تمام"), null)
+                .show();
+        setStatus(Lang.t("ظبط الحاجات اللي فوق وبعدين جرّب تاني."));
+    }
+
+    private void addToWhatsApp() {
+        saveFields();
+        pack = PackStore.load(this);
+        if (pack.stickers.size() < PackStore.MIN_STICKERS) {
+            setStatus(Lang.t("محتاج ٣ صور على الأقل قبل الإرسال."));
+            return;
+        }
+        String problems = PackCheck.problems(this);
+        if (!problems.isEmpty()) {
+            Dialogs.build(this)
+                .title(Lang.t("الحزمة فيها حاجة ناقصة"))
+                .body(problems)
+                .positive(Lang.t("تمام"), null)
+                .show();
+            return;
+        }
+        boolean consumer = Export.installed(this, Export.WA_CONSUMER);
+        boolean business = Export.installed(this, Export.WA_BUSINESS);
+        if (!consumer && !business) {
+            setStatus(Lang.t("مفيش واتساب على الجهاز."));
+            return;
+        }
+        Intent intent = Export.whatsapp(pack);
+        intent.setPackage(consumer ? Export.WA_CONSUMER : Export.WA_BUSINESS);
+        try {
+            startActivityForResult(intent, REQ_WHATSAPP);
+            setStatus(Lang.t("واتساب بيسأل: تحب تضيف الحزمة؟ · ") + PackCheck.summary(this));
+        } catch (Exception ex) {
+            setStatus(Lang.t("واتساب رفض الفتح. جرّب تاني بعد تحديث واتساب."));
+        }
+    }
+
+    private void sendToTelegram() {
+        saveFields();
+        pack = PackStore.load(this);
+        if (pack.stickers.isEmpty()) {
+            setStatus(Lang.t("محتاج صور الأول."));
+            return;
+        }
+        if (pack.animated) {
+            setStatus(Lang.t("الحزمة المتحركة على واتساب بس. تيليجرام عايز فيديو WebM مش WebP متحرك."));
+            return;
+        }
+        if (!Export.installed(this, Export.TELEGRAM)) {
+            setStatus(Lang.t("مفيش تليجرام على الجهاز."));
+            return;
+        }
+        try {
+            startActivity(Export.telegram(this, pack));
+            if (telegramState != null) {
+                telegramState.setText(Lang.t("تم الفتح"));
+            }
+            setStatus(Lang.t("تليجرام المفروض يفتح شاشة عمل الحزمة. لو مجاش حاجة، استخدم الطريقة اليدوية."));
+        } catch (Exception ex) {
+            if (telegramState != null) {
+                telegramState.setText(Lang.t("تعذّر الفتح"));
+            }
+            setStatus(Lang.t("تليجرام مقبلش الطلب ده."));
+            showTelegramManual();
+        }
+    }
+
+    private void showTelegramManual() {
+        saveFields();
+        pack = PackStore.load(this);
+        Dialogs.build(this)
+                .title(Lang.t("تيليجرام — الطريقة اليدوية"))
+                .body(Lang.t("دي طريقة مضمونة لأنها جوه تيليجرام نفسه:\n\n")
+                        + Lang.t("١) اضغط \"") + Lang.t("افتح @Stickers") + "\".\n"
+                        + Lang.t("٢) ابعت /newpack واكتب اسم الحزمة.\n")
+                        + Lang.t("٣) ارجع هنا واضغط \"") + Lang.t("شارك الصور")
+                        + Lang.t("، واختار تيليجرام ← @Stickers، وابعت الصور كلها.\n")
+                        + Lang.t("٤) في الآخر ابعت /publish واختار إيموجي، والحزمة تبقى بتاعتك."))
+                .neutral(Lang.t("افتح @Stickers"), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        try {
+                            startActivity(Export.stickersBot());
+                        } catch (Exception ex) {
+                            setStatus(Lang.t("مش لاقي تيليجرام يفتح الرابط."));
+                        }
+                    }
+                })
+                .negative(Lang.t("إغلاق"), null)
+                .positive(Lang.t("شارك الصور"), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        shareFiles();
+                    }
+                })
+                .show();
+    }
+
+    private void shareFiles() {
+        if (pack.stickers.isEmpty()) {
+            setStatus(Lang.t("مفيش صور تتبعت."));
+            return;
+        }
+        try {
+            startActivity(Intent.createChooser(Export.shareFiles(this, pack), Lang.t("ابعت الصور لـ")));
+            setStatus(Lang.t("اختار تيليجرام، وبعدها @Stickers."));
+        } catch (Exception ex) {
+            setStatus(Lang.t("مفيش تطبيق يقدر يستقبل الصور."));
+        }
+    }
+
+    /** The framing lives on the picture itself, so any sticker can be adjusted from the grid. */
+    private void openCrop(int index) {
+        if (index < 0 || index >= pack.sources.size() || pack.sources.get(index) == null
+                || pack.sources.get(index).isEmpty()) {
+            showEmojiDialog(index);
+            return;
+        }
+        Intent intent = new Intent(this, CropActivity.class);
+        intent.putExtra("index", index);
+        startActivityForResult(intent, REQ_CROP);
+    }
+
+    private void showEmojiDialog(final int index) {
+        if (index < 0 || index >= pack.stickers.size()) {
+            return;
+        }
+        final Theme solid = Theme.current(this).solid();
+
+        // the whole emoji keyboard, and he can pick as many as he likes for one sticker
+        final EmojiGrid adapter = new EmojiGrid(this, solid, pack.emojisFor(index));
+        GridView gridView = new GridView(this);
+        gridView.setNumColumns(7);
+        gridView.setVerticalScrollBarEnabled(false);
+        gridView.setAdapter(adapter);
+        gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                adapter.toggle(position);
+            }
+        });
+
+        int height = Math.min(Ui.dp(this, 380),
+                Math.round(getResources().getDisplayMetrics().heightPixels * 0.52f));
+        FrameLayout box = new FrameLayout(this);
+        box.addView(gridView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, height));
+
+        Dialogs.Builder builder = Dialogs.build(this)
+                .sheet()
+                .title(Lang.t("صورة ") + (index + 1))
+                .content(box);
+        builder.positive(Lang.t("تمام"), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                PackStore.setEmojis(MainActivity.this, index, adapter.chosen());
+                pack = PackStore.load(MainActivity.this);
+                renderAll();
+                setStatus(Lang.t("الإيموجي اتغير."));
+            }
+        });
+        builder.show();
+    }
+
+    private void exportSignal() {
+        saveFields();
+        pack = PackStore.load(this);
+        if (pack.stickers.isEmpty()) {
+            setStatus(Lang.t("محتاج صور الأول."));
+            return;
+        }
+        if (pack.animated) {
+            setStatus(Lang.t("سيجنال عايز ستيكر متحرك بصيغة APNG، ودي مش مدعومة لسه. اعمله من الصور."));
+            return;
+        }
+        if (signalState != null) {
+            signalState.setText(Lang.t("بيجهّز…"));
+        }
+        setStatus(Lang.t("بجهّز حزمة سيجنال…"));
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                File zip = null;
+                String error = null;
+                try {
+                    zip = SignalExport.build(MainActivity.this);
+                } catch (Exception ex) {
+                    error = ex.getMessage();
+                }
+                final File built = zip;
+                final String failure = error;
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (built == null) {
+                            if (signalState != null) {
+                                signalState.setText(Lang.t("تعذّر"));
+                            }
+                            setStatus(failure == null ? Lang.t("مقدرتش أجهز الملف.")
+                                    : Lang.t("مقدرتش أجهز الملف: ") + failure);
+                            return;
+                        }
+                        if (signalState != null) {
+                            signalState.setText(Lang.t("تم التجهيز"));
+                        }
+                        setStatus(Lang.t("الملف جاهز: ") + (built.length() / 1024) + Lang.t(" كيلو."));
+                        showSignalReady(built);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void showSignalReady(final File zip) {
+        Dialogs.build(this)
+                .title(Lang.t("حزمة سيجنال جاهزة"))
+                .body(Lang.t("الملف فيه:\n")
+                        + Lang.t("· كل ملصق لوحده ٥١٢×٥١٢ وأقل من ٣٠٠ كيلو\n")
+                        + Lang.t("· صورة غلاف\n")
+                        + Lang.t("· ملف الإيموجي اللي اخترته لكل ملصق\n")
+                        + Lang.t("· ملف STEPS.txt فيه الخطوات والاسم والصاحب\n\n")
+                        + Lang.t("ابعت الملف للكمبيوتر (درايف أو واتساب لنفسك)، وبعدين: ")
+                        + Lang.t("سيجنال ديسكتوب ← File ← Create/Upload Sticker Pack ← اسحب ملفات ")
+                        + Lang.t("مجلد stickers ← اختار الإيموجي ← اكتب الاسم ← Upload.\n\n")
+                        + Lang.t("بعد الرفع هتلاقي لينك، افتحه على تليفونك والحزمة تتثبت."))
+                .negative(Lang.t("إغلاق"), null)
+                .positive(Lang.t("شارك الملف"), new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        shareExport(zip);
+                    }
+                })
+                .show();
+    }
+
+    private void shareExport(File zip) {
+        try {
+            Uri uri = ShareProvider.uriFor(zip.getName());
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("application/zip");
+            intent.putExtra(Intent.EXTRA_STREAM, uri);
+            intent.putExtra(Intent.EXTRA_SUBJECT, Lang.t("حزمة سيجنال — بالتة"));
+            ClipData clip = ClipData.newRawUri("export", uri);
+            intent.setClipData(clip);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(intent, Lang.t("ابعت الملف لـ")));
+            setStatus(Lang.t("اختار درايف أو واتساب لنفسك."));
+        } catch (Exception ex) {
+            setStatus(Lang.t("مفيش تطبيق يقدر يبعت الملف."));
+        }
+    }
+
+    private void showSignalSteps() {
+        Dialogs.build(this)
+                .title(Lang.t("سيجنال — ليه كمبيوتر؟"))
+                .body(Lang.t("سيجنال نفسه بيقول: الحزمة بتتعمل من Signal Sticker Pack Creator ")
+                        + Lang.t("اللي بيفتحه سيجنال ديسكتوب، ولازم الديسكتوب يكون مربوط بتليفونك الأول. ")
+                        + Lang.t("مفيش رفع من أندرويد، والطرق اللي بتعمل ده بتدخل بحسابك ورقمك، وده مش ")
+                        + Lang.t("حاجة أعملها في حسابك.\n\n")
+                        + Lang.t("فالتطبيق بيعمل اللي ينفع من التليفون: بيجهّز الحزمة كاملة على مقاس ")
+                        + Lang.t("سيجنال (٥١٢×٥١٢، كل ملف أقل من ٣٠٠ كيلو، غلاف، وإيموجي لكل ملصق). ")
+                        + Lang.t("الباقي جلسة واحدة على كمبيوتر: ربط الديسكتوب بكود QR من تليفونك، ")
+                        + Lang.t("File ← Create/Upload Sticker Pack، اسحب الملفات، اختار الإيموجي، ")
+                        + Lang.t("اكتب الاسم، Upload. وبعدها الحزمة على تليفونك ومش محتاج الكمبيوتر تاني.\n\n")
+                        + Lang.t("خد بالك: الحزمة بعد رفعها مش بتتعدل ومش بتتمسح."))
+                .positive(Lang.t("تمام"), null)
+                .show();
+    }
+
+    private void showSignalNote() {
+        Dialogs.build(this)
+                .title(Lang.t("سيجنال"))
+                .body(Lang.t("سيجنال مش زي التانيين: الحزمة بتتعمل على سيرفراتهم، فلازم التطبيق ")
+                        + Lang.t("يرتبط بسيجنال اللي عندك زي سيجنال ديسكتوب — سكان QR مرة واحدة من شاشة ")
+                        + Lang.t("تانية، وبعدها تفصل الربط.\n\nده مش في النسخة دي لسه. واتساب وتيليجرام شغالين ")
+                        + Lang.t("من غير أي ربط."))
+                .positive(Lang.t("تمام"), null)
+                .show();
+    }
+                                                      }
