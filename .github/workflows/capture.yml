@@ -19,13 +19,21 @@ jobs:
 
       - name: Android packages
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "build-tools;34.0.0" "platforms;android-34" > /dev/null
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "sdk=$SDK"
+          ls "$SDK/build-tools" "$SDK/platforms" || true
+          if [ ! -d "$SDK/build-tools/34.0.0" ] || [ ! -d "$SDK/platforms/android-34" ]; then
+            SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+            echo "sdkmanager=$SM"
+            yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
+            "$SM" --sdk_root="$SDK" "build-tools;34.0.0" "platforms;android-34"
+          fi
+          ls "$SDK/build-tools" "$SDK/platforms"
 
       - name: Build the APK
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/dbg.jks" -storepass dbgpass -keypass dbgpass -alias dbg -keyalg RSA -keysize 2048 -validity 1000 -dname "CN=DBG"
-          ANDROID_SDK="$ANDROID_SDK_ROOT" VERSION_CODE=29 VERSION_NAME=1.28 PALETTA_KEYSTORE="$RUNNER_TEMP/dbg.jks" PALETTA_STORE_PASS=dbgpass PALETTA_ALIAS=dbg OUT="$PWD/paletta.apk" ./build.sh
+          ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" VERSION_CODE=29 VERSION_NAME=1.28 PALETTA_KEYSTORE="$RUNNER_TEMP/dbg.jks" PALETTA_STORE_PASS=dbgpass PALETTA_ALIAS=dbg OUT="$PWD/paletta.apk" ./build.sh
           ls -l paletta.apk
 
       - name: Enable KVM
