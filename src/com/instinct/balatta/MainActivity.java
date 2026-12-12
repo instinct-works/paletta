@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
                 }));
         share.addView(hairline());
         share.addView(shareRow(Lang.t("سيجنال"),
-                Lang.t("التطبيق بيجهّز الحزمة على تليفونك من غير إنترنت، وبعدها الكمبيوتر مرة واحدة."),
+                Lang.t("مفيش رفع من التليفون. التطبيق بيجهّز الحزمة للكمبيوتر."),
                 R.drawable.ic_share_signal, 3, new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -1353,7 +1353,7 @@ public class MainActivity extends Activity {
                         + Lang.t("الباقي جلسة واحدة على كمبيوتر: ربط الديسكتوب بكود QR من تليفونك، ")
                         + Lang.t("File ← Create/Upload Sticker Pack، اسحب الملفات، اختار الإيموجي، ")
                         + Lang.t("اكتب الاسم، Upload. وبعدها الحزمة على تليفونك ومش محتاج الكمبيوتر تاني.\n\n")
-                        + Lang.t("خد بالك: الحزمة بعد رفعها مش بتتعدل ومش بتتمسح."))
+                        + Lang.t("كل التجهيز بيحصل على تليفونك من غير إنترنت. الإنترنت محتاج بس في الآخر، وقت ما ترفع الحزمة من سيجنال ديسكتوب.\n\n") + Lang.t("خد بالك: الحزمة بعد رفعها مش بتتعدل ومش بتتمسح."))
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
