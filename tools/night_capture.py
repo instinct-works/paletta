@@ -139,6 +139,13 @@ def main():
     time.sleep(2)
     shot("12-home-bottom.png")
 
+    # the share card: the three marks and the Signal row, which is the last thing he scrolls to
+    sh("adb shell input swipe 540 900 540 1900 400")
+    time.sleep(1)
+    sh("adb shell input swipe 540 900 540 1900 400")
+    time.sleep(2)
+    shot("13-share-card.png")
+
     # 2 — the picker as its own screen, then one of its named packs
     sh("adb shell am start -n %s/.EmojiPickerActivity" % PKG)
     time.sleep(5)
