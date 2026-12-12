@@ -16,6 +16,7 @@ final class Prefs {
     private static final String KEY_STROKE = "stroke";
     private static final String KEY_SKIP_CLEAR = "skip_clear_confirm";
     private static final String KEY_LANGUAGE = "language";
+    private static final String KEY_WELCOME = "welcome_seen";
     private static final String KEY_GLASS = "glass";
     private static final String KEY_BACKDROP = "backdrop";
     private static final String KEY_GLASS_STYLE = "glass_style";
@@ -168,5 +169,13 @@ final class Prefs {
 
     static void setQuality(Context c, int value) {
         prefs(c).edit().putInt(KEY_QUALITY, value).apply();
+    }
+
+    static boolean welcomeSeen(Context c) {
+        return prefs(c).getBoolean(KEY_WELCOME, false);
+    }
+
+    static void setWelcomeSeen(Context c, boolean value) {
+        prefs(c).edit().putBoolean(KEY_WELCOME, value).apply();
     }
 }
