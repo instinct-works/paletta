@@ -352,7 +352,12 @@ public class MainActivity extends Activity {
     private LinearLayout card() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 14)));
+        if (Ui.theme.dark && Prefs.glass(this)) {
+            // dark: the card is a soft slice of the painting itself, as in the approved render
+            card.setBackground(new GlassCard(this, Ui.dp(this, 14)));
+        } else {
+            card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 14)));
+        }
         // the approved render has the cards sitting on a soft shadow; without one they read flat
         card.setElevation(Ui.dp(this, 6));
         int p = Ui.dp(this, 12);
