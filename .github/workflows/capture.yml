@@ -33,7 +33,7 @@ jobs:
       - name: Build the APK
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/dbg.jks" -storepass dbgpass -keypass dbgpass -alias dbg -keyalg RSA -keysize 2048 -validity 1000 -dname "CN=DBG"
-          ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" VERSION_CODE=29 VERSION_NAME=1.28 PALETTA_KEYSTORE="$RUNNER_TEMP/dbg.jks" PALETTA_STORE_PASS=dbgpass PALETTA_ALIAS=dbg OUT="$PWD/paletta.apk" ./build.sh
+          ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" VERSION_CODE=30 VERSION_NAME=1.29 PALETTA_KEYSTORE="$RUNNER_TEMP/dbg.jks" PALETTA_STORE_PASS=dbgpass PALETTA_ALIAS=dbg OUT="$PWD/paletta.apk" ./build.sh
           ls -l paletta.apk
 
       - name: Enable KVM
@@ -51,29 +51,12 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -no-boot-anim
           script: |
-            adb install -r paletta.apk
-            adb shell wm size 1080x2340
-            adb shell wm density 440
-            adb shell cmd uimode night no
-            adb shell am start -n com.instinct.balatta/.MainActivity
-            sleep 8
-            adb exec-out screencap -p > light.png
-            adb shell uiautomator dump /sdcard/ui-light.xml > /dev/null 2>&1 || true
-            adb shell cat /sdcard/ui-light.xml > ui-light.xml || true
-            adb shell cmd uimode night yes
-            adb shell am force-stop com.instinct.balatta
-            sleep 1
-            adb shell am start -n com.instinct.balatta/.MainActivity
-            sleep 8
-            adb exec-out screencap -p > dark.png
-            adb shell uiautomator dump /sdcard/ui-dark.xml > /dev/null 2>&1 || true
-            adb shell cat /sdcard/ui-dark.xml > ui-dark.xml || true
-            ls -l light.png dark.png
+            python3 tools/night_capture.py
 
       - name: Print the captures into the log
         if: always()
         run: |
-          for f in light.png dark.png; do
+          for f in *.png; do
             if [ -f "$f" ]; then
               echo "===== $f base64 begin ====="
               base64 -w0 "$f" | fold -w 400
@@ -81,10 +64,10 @@ jobs:
               echo "===== $f base64 end ====="
             fi
           done
-          for f in ui-light.xml ui-dark.xml; do
+          for f in aliases-before.txt aliases-after.txt; do
             if [ -f "$f" ]; then
               echo "===== $f text begin ====="
-              grep -o 'text="[^"]*"' "$f" | head -60
+              grep -E "Icon[A-Za-z]+|enabled=" "$f" | head -40
               echo "===== $f text end ====="
             fi
           done
