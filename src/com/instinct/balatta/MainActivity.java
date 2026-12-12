@@ -353,6 +353,8 @@ public class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 14)));
+        // the approved render has the cards sitting on a soft shadow; without one they read flat
+        card.setElevation(Ui.dp(this, 6));
         int p = Ui.dp(this, 12);
         card.setPadding(p, p, p, p);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -587,6 +589,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < pack.stickers.size(); i++) {
             final int index = i;
             FrameLayout holder = new FrameLayout(this);
+            holder.setElevation(Ui.dp(this, 2));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(cell, cell);
             params.setMarginEnd(gap);
             holder.setLayoutParams(params);
