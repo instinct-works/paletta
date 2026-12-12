@@ -160,17 +160,14 @@ def main():
     time.sleep(2)
     shot("13-share-card.png")
 
-    # the confirmed state: the chip and the button that replaces «أكد الحزمة»
-    xml = dump()
-    for label, text in (("اسم الحزمة", "حزمة"), ("اسم المؤلف", "نيس")):
-        c = center(xml, label)
-        if c:
-            tap(c[0], c[1] + 60, 1)
-            sh("adb shell input text '%s'" % text)
-            time.sleep(1)
+    # the confirmed state: the chip and the button that replaces «أكد الحزمة».
+    # the seeded pack.json already carries the name and the author, so nothing is typed
+    # here: typing only opens the soft keyboard, and the keyboard covers the button.
     sh("adb shell input keyevent 4")
     time.sleep(1)
-    if tap_text(dump(), "أكد الحزمة", wait=4):
+    xml = dump()
+    print("FIELDS:", re.findall(r'text="[^"]*"', xml)[:6], flush=True)
+    if tap_text(xml, "أكد الحزمة", wait=5):
         shot("14-pack-confirmed.png")
         print("CONFIRMED:", re.findall(r'text="[^"]*(?:متأكدة|فك الحزمة)[^"]*"', dump())[:4], flush=True)
 
