@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Walk the app on the emulator and screenshot each thing he asked for tonight.
+
+Welcome, home in light, the pack with pictures, the keep-or-remove question,
+the emoji picker with its packs, Appearance with the icon row second, an icon
+swap, the emoji style tap staying put, and home in dark.
+"""
+import json
+import re
+import struct
+import subprocess
+import time
+import zlib
+
+PKG = "com.instinct.balatta"
+
+
+def sh(cmd, capture=False):
+    print("+", cmd, flush=True)
+    p = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    if p.stdout:
+        print(p.stdout[:3000], flush=True)
+    if p.stderr:
+        print("ERR:", p.stderr[:1500], flush=True)
+    return p.stdout if capture else ""
+
+
+def shot(name):
+    sh("adb exec-out screencap -p > %s" % name)
+
+
+def dump():
+    sh("adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1")
+    return sh("adb shell cat /sdcard/ui.xml", capture=True)
+
+
+def center(xml, text):
+    m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(text), xml)
+    if not m:
+        return None
+    return (int(m.group(1)) + int(m.group(3))) // 2, (int(m.group(2)) + int(m.group(4))) // 2
+
+
+def tap(x, y, wait=2):
+    sh("adb shell input tap %d %d" % (x, y))
+    time.sleep(wait)
+
+
+def tap_text(xml, labels, wait=3):
+    if isinstance(labels, str):
+        labels = [labels]
+    for label in labels:
+        c = center(xml, label)
+        if c:
+            print("tapping %s at %s" % (label, c), flush=True)
+            tap(c[0], c[1], wait)
+            return label
+    print("not on screen:", labels, flush=True)
+    return None
+
+
+def write_png(path, rgb, size=512):
+    raw = b"".join(b"\x00" + bytes(rgb) * size for _ in range(size))
+
+    def chunk(tag, data):
+        body = tag + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xffffffff)
+
+    header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    with open(path, "wb") as fh:
+        fh.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+                 + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+
+
+def seed_pack():
+    """Three plain pictures so the strip and the keep-or-remove question have something in them."""
+    write_png("s1.png", (232, 196, 120))
+    write_png("s2.png", (150, 190, 170))
+    write_png("s3.png", (200, 150, 160))
+    with open("pack.json", "w") as fh:
+        json.dump({"title": "حزمة", "author": "نيس",
+                   "stickers": ["s1.png", "s2.png", "s3.png"]}, fh)
+    base = "/data/data/%s/files" % PKG
+    sh("adb shell mkdir -p %s/pack" % base)
+    for name in ("s1.png", "s2.png", "s3.png", "pack.json"):
+        sh("adb push %s %s/pack/%s" % (name, base, name))
+    owner = sh("adb shell stat -c '%%u:%%g' %s" % base, capture=True).strip().splitlines()
+    if owner:
+        sh("adb shell chown -R %s %s/pack" % (owner[-1].strip(), base))
+    sh("adb shell chmod 771 %s/pack" % base)
+    sh("adb shell chmod 660 %s/pack/*" % base)
+    sh("adb shell restorecon -R %s/pack" % base)
+
+
+def main():
+    sh("adb root", capture=True)
+    time.sleep(3)
+    sh("adb wait-for-device")
+    sh("adb install -r paletta.apk")
+    sh("adb shell wm size 1080x2340")
+    sh("adb shell wm density 440")
+
+    # 4 — the first open: the mark, the name and the language list
+    sh("adb shell pm clear %s" % PKG)
+    sh("adb shell cmd uimode night no")
+    sh("adb shell am start -n %s/.MainActivity" % PKG)
+    time.sleep(7)
+    shot("01-welcome-light.png")
+    tap_text(dump(), "يلا نبدأ", wait=5)
+    shot("02-home-light.png")
+
+    # 3 — pictures in the strip, then the keep-or-remove question on the little cross
+    seed_pack()
+    sh("adb shell am force-stop %s" % PKG)
+    sh("adb shell am start -n %s/.MainActivity" % PKG)
+    time.sleep(6)
+    shot("03-home-with-pictures.png")
+    xml = dump()
+    if tap_text(xml, "\u2715", wait=3):
+        shot("04-keep-or-remove.png")
+        tap_text(dump(), "سيبها", wait=2)
+
+    # 2 — the picker as its own screen, then one of its named packs
+    sh("adb shell am start -n %s/.EmojiPickerActivity" % PKG)
+    time.sleep(5)
+    shot("05-emoji-picker.png")
+    tap_text(dump(), ["وشوش وناس", "طبيعة"], wait=3)
+    shot("06-emoji-pack.png")
+    sh("adb shell am force-stop %s" % PKG)
+
+    # 5 — Appearance, the icon row second, then a real swap
+    sh("adb shell am start -n %s/.AppearanceActivity" % PKG)
+    time.sleep(5)
+    shot("07-appearance.png")
+    before = sh("adb shell dumpsys package %s" % PKG, capture=True)
+    if tap_text(dump(), ["قطة", "زنبق", "شمس", "ليل"], wait=6):
+        shot("08-appearance-icon-swapped.png")
+    after = sh("adb shell dumpsys package %s" % PKG, capture=True)
+
+    # 6 — scroll down to the emoji style and tap it: the page must stay where it is
+    sh("adb shell input swipe 540 1900 540 700 400")
+    time.sleep(2)
+    shot("09-appearance-scrolled.png")
+    if tap_text(dump(), ["قديم", "عادي"], wait=3):
+        shot("10-emoji-style-after-tap.png")
+
+    # 8 — the same screens in the dark
+    sh("adb shell cmd uimode night yes")
+    sh("adb shell am force-stop %s" % PKG)
+    sh("adb shell am start -n %s/.MainActivity" % PKG)
+    time.sleep(7)
+    shot("11-home-dark.png")
+
+    for name, text in (("aliases-before.txt", before), ("aliases-after.txt", after)):
+        with open(name, "w") as fh:
+            fh.write(text)
+    for name in ("IconMain", "IconSunflower", "IconCat", "IconLily", "IconStarry"):
+        for label, text in (("before", before), ("after", after)):
+            m = re.search(name + r"[\s\S]{0,400}?enabled=(true|false)", text)
+            print("ALIAS %s %s: %s" % (name, label, m.group(1) if m else "?"), flush=True)
+
+
+if __name__ == "__main__":
+    main()
