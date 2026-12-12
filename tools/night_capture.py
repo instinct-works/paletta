@@ -161,15 +161,26 @@ def main():
     shot("13-share-card.png")
 
     # the confirmed state: the chip and the button that replaces «أكد الحزمة».
-    # the seeded pack.json already carries the name and the author, so nothing is typed
-    # here: typing only opens the soft keyboard, and the keyboard covers the button.
-    sh("adb shell input keyevent 4")
-    time.sleep(1)
-    xml = dump()
-    print("FIELDS:", re.findall(r'text="[^"]*"', xml)[:6], flush=True)
-    if tap_text(xml, "أكد الحزمة", wait=5):
-        shot("14-pack-confirmed.png")
-        print("CONFIRMED:", re.findall(r'text="[^"]*(?:متأكدة|فك الحزمة)[^"]*"', dump())[:4], flush=True)
+    # the page is scrolled to the share card by now, so come back to a fresh home screen and
+    # walk up to the button instead of typing anything: typing only opens the soft keyboard,
+    # and the keyboard sits over the button.
+    sh("adb shell am force-stop %s" % PKG)
+    sh("adb shell am start -n %s/.MainActivity" % PKG)
+    time.sleep(5)
+    tapped = False
+    for _ in range(6):
+        xml = dump()
+        c = center(xml, "أكد الحزمة")
+        if c and 200 < c[1] < 2100:
+            tap(c[0], c[1], 3)
+            tapped = True
+            break
+        sh("adb shell input swipe 540 1500 540 1000 300")
+        time.sleep(2)
+    time.sleep(3)
+    shot("14-pack-confirmed.png")
+    print("CONFIRMED:", tapped,
+          re.findall(r'text="[^"]*(?:متأكدة|فك الحزمة)[^"]*"', dump())[:4], flush=True)
 
     # 2 — the picker as its own screen, then one of its named packs
     sh("adb shell am start -n %s/.EmojiPickerActivity" % PKG)
