@@ -73,16 +73,24 @@ def write_png(path, rgb, size=512):
 
 
 def seed_pack():
-    """Three plain pictures so the strip and the keep-or-remove question have something in them."""
-    write_png("s1.png", (232, 196, 120))
-    write_png("s2.png", (150, 190, 170))
-    write_png("s3.png", (200, 150, 160))
+    """Real 512px WebP stickers and a tray, decoded from the committed fixtures.
+
+    The app checks every sticker is valid WebP before it lets a pack be confirmed,
+    so plain test pictures are refused and the confirmed state can never be reached.
+    """
+    import base64
+    import os
+    with open(os.path.join("tools", "fixtures", "pack_fixtures.json")) as fh:
+        fixtures = json.load(fh)
+    for name, blob in fixtures.items():
+        with open(name, "wb") as fh:
+            fh.write(base64.b64decode(blob))
     with open("pack.json", "w") as fh:
-        json.dump({"title": "حزمة", "author": "نيس",
-                   "stickers": ["s1.png", "s2.png", "s3.png"]}, fh)
+        json.dump({"title": "حزمة", "author": "نيس", "tray": "tray.png",
+                   "stickers": ["s1.webp", "s2.webp", "s3.webp"]}, fh, ensure_ascii=False)
     base = "/data/data/%s/files" % PKG
     sh("adb shell mkdir -p %s/pack" % base)
-    for name in ("s1.png", "s2.png", "s3.png", "pack.json"):
+    for name in ("s1.webp", "s2.webp", "s3.webp", "tray.png", "pack.json"):
         sh("adb push %s %s/pack/%s" % (name, base, name))
     uid = ""
     listing = sh("adb shell pm list packages -U %s" % PKG, capture=True)
