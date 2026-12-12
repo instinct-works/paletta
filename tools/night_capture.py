@@ -152,6 +152,20 @@ def main():
     time.sleep(2)
     shot("13-share-card.png")
 
+    # the confirmed state: the chip and the button that replaces «أكد الحزمة»
+    xml = dump()
+    for label, text in (("اسم الحزمة", "حزمة"), ("اسم المؤلف", "نيس")):
+        c = center(xml, label)
+        if c:
+            tap(c[0], c[1] + 60, 1)
+            sh("adb shell input text '%s'" % text)
+            time.sleep(1)
+    sh("adb shell input keyevent 4")
+    time.sleep(1)
+    if tap_text(dump(), "أكد الحزمة", wait=4):
+        shot("14-pack-confirmed.png")
+        print("CONFIRMED:", re.findall(r'text="[^"]*(?:متأكدة|فك الحزمة)[^"]*"', dump())[:4], flush=True)
+
     # 2 — the picker as its own screen, then one of its named packs
     sh("adb shell am start -n %s/.EmojiPickerActivity" % PKG)
     time.sleep(5)
