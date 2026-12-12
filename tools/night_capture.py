@@ -106,7 +106,17 @@ def main():
     sh("adb shell am start -n %s/.MainActivity" % PKG)
     time.sleep(7)
     shot("01-welcome-light.png")
-    tap_text(dump(), "يلا نبدأ", wait=5)
+    xml = dump()
+    if not tap_text(xml, "يلا نبدأ", wait=4):
+        sh("adb shell input swipe 540 1800 540 900 400")
+        time.sleep(2)
+        tap_text(dump(), "يلا نبدأ", wait=5)
+    xml = dump()
+    if "اختار لغتك" in xml:
+        print("STILL-ON-WELCOME: the start button did not take", flush=True)
+        sh("adb shell input swipe 540 1800 540 900 400")
+        time.sleep(2)
+        tap_text(dump(), "يلا نبدأ", wait=5)
     shot("02-home-light.png")
 
     # 3 — pictures in the strip, then the keep-or-remove question on the little cross
@@ -116,9 +126,18 @@ def main():
     time.sleep(6)
     shot("03-home-with-pictures.png")
     xml = dump()
-    if tap_text(xml, "\u2715", wait=3):
+    print("STRIP:", re.findall(r'text="[^"]*صور[^"]*"', xml)[:3], flush=True)
+    if not tap_text(xml, "\u2715", wait=3):
+        print("NO-CROSS: the seeded pictures are not in the strip", flush=True)
+    else:
         shot("04-keep-or-remove.png")
         tap_text(dump(), "سيبها", wait=2)
+
+    sh("adb shell input swipe 540 1900 540 700 400")
+    time.sleep(2)
+    sh("adb shell input swipe 540 1900 540 700 400")
+    time.sleep(2)
+    shot("12-home-bottom.png")
 
     # 2 — the picker as its own screen, then one of its named packs
     sh("adb shell am start -n %s/.EmojiPickerActivity" % PKG)
