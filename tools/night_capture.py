@@ -84,12 +84,19 @@ def seed_pack():
     sh("adb shell mkdir -p %s/pack" % base)
     for name in ("s1.png", "s2.png", "s3.png", "pack.json"):
         sh("adb push %s %s/pack/%s" % (name, base, name))
-    owner = sh("adb shell stat -c '%%u:%%g' %s" % base, capture=True).strip().splitlines()
-    if owner:
-        sh("adb shell chown -R %s %s/pack" % (owner[-1].strip(), base))
+    uid = ""
+    for line in sh("adb shell dumpsys package %s" % PKG, capture=True).splitlines():
+        if "userId=" in line:
+            uid = line.split("userId=")[1].split()[0]
+            break
+    if uid:
+        sh("adb shell chown -R %s:%s %s/pack" % (uid, uid, base))
+    else:
+        print("NO-UID: could not read the app user id", flush=True)
     sh("adb shell chmod 771 %s/pack" % base)
     sh("adb shell chmod 660 %s/pack/*" % base)
     sh("adb shell restorecon -R %s/pack" % base)
+    print("SEED:", sh("adb shell ls -lZ %s/pack" % base, capture=True).replace("\n", " | "), flush=True)
 
 
 def main():
@@ -133,16 +140,16 @@ def main():
         shot("04-keep-or-remove.png")
         tap_text(dump(), "سيبها", wait=2)
 
-    sh("adb shell input swipe 540 1900 540 700 400")
+    sh("adb shell input swipe 540 1500 540 700 400")
     time.sleep(2)
-    sh("adb shell input swipe 540 1900 540 700 400")
+    sh("adb shell input swipe 540 1500 540 700 400")
     time.sleep(2)
     shot("12-home-bottom.png")
 
     # the share card: the three marks and the Signal row, which is the last thing he scrolls to
-    sh("adb shell input swipe 540 900 540 1900 400")
+    sh("adb shell input swipe 540 800 540 1600 400")
     time.sleep(1)
-    sh("adb shell input swipe 540 900 540 1900 400")
+    sh("adb shell input swipe 540 800 540 1600 400")
     time.sleep(2)
     shot("13-share-card.png")
 
@@ -158,13 +165,13 @@ def main():
     sh("adb shell am start -n %s/.AppearanceActivity" % PKG)
     time.sleep(5)
     shot("07-appearance.png")
-    before = sh("adb shell dumpsys package %s" % PKG, capture=True)
+    before = sh("adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER %s" % PKG, capture=True)
     if tap_text(dump(), ["قطة", "زنبق", "شمس", "ليل"], wait=6):
         shot("08-appearance-icon-swapped.png")
-    after = sh("adb shell dumpsys package %s" % PKG, capture=True)
+    after = sh("adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER %s" % PKG, capture=True)
 
     # 6 — scroll down to the emoji style and tap it: the page must stay where it is
-    sh("adb shell input swipe 540 1900 540 700 400")
+    sh("adb shell input swipe 540 1500 540 700 400")
     time.sleep(2)
     shot("09-appearance-scrolled.png")
     if tap_text(dump(), ["قديم", "عادي"], wait=3):
