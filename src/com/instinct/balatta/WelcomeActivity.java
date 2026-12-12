@@ -43,19 +43,19 @@ public class WelcomeActivity extends Activity {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setGravity(Gravity.CENTER_HORIZONTAL);
         int pad = Ui.dp(this, 26);
-        column.setPadding(pad, Ui.dp(this, 48), pad, Ui.dp(this, 32));
+        column.setPadding(pad, Ui.dp(this, 22), pad, Ui.dp(this, 20));
 
         ImageView mark = new ImageView(this);
         mark.setImageResource(R.mipmap.ic_launcher);
-        column.addView(mark, new LinearLayout.LayoutParams(Ui.dp(this, 120), Ui.dp(this, 120)));
+        column.addView(mark, new LinearLayout.LayoutParams(Ui.dp(this, 86), Ui.dp(this, 86)));
 
         TextView name = new TextView(this);
         name.setText(Lang.t("بالتة"));
-        name.setTextSize(38);
+        name.setTextSize(32);
         name.setTypeface(Ui.display());
         name.setTextColor(Ui.theme.ink);
         name.setGravity(Gravity.CENTER);
-        name.setPadding(0, Ui.dp(this, 14), 0, 0);
+        name.setPadding(0, Ui.dp(this, 8), 0, 0);
         column.addView(name);
 
         TextView tagline = new TextView(this);
@@ -63,7 +63,7 @@ public class WelcomeActivity extends Activity {
         tagline.setTextSize(14);
         tagline.setTextColor(Ui.theme.inkSoft);
         tagline.setGravity(Gravity.CENTER);
-        tagline.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 26));
+        tagline.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 16));
         column.addView(tagline);
 
         TextView prompt = new TextView(this);
@@ -72,7 +72,7 @@ public class WelcomeActivity extends Activity {
         prompt.setTypeface(Ui.label());
         prompt.setTextColor(Ui.theme.inkSoft);
         prompt.setGravity(Gravity.CENTER);
-        prompt.setPadding(0, 0, 0, Ui.dp(this, 10));
+        prompt.setPadding(0, 0, 0, Ui.dp(this, 8));
         column.addView(prompt);
 
         chips = new LinearLayout(this);
@@ -97,8 +97,8 @@ public class WelcomeActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams startParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 54));
-        startParams.topMargin = Ui.dp(this, 26);
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 50));
+        startParams.topMargin = Ui.dp(this, 16);
         column.addView(start, startParams);
 
         scroll.addView(column, new ViewGroup.LayoutParams(
@@ -132,7 +132,7 @@ public class WelcomeActivity extends Activity {
             chip.setGravity(Gravity.CENTER);
             chip.setTextColor(on ? Ui.theme.onAccent : Ui.theme.ink);
             chip.setBackground(Ui.matte(on ? Ui.theme.accent : Ui.theme.field, Ui.dp(this, 14)));
-            chip.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+            chip.setPadding(0, Ui.dp(this, 9), 0, Ui.dp(this, 9));
             chip.setClickable(true);
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override
