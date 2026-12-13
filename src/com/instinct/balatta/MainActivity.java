@@ -170,6 +170,11 @@ public class MainActivity extends Activity {
         // the two fields sit side by side so the card stays compact
         LinearLayout fields = new LinearLayout(this);
         fields.setOrientation(LinearLayout.HORIZONTAL);
+        // fitted to his render: his field boxes start at 1105 and stand 103 px tall
+        LinearLayout.LayoutParams fieldsParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fieldsParams.topMargin = -Ui.dp(this, 4);
+        fields.setLayoutParams(fieldsParams);
         LinearLayout nameCol = new LinearLayout(this);
         nameCol.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams nameColParams = new LinearLayout.LayoutParams(
@@ -197,7 +202,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 62));
         // his gold button top is 1232; the lifted Almarai cards sit 10 px short of it
-        makeParams.topMargin = Ui.dp(this, 15.6f);
+        makeParams.topMargin = Ui.dp(this, 12.1f);
         confirmButton = primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
                 new View.OnClickListener() {
                     @Override
@@ -719,7 +724,7 @@ public class MainActivity extends Activity {
         view.setTypeface(Ui.plain()); Ui.lift(view);
         view.setTextColor(Ui.theme.inkSoft);
         view.setLetterSpacing(0.02f);
-        view.setPadding(Ui.dp(this, 3), Ui.dp(this, 2), Ui.dp(this, 3), Ui.dp(this, 5));
+        view.setPadding(Ui.dp(this, 3), Ui.dp(this, 2), Ui.dp(this, 3), 0);
         return view;
     }
 
@@ -729,13 +734,14 @@ public class MainActivity extends Activity {
         // his field rule is one colour for both: rgba(241,228,195,.5), so a typed value and
         // a placeholder sit at the same weight and strength in his render
         view.setTextSize(16f);
-        view.setTypeface(Ui.body());
+        // the field's own text and its placeholder carry the same face as the label above it
+        view.setTypeface(Ui.plain()); Ui.lift(view);
         view.setTextColor(0x80F1E4C3);
         view.setHintTextColor(0x80F1E4C3);
         view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
                 Ui.dp(this, 13), Math.max(1, Ui.dp(this, 1))));
         view.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
-        view.setMinHeight(Ui.dp(this, 59));
+        view.setMinHeight(Ui.dp(this, 71.5f));   // his box is 103 px tall
         view.setSingleLine(true);
         view.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -1617,4 +1623,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-                }
+                                               }
