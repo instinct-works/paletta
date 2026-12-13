@@ -17,7 +17,9 @@ final class Ui {
 
     private static Typeface displayFace;
     private static Typeface labelFace;
+    private static Typeface plainFace;
     private static Typeface bodyFace;
+    private static Typeface taglineFace;
     private static Typeface oldEmojiFace;
 
     private Ui() {
@@ -55,9 +57,41 @@ final class Ui {
     static void apply(Context c) {
         theme = Theme.current(c);
         if (bodyFace == null) {
-            displayFace = asset(c, "fonts/Alexandria-700.ttf", Typeface.DEFAULT_BOLD);
-            labelFace = asset(c, "fonts/Alexandria-500.ttf", Typeface.DEFAULT_BOLD);
-            bodyFace = asset(c, "fonts/Alexandria-400.ttf", Typeface.DEFAULT);
+            // Three roles, the owner's pick: Almarai for the names and headings, IBM Plex Sans
+            // Arabic for every descriptive line, Cairo for the line under the wordmark. All
+            // three are SIL OFL 1.1 and travel inside the app as gzipped base64 in res/raw
+            // (the build has no aapt asset pass); the notices sit in assets/fonts.
+            displayFace = raw(c, R.raw.font_almarai_bold, Typeface.DEFAULT_BOLD);
+            labelFace = raw(c, R.raw.font_almarai_bold, Typeface.DEFAULT_BOLD);
+            plainFace = raw(c, R.raw.font_almarai_regular, Typeface.DEFAULT);
+            bodyFace = raw(c, R.raw.font_plex_regular, Typeface.DEFAULT);
+            taglineFace = raw(c, R.raw.font_cairo_regular, Typeface.DEFAULT);
+        }
+    }
+
+    /** A face carried in res/raw as gzipped base64: unpacked once into the cache, then loaded. */
+    private static Typeface raw(Context c, int resId, Typeface fallback) {
+        try {
+            java.io.File file = new java.io.File(c.getCacheDir(), "face-" + resId + ".ttf");
+            if (!file.exists() || file.length() == 0) {
+                java.io.InputStream in = c.getResources().openRawResource(resId);
+                java.io.ByteArrayOutputStream packed = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) packed.write(buf, 0, n);
+                in.close();
+                byte[] gz = android.util.Base64.decode(packed.toByteArray(),
+                        android.util.Base64.DEFAULT);
+                java.util.zip.GZIPInputStream un =
+                        new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(gz));
+                java.io.FileOutputStream out = new java.io.FileOutputStream(file);
+                while ((n = un.read(buf)) > 0) out.write(buf, 0, n);
+                out.close();
+                un.close();
+            }
+            return Typeface.createFromFile(file.getAbsolutePath());
+        } catch (Exception ex) {
+            return fallback;
         }
     }
 
@@ -69,7 +103,7 @@ final class Ui {
         }
     }
 
-    /** Alexandria, shipped with the app: it draws Arabic and Latin the same way. */
+    /** Almarai Bold: the names, the headings, the card titles, the buttons. */
     static Typeface display() {
         return displayFace == null ? Typeface.create("serif", Typeface.BOLD) : displayFace;
     }
@@ -78,8 +112,19 @@ final class Ui {
         return labelFace == null ? Typeface.DEFAULT_BOLD : labelFace;
     }
 
+    /** Almarai Regular: the small field labels. */
+    static Typeface plain() {
+        return plainFace == null ? Typeface.DEFAULT : plainFace;
+    }
+
+    /** IBM Plex Sans Arabic: every descriptive line, at every size. */
     static Typeface body() {
         return bodyFace == null ? Typeface.DEFAULT : bodyFace;
+    }
+
+    /** Cairo: the line under the wordmark. */
+    static Typeface tagline() {
+        return taglineFace == null ? Typeface.DEFAULT : taglineFace;
     }
 
     /**
