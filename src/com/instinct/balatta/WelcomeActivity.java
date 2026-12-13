@@ -117,7 +117,7 @@ public class WelcomeActivity extends Activity {
         }
         chips.removeAllViews();
         int pad = Ui.dp(this, 26);
-        int maxWidth = getResources().getDisplayMetrics().widthPixels - pad * 2;
+        int maxWidth = getResources().getDisplayMetrics().widthPixels - pad * 2 - Ui.dp(this, 10);
         LinearLayout row = null;
         int used = 0;
         for (int i = 0; i < Lang.CODES.length; i++) {
@@ -130,6 +130,7 @@ public class WelcomeActivity extends Activity {
             chip.setGravity(Gravity.CENTER);
             chip.setTextColor(on ? Ui.theme.onAccent : Ui.theme.ink);
             chip.setBackground(Ui.matte(on ? Ui.theme.accent : Ui.theme.field, Ui.dp(this, 15)));
+            chip.setSingleLine(true);
             chip.setPadding(Ui.dp(this, 14), Ui.dp(this, 7), Ui.dp(this, 14), Ui.dp(this, 7));
             chip.setClickable(true);
             chip.setOnClickListener(new View.OnClickListener() {
@@ -147,8 +148,12 @@ public class WelcomeActivity extends Activity {
             params.setMarginStart(Ui.dp(this, 6));
             params.bottomMargin = Ui.dp(this, 8);
             chip.setLayoutParams(params);
-            chip.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-            int width = chip.getMeasuredWidth() + Ui.dp(this, 12);
+            // measure the words themselves: a view measured before it is laid out can come
+            // back narrow, and then a two-character pill breaks in half («中文» did)
+            android.text.TextPaint paint = new android.text.TextPaint();
+            paint.set(chip.getPaint());
+            int width = (int) Math.ceil(paint.measureText(Lang.NAMES[i]))
+                    + Ui.dp(this, 28) + Ui.dp(this, 12);
             if (row == null || used + width > maxWidth) {
                 row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
