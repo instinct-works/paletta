@@ -75,7 +75,9 @@ jobs:
           fi
 
       - name: Publish the captures to the shots branch
-        if: always()
+        # only a capture that proved it was the home screen is worth publishing: a failed
+        # one must not land on the branch looking like a result
+        if: success()
         run: |
           git config --global user.name "paletta-capture"
           git config --global user.email "capture@instinct.local"
