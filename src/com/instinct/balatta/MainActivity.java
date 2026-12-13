@@ -130,7 +130,7 @@ public class MainActivity extends Activity {
         int pad = Ui.dp(this, 18);
         // his wordmark starts 5% down the frame, so the header sits right under the status
         // bar and the first card lands about a fifth of the way down, as his does
-        column.setPadding(pad, Ui.dp(this, 23), pad, Ui.dp(this, 30));
+        column.setPadding(pad, Ui.dp(this, 6), pad, Ui.dp(this, 30));
         scroll.addView(column, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(scroll, new FrameLayout.LayoutParams(
@@ -268,7 +268,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, 0, 0, Ui.dp(this, 58));
+        row.setPadding(0, 0, 0, Ui.dp(this, 30));
 
         ImageView mark = new ImageView(this);
         mark.setImageResource(R.drawable.ic_header_mark);
