@@ -162,7 +162,7 @@ final class Ui {
     /** The create button: the gold runs from bright at the top to deep at the bottom. */
     static GradientDrawable gold(int radiusPx) {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFFF4B12A, 0xFFD98F0F});
+                new int[]{0xFFF8B62E, 0xFFD98F0F});
         d.setShape(GradientDrawable.RECTANGLE);
         d.setCornerRadius(radiusPx);
         return d;
