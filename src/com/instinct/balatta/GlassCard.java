@@ -217,33 +217,24 @@ final class GlassCard extends Drawable {
         canvas.clipPath(clip);
         if (tiny != null) {
             if (rootW > 1 && rootH > 1) {
-                // his card's blurred layer is pinned to the viewport at the painting's own
-                // scale (measured: the page background matches his 1:1 in both directions,
-                // error 1.8 luminance), so a card shows the piece of the painting that sits
-                // under it, one source pixel per four screen pixels, and nothing else. The
-                // old mapping stretched the whole painting onto the whole viewport, which
-                // pulled every card's slice upward: card 2 came out too bright and card 3,
-                // further down, too dark.
-                float k = tiny.getWidth() / 1080f;          // the painting's own frame
-                float sx = offX * k;
-                float sy = offY * k;
-                float sw = rect.width() * k;
-                float sh = rect.height() * k;
-                float maxY = tiny.getHeight();
-                float maxX = tiny.getWidth();
-                if (sx < 0) { sw += sx; sx = 0; }
-                if (sy < 0) { sh += sy; sy = 0; }
-                if (sx + sw > maxX) { sw = maxX - sx; }
-                if (sy + sh > maxY) { sh = maxY - sy; }
-                if (sw > 0 && sh > 0) {
-                    src.set(Math.round(sx), Math.round(sy),
-                            Math.round(sx + sw), Math.round(sy + sh));
-                    // the destination is the same fraction of the card, so the slice lands
-                    // where the painting has it rather than being stretched to fit
-                    RectF dest = new RectF(rect.left + (sx / k - offX), rect.top + (sy / k - offY),
-                            rect.left + (sx / k - offX) + sw / k,
-                            rect.top + (sy / k - offY) + sh / k);
-                    canvas.drawBitmap(tiny, src, dest, paint);
+                // his card's blurred layer uses background-attachment:fixed inside a filtered
+                // element, and a filter makes that element the containing block, so the picture
+                // may be pinned to the card's own box rather than to the viewport. OWN_BOX
+                // tests that: 1:1 from the card's top-left corner instead of viewport-mapped.
+                float kx = OWN_BOX ? tiny.getWidth() / 1080f : tiny.getWidth() / rootW;
+                float ky = OWN_BOX ? tiny.getHeight() / 1920f : tiny.getHeight() / rootH;
+                float bleed = BLEED ? rootW / 27f : 0f;   // his card's -40 px inset box
+                float sx = (offX - bleed) * kx;
+                float sy = (offY - bleed) * ky;
+                float sw = (rect.width() + bleed * 2f) * kx;
+                float sh = (rect.height() + bleed * 2f) * ky;
+                src.set((int) sx, (int) sy, (int) (sx + sw), (int) (sy + sh));
+                if (bleed > 0f) {
+                    wide.set(rect.left - bleed, rect.top - bleed,
+                            rect.right + bleed, rect.bottom + bleed);
+                    canvas.drawBitmap(tiny, src, wide, paint);
+                } else {
+                    canvas.drawBitmap(tiny, src, rect, paint);
                 }
             } else {
                 canvas.drawBitmap(tiny, null, rect, paint);
@@ -251,10 +242,11 @@ final class GlassCard extends Drawable {
         }
         // the sheen is rebuilt for every card: a shader kept from the first card drawn put
         // card 2's reflection where card 1 sits, which is the offset he can see
-        // his card's own gradient, untouched: 20% cream at the top falling to 7.5% at the
-        // foot. Tuning it per card to chase a tone number is what broke card 2.
+        // measured against his render: our card read +4 at its top and +9.4 at its bottom,
+        // so the cream starts a little lower and runs out by the card's foot, which puts
+        // the top-to-bottom drop at his 10.9 instead of our 5.5
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));
+                0x2AFFF8E8, 0x0AFFF8E8, Shader.TileMode.CLAMP));
         canvas.drawRect(rect, sheen);
         if (under != null) {
             // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
