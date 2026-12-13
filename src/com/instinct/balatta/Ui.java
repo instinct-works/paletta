@@ -23,6 +23,35 @@ final class Ui {
     private Ui() {
     }
 
+    /**
+     * The approved render is a 2340-pixel-tall frame, and its cards are sized as fractions of
+     * that frame, not as fixed dp. On a shorter phone the same dp make everything larger
+     * against the screen, which is what made our layout read bigger than his. Scaling the
+     * density by frame height / 2340 puts the cards, the gaps and the type back on his
+     * proportions whatever the phone is.
+     */
+    static Context fit(Context base) {
+        try {
+            android.util.DisplayMetrics dm = base.getResources().getDisplayMetrics();
+            float fit = dm.heightPixels / 2340f;
+            if (fit > 1.08f) {
+                fit = 1.08f;
+            }
+            if (fit < 0.62f) {
+                fit = 0.62f;
+            }
+            if (Math.abs(fit - 1f) < 0.02f) {
+                return base;
+            }
+            android.content.res.Configuration cfg =
+                    new android.content.res.Configuration(base.getResources().getConfiguration());
+            cfg.densityDpi = Math.round(dm.densityDpi * fit);
+            return base.createConfigurationContext(cfg);
+        } catch (Exception ex) {
+            return base;
+        }
+    }
+
     static void apply(Context c) {
         theme = Theme.current(c);
         if (bodyFace == null) {
