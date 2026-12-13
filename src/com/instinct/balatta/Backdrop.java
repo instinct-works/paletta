@@ -102,17 +102,28 @@ final class Backdrop {
             root.addView(wash, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } else {
-            // dark: a soft veil at the top only, strongest at the very top and gone by the
-            // first card, so the title and its line read at a glance on bright paint
+            // dark: the render's two scrims, same colours and heights as its CSS:
+            // rgba(34,2,4,.9) down from the top, rgba(34,2,4,.94) up from the bottom
+            root.setBackgroundColor(0xFF5A080A);
             View veil = new View(activity);
             GradientDrawable shade = new GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xD8000000, 0x00000000});
+                    new int[]{0xE6220204, 0x99220204, 0x00220204});
             veil.setBackground(shade);
             FrameLayout.LayoutParams veilParams = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 200));
+                    ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 300));
             veilParams.gravity = android.view.Gravity.TOP;
             root.addView(veil, veilParams);
+
+            View foot = new View(activity);
+            GradientDrawable shadeFoot = new GradientDrawable(
+                    GradientDrawable.Orientation.BOTTOM_TOP,
+                    new int[]{0xF0220204, 0x99220204, 0x00220204});
+            foot.setBackground(shadeFoot);
+            FrameLayout.LayoutParams footParams = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 232));
+            footParams.gravity = android.view.Gravity.BOTTOM;
+            root.addView(foot, footParams);
             if (PHOTO.equals(key)) {
                 // his own picture can be bright anywhere, so it keeps a full veil as well
                 View flat = new View(activity);
