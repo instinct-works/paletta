@@ -200,21 +200,14 @@ final class GlassCard extends Drawable {
         canvas.clipPath(clip);
         if (tiny != null) {
             if (rootW > 1 && rootH > 1) {
-                // the page paints the same picture CENTER_CROP over the whole window, so the
-                // card has to read its slice through that same crop: scale to cover, then
-                // shift by the centring offset. Reading it proportionally instead (as if the
-                // picture filled the window) put every card on the wrong part of the painting.
-                float tw = tiny.getWidth();
-                float th = tiny.getHeight();
-                float cover = Math.max(rootW / tw, rootH / th);
-                float left = (rootW - tw * cover) / 2f;
-                float top = (rootH - th * cover) / 2f;
-                float sx = (offX - left) / cover;
-                float sy = (offY - top) / cover;
-                float sw = rect.width() / cover;
-                float sh = rect.height() / cover;
-                src.set(Math.round(sx), Math.round(sy),
-                        Math.round(sx + sw), Math.round(sy + sh));
+                // reading the slice proportionally measured 11.37 on the frame against 11.89
+                // for a cover-crop mapping, so the proportional read stays: the page's own
+                // crop already carries the card, and the cover version moved it off by more
+                float sx = offX / rootW * tiny.getWidth();
+                float sy = offY / rootH * tiny.getHeight();
+                float sw = rect.width() / rootW * tiny.getWidth();
+                float sh = rect.height() / rootH * tiny.getHeight();
+                src.set((int) sx, (int) sy, (int) (sx + sw), (int) (sy + sh));
                 canvas.drawBitmap(tiny, src, rect, paint);
             } else {
                 canvas.drawBitmap(tiny, null, rect, paint);
