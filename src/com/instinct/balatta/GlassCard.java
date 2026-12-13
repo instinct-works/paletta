@@ -28,10 +28,12 @@ final class GlassCard extends Drawable {
      * four screen pixels, so a card's slice is real blur rather than a mosaic of big blocks.
      * A true Gaussian at half resolution was measured too: it scored 11.51 on the frame
      * against this box blur's 11.37 and stalled the UI thread at startup, so the box stays. */
-    private static final int WORK = 270;
+    // half scale, not quarter: his filter runs at full resolution, and at a quarter the blur
+    // was averaging four times coarser than his and drifting with the picture under each card
+    private static final int WORK = 540;
     /** Box-blur radius at that scale; the render blurs 26 px of a 1080 wide frame. */
     // his 26 px at the 1.857 screen scale is 48 px, which is 12 on the 270-wide working bitmap
-    private static final int BLUR = 12;
+    private static final int BLUR = 24;   // his 26 px at the 1.857 scale is 48 screen px
     /** Slice test: false reads the picture viewport-mapped, true reads it from the card's box. */
     private static final boolean OWN_BOX = false;
     /** Fixed-area test: sample the card's picture from a box 40 px larger than the card. */
