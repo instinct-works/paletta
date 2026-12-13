@@ -1,0 +1,38 @@
+name: stage-release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android packages
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          if [ ! -d "$SDK/build-tools/34.0.0" ] || [ ! -d "$SDK/platforms/android-34" ]; then
+            SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+            yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
+            "$SM" --sdk_root="$SDK" "build-tools;34.0.0" "platforms;android-34"
+          fi
+
+      - name: Build 1.30 unsigned
+        run: |
+          ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" \
+          VERSION_CODE=31 VERSION_NAME=1.30 \
+          OUT="$PWD/paletta-1.30-unsigned.apk" ./build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paletta-1.30-unsigned
+          path: paletta-1.30-unsigned.apk
