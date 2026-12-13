@@ -128,10 +128,9 @@ public class MainActivity extends Activity {
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         int pad = Ui.dp(this, 18);
-        // the render's first card starts 18% down its screen; on a shorter phone the same
-        // proportion needs this much more room above it, or card 1 sits on a dark piece of
-        // the canvas and reads far darker than his
-        column.setPadding(pad, Ui.dp(this, 64), pad, Ui.dp(this, 30));
+        // his wordmark starts 5% down the frame, so the header sits right under the status
+        // bar and the first card lands about a fifth of the way down, as his does
+        column.setPadding(pad, Ui.dp(this, 2), pad, Ui.dp(this, 30));
         scroll.addView(column, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(scroll, new FrameLayout.LayoutParams(
@@ -297,7 +296,7 @@ public class MainActivity extends Activity {
 
         TextView subtitle = new TextView(this);
         subtitle.setText(Lang.t("من صورة... لملصق"));
-        subtitle.setTextSize(12);
+        subtitle.setTextSize(15);
         subtitle.setTextColor(Ui.theme.inkSoft);
         subtitle.setPadding(0, Ui.dp(this, 1), 0, 0);
         titles.addView(subtitle);
@@ -1445,4 +1444,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-            }
+}
