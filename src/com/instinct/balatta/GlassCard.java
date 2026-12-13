@@ -42,6 +42,7 @@ final class GlassCard extends Drawable {
     private final Paint sheen = new Paint(Paint.DITHER_FLAG);
     private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint shine = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint lift = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final RectF inner = new RectF();
     private final RectF wide = new RectF();
@@ -248,6 +249,16 @@ final class GlassCard extends Drawable {
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
                 0x2AFFF8E8, 0x0AFFF8E8, Shader.TileMode.CLAMP));
         canvas.drawRect(rect, sheen);
+        // fitted to his render, not derived from his CSS: measured row by row, his card 3 sits
+        // 13 luminance above the painting behind it where ours sits level, and card 2 needs
+        // nothing, so the gap grows with how far down the frame a card sits. This is a lift
+        // that scales with depth for that reason, and it must be re-fitted if the layout moves.
+        float depth = Math.max(0f, Math.min(1f, (offY - 1000f) / 700f));
+        if (depth > 0f) {
+            lift.setColor(0xFFFFFFFF);
+            lift.setAlpha(Math.round(255f * 0.08f * depth));
+            canvas.drawRect(rect, lift);
+        }
         if (under != null) {
             // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
             // itself, the outer ones fade into the card exactly where his blur does
