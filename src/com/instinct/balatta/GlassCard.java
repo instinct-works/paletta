@@ -38,6 +38,7 @@ final class GlassCard extends Drawable {
     private final Paint shine = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final RectF inner = new RectF();
+    private final RectF wide = new RectF();
     private final Path clip = new Path();
     private final float radius;
     private final Bitmap tiny;
@@ -201,15 +202,21 @@ final class GlassCard extends Drawable {
         canvas.clipPath(clip);
         if (tiny != null) {
             if (rootW > 1 && rootH > 1) {
-                // reading the slice proportionally measured 11.37 on the frame against 11.89
-                // for a cover-crop mapping, so the proportional read stays: the page's own
-                // crop already carries the card, and the cover version moved it off by more
-                float sx = offX / rootW * tiny.getWidth();
-                float sy = offY / rootH * tiny.getHeight();
-                float sw = rect.width() / rootW * tiny.getWidth();
-                float sh = rect.height() / rootH * tiny.getHeight();
+                // his card paints the painting into a box inset -40px and blurs it there, so
+                // each card's colour is an average of a band 40px wider than the card on every
+                // side. Sampling exactly the card's own rect made card 2 read brighter and
+                // card 3 darker than his; widening the sample by that bleed is what closes it.
+                float bleed = rootW / 27f;   // 40 px of the render's 1080 px frame
+                float kx = tiny.getWidth() / rootW;
+                float ky = tiny.getHeight() / rootH;
+                float sx = (offX - bleed) * kx;
+                float sy = (offY - bleed) * ky;
+                float sw = (rect.width() + bleed * 2f) * kx;
+                float sh = (rect.height() + bleed * 2f) * ky;
                 src.set((int) sx, (int) sy, (int) (sx + sw), (int) (sy + sh));
-                canvas.drawBitmap(tiny, src, rect, paint);
+                wide.set(rect.left - bleed, rect.top - bleed,
+                        rect.right + bleed, rect.bottom + bleed);
+                canvas.drawBitmap(tiny, src, wide, paint);
             } else {
                 canvas.drawBitmap(tiny, null, rect, paint);
             }
