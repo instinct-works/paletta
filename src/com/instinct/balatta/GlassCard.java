@@ -229,10 +229,10 @@ final class GlassCard extends Drawable {
                 canvas.drawBitmap(tiny, null, rect, paint);
             }
         }
-        if (sheen.getShader() == null) {
-            sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                    0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));
-        }
+        // the sheen is rebuilt for every card: a shader kept from the first card drawn put
+        // card 2's reflection where card 1 sits, which is the offset he can see
+        sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
+                0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));
         canvas.drawRect(rect, sheen);
         canvas.restoreToCount(save);
         float half = edge.getStrokeWidth() / 2f;
@@ -243,6 +243,15 @@ final class GlassCard extends Drawable {
         canvas.drawLine(rect.left + radius * 0.55f, lift, rect.right - radius * 0.55f, lift, shine);
         inner.set(rect.left + half, rect.top + half, rect.right - half, rect.bottom - half);
         canvas.drawRoundRect(inner, radius, radius, edge);
+    }
+
+    /** The card's own shape, so the container can clip its children (the photo strip ran
+     *  square over card 1's corners) and so the platform shadow follows the same curve. */
+    @Override
+    public void getOutline(android.graphics.Outline outline) {
+        rect.set(getBounds());
+        outline.setRoundRect((int) rect.left, (int) rect.top, (int) rect.right,
+                (int) rect.bottom, radius);
     }
 
     @Override
