@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
 
         LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 62));
-        makeParams.topMargin = Ui.dp(this, 8);   // render needs 12 px more above the gold button
+        makeParams.topMargin = Ui.dp(this, 13);   // render needs 12 px more above the gold button
         confirmButton = primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
                 new View.OnClickListener() {
                     @Override
@@ -273,7 +273,7 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         // the render's first card starts at 424 px; the header block ends there
-        row.setPadding(0, 0, 0, Ui.dp(this, 110));
+        row.setPadding(0, 0, 0, Ui.dp(this, 95.5f));   // the bigger header eats 27 px of the gap
 
         ImageView mark = new ImageView(this);
         mark.setImageResource(R.drawable.ic_header_mark);
@@ -404,7 +404,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, 0, 0, Ui.dp(this, 3));
+        row.setPadding(0, 0, 0, Ui.dp(this, 5.5f));
 
         TextView badge = new TextView(this);
         badge.setText(number);
@@ -509,7 +509,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.dp(this, 2), Ui.dp(this, 12), Ui.dp(this, 2), Ui.dp(this, 12));
+        row.setPadding(Ui.dp(this, 2), Ui.dp(this, 10.5f), Ui.dp(this, 2), Ui.dp(this, 10.5f));
         row.setClickable(true);
         row.setOnClickListener(listener);
 
