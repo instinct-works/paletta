@@ -583,9 +583,11 @@ public class MainActivity extends Activity {
     private EditText input(String hint) {
         EditText view = new EditText(this);
         view.setHint(hint);
-        view.setTextSize(16.5f);
+        // his field rule is one colour for both: rgba(241,228,195,.5), so a typed value and
+        // a placeholder sit at the same weight and strength in his render
+        view.setTextSize(16f);
         view.setTypeface(Ui.body());
-        view.setTextColor(Ui.theme.ink);
+        view.setTextColor(0x80F1E4C3);
         view.setHintTextColor(0x80F1E4C3);
         view.setBackground(Ui.matteOutline(Ui.theme.field, Ui.theme.outline,
                 Ui.dp(this, 13), Math.max(1, Ui.dp(this, 1))));
