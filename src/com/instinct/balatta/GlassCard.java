@@ -33,8 +33,11 @@ final class GlassCard extends Drawable {
     private static final int BLUR = 7;
     /** Slice test: false reads the picture viewport-mapped, true reads it from the card's box. */
     private static final boolean OWN_BOX = false;
-    /** Fixed-area test: sample the card's picture from a box 40 px larger than the card. */
-    private static final boolean BLEED = false;   // measured: 11.48 with it, 11.43 without   // measured: viewport 11.43, own box 14.54
+    /** His card's blurred layer sits in a box 40 px larger than the card (inset:-40px) and is
+     *  pinned to the viewport, so the card shows the painting from 40 px above and left of
+     *  itself. That shift grows more visible the further down the screen a card sits, which
+     *  is card 3 and not card 2. */
+    private static final boolean BLEED = true;
     private static String cacheKey;
     private static Bitmap cache;
 
