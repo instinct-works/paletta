@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
 
         LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 62));
-        makeParams.topMargin = Ui.dp(this, 2);
+        makeParams.topMargin = Ui.dp(this, 8);   // render needs 12 px more above the gold button
         confirmButton = primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
                 new View.OnClickListener() {
                     @Override
@@ -208,6 +208,7 @@ public class MainActivity extends Activity {
 
         // 3 — share: one card, three rows
         LinearLayout share = card();
+        share.setPadding(Ui.dp(this, 15), Ui.dp(this, 16), Ui.dp(this, 15), Ui.dp(this, 22));   // render card 3 bottom padding
         share.addView(cardHead("3", Lang.t("شارك"), null));
 
         share.addView(shareRow(Lang.t("واتساب"),
