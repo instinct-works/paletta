@@ -106,6 +106,28 @@ def seed_pack():
     print("SEED:", sh("adb shell ls -lZ %s/pack" % base, capture=True).replace("\n", " | "), flush=True)
 
 
+def on_home(xml):
+    """The home screen is up when the first card's title is in the tree and the language
+    list is not. The welcome screen photographs like a home screen at a glance, which cost
+    us three worthless captures, so this is checked rather than assumed."""
+    if "اختار لغتك" in xml or "يلا نبدأ" in xml:
+        return False
+    return "اختر صورك" in xml or "اختر" in xml
+
+
+def wait_home(seconds=30):
+    """Wait for the home screen, tapping the start button once if the first run screen
+    is still there, and fail the capture loudly if it never arrives."""
+    for attempt in range(2):
+        for _ in range(seconds):
+            xml = dump()
+            if on_home(xml):
+                return True
+            time.sleep(1)
+        tap_text(dump(), "يلا نبدأ", wait=5)
+    return False
+
+
 def main():
     sh("adb root", capture=True)
     time.sleep(3)
@@ -227,6 +249,10 @@ def main():
     sh("adb shell am force-stop %s" % PKG)
     sh("adb shell am start -n %s/.MainActivity" % PKG)
     time.sleep(7)
+    if not wait_home():
+        print("FAIL-NOT-HOME: the dark capture is not the home screen; refusing to write it",
+              flush=True)
+        raise SystemExit(1)
     shot("11-home-dark.png")
 
     for name, text in (("aliases-before.txt", before), ("aliases-after.txt", after)):
