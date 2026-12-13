@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shots:
@@ -61,22 +61,33 @@ jobs:
             adb shell wm size
             adb shell wm density
             python3 tools/night_capture.py
+            echo "===== layout probe ====="
+            adb logcat -d -s PALETTA:I | tail -40
 
-      - name: Print the captures into the log
+      - name: Print the capture into the log
         if: always()
         run: |
-          for f in *.png; do
-            if [ -f "$f" ]; then
-              echo "===== $f base64 begin ====="
-              base64 -w0 "$f" | fold -w 400
-              echo
-              echo "===== $f base64 end ====="
-            fi
-          done
-          for f in aliases-before.txt aliases-after.txt crash-log.txt; do
-            if [ -f "$f" ]; then
-              echo "===== $f text begin ====="
-              grep -E "Icon[A-Za-z]+|enabled=" "$f" | head -40
-              echo "===== $f text end ====="
-            fi
-          done
+          if [ -f 11-home-dark.png ]; then
+            echo "===== 11-home-dark.png base64 begin ====="
+            base64 -w0 11-home-dark.png | fold -w 400
+            echo
+            echo "===== 11-home-dark.png base64 end ====="
+          fi
+
+      - name: Publish the captures to the shots branch
+        if: always()
+        run: |
+          git config --global user.name "paletta-capture"
+          git config --global user.email "capture@instinct.local"
+          SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          rm -rf /tmp/shots && mkdir -p "/tmp/shots/$SHA"
+          cp *.png "/tmp/shots/$SHA/" 2>/dev/null || true
+          cp crash-log.txt "/tmp/shots/$SHA/" 2>/dev/null || true
+          cd /tmp/shots
+          git init -q
+          git checkout -q -b shots
+          git add -A
+          git commit -qm "captures ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" shots
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
