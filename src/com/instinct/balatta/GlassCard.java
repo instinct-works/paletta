@@ -217,6 +217,13 @@ final class GlassCard extends Drawable {
         clip.addRoundRect(rect, radius, radius, Path.Direction.CW);
         int save = canvas.save();
         canvas.clipPath(clip);
+        // his CSS paints the card's cream gradient first and its blurred painting over it at
+        // .9 opacity (the ::before is a negative-z-index child), so the cream only shows
+        // through at a tenth. Drawing it last added its full strength on top of the glass,
+        // which is what made our cards read brighter than his.
+        sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
+                0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));   // his .20 to .075
+        canvas.drawRect(rect, sheen);
         if (tiny != null) {
             if (rootW > 1 && rootH > 1) {
                 // his card's blurred layer uses background-attachment:fixed inside a filtered
@@ -242,14 +249,6 @@ final class GlassCard extends Drawable {
                 canvas.drawBitmap(tiny, null, rect, paint);
             }
         }
-        // the sheen is rebuilt for every card: a shader kept from the first card drawn put
-        // card 2's reflection where card 1 sits, which is the offset he can see
-        // measured against his render: our card read +4 at its top and +9.4 at its bottom,
-        // so the cream starts a little lower and runs out by the card's foot, which puts
-        // the top-to-bottom drop at his 10.9 instead of our 5.5
-        sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));   // his .20 to .075
-        canvas.drawRect(rect, sheen);
         // the depth lift that used to sit here was compensating a blur radius that was too
         // tight; with his 26 px in place the glass is measured on its own terms again.
         if (under != null) {
