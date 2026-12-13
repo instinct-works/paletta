@@ -333,7 +333,7 @@ public class MainActivity extends Activity {
             TextView title = new TextView(this);
             title.setText(Lang.t("بالتة"));
             title.setTextSize(33.4f);
-            title.setTypeface(Ui.display());
+            title.setTypeface(Ui.display()); Ui.lift(title);
             title.setTextColor(Ui.theme.ink);
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -359,7 +359,7 @@ public class MainActivity extends Activity {
             TextView subtitle = new TextView(this);
             subtitle.setText(Lang.t("من صورة... لملصق"));
             subtitle.setTextSize(15.1f);
-            subtitle.setTypeface(Ui.tagline());
+            subtitle.setTypeface(Ui.tagline()); Ui.liftTagline(subtitle);
             subtitle.setTextColor(0xB3F1E4C3);
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -537,7 +537,7 @@ public class MainActivity extends Activity {
         TextView badge = new TextView(this);
         badge.setText(number);
         badge.setTextSize(16);
-        badge.setTypeface(Ui.display());
+        badge.setTypeface(Ui.display()); Ui.lift(badge);
         badge.setTextColor(0xFF3B0406);
         badge.setGravity(Gravity.CENTER);
         // the render's step number: a gold gradient disc that sits raised on its own shadow
@@ -551,7 +551,7 @@ public class MainActivity extends Activity {
         TextView label = new TextView(this);
         label.setText(title);
         label.setTextSize(21.5f);
-        label.setTypeface(Ui.label());   // his card titles, now Almarai Bold
+        label.setTypeface(Ui.label()); Ui.lift(label);   // his card titles, now Almarai Bold
         label.setTextColor(Ui.theme.ink);
         row.addView(label, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -567,7 +567,7 @@ public class MainActivity extends Activity {
         TextView chip = new TextView(this);
         chip.setText("\u2713 " + Lang.t("متأكدة"));
         chip.setTextSize(12);
-        chip.setTypeface(Ui.label());
+        chip.setTypeface(Ui.label()); Ui.lift(chip);
         chip.setTextColor(Ui.theme.accent);
         chip.setPadding(Ui.dp(this, 10), Ui.dp(this, 4), Ui.dp(this, 10), Ui.dp(this, 4));
         chip.setBackground(Ui.matteOutline(Ui.theme.dark ? 0x24F2A516 : 0x2EF2A516,
@@ -608,7 +608,7 @@ public class MainActivity extends Activity {
     private TextView countView() {
         TextView view = new TextView(this);
         view.setTextSize(10);
-        view.setTypeface(Ui.label());
+        view.setTypeface(Ui.label()); Ui.lift(view);
         view.setTextColor(Ui.theme.muted);
         return view;
     }
@@ -667,7 +667,7 @@ public class MainActivity extends Activity {
         TextView title = new TextView(this);
         title.setText(name);
         title.setTextSize(17.8f);
-        title.setTypeface(Ui.label());   // Almarai Bold, his 33 px names
+        title.setTypeface(Ui.label()); Ui.lift(title);   // Almarai Bold, his 33 px names
         title.setIncludeFontPadding(false);
         title.setTextColor(Ui.theme.ink);
         nameRow.addView(title, new LinearLayout.LayoutParams(
@@ -714,7 +714,7 @@ public class MainActivity extends Activity {
         TextView view = new TextView(this);
         view.setText(text);
         view.setTextSize(13.5f);
-        view.setTypeface(Ui.plain());
+        view.setTypeface(Ui.plain()); Ui.lift(view);
         view.setTextColor(Ui.theme.inkSoft);
         view.setLetterSpacing(0.02f);
         view.setPadding(Ui.dp(this, 3), Ui.dp(this, 2), Ui.dp(this, 3), Ui.dp(this, 5));
@@ -744,7 +744,7 @@ public class MainActivity extends Activity {
         TextView view = new TextView(this);
         view.setText(text);
         view.setTextSize(19);
-        view.setTypeface(Ui.label());
+        view.setTypeface(Ui.label()); Ui.lift(view);
         view.setTextColor(Ui.theme.onAccent);
         view.setGravity(Gravity.CENTER);
         view.setBackground(color == Ui.theme.accent ? Ui.gold(Ui.dp(this, 15))
@@ -766,7 +766,7 @@ public class MainActivity extends Activity {
         TextView view = new TextView(this);
         view.setText(text);
         view.setTextSize(11);
-        view.setTypeface(Ui.label());
+        view.setTypeface(Ui.label()); Ui.lift(view);
         view.setTextColor(Ui.theme.inkSoft);
         view.setPadding(0, Ui.dp(this, 12), 0, 0);
         view.setClickable(true);
@@ -972,7 +972,7 @@ public class MainActivity extends Activity {
 
         final TextView box = new TextView(this);
         box.setTextSize(14);
-        box.setTypeface(Ui.label());
+        box.setTypeface(Ui.label()); Ui.lift(box);
         box.setTextColor(Ui.theme.accent);
         box.setGravity(Gravity.CENTER);
         int side = Ui.dp(this, 24);
