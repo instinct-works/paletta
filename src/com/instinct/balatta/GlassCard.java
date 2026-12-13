@@ -49,6 +49,11 @@ final class GlassCard extends Drawable {
     private final float radius;
     private final Bitmap tiny;
     private final Rect src = new Rect();
+    /** A shadow the card draws for a child button, in the card's own coordinates. The
+     *  platform's elevation shadow disappears against the painting, so the card paints his
+     *  0 14 30 at 36% itself, and its own clip keeps it inside the card as his CSS does. */
+    private RectF under;
+    private float underRadius;
     private float offX, offY, rootW, rootH;
 
     GlassCard(Context c, int radiusPx) {
@@ -186,6 +191,12 @@ final class GlassCard extends Drawable {
     /** Where this card sits on the screen, so it shows the piece of the painting behind it
      * rather than a stretched average of the whole painting (the render pins the blur to the
      * viewport, so each card keeps the colour of its own corner of the canvas). */
+    void setUnderShadow(RectF box, float radiusPx) {
+        under = box;
+        underRadius = radiusPx;
+        invalidateSelf();
+    }
+
     void setWindow(float x, float y, float w, float h) {
         offX = x;
         offY = y;
@@ -234,6 +245,23 @@ final class GlassCard extends Drawable {
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
                 0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));
         canvas.drawRect(rect, sheen);
+        if (under != null) {
+            // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
+            // itself, the outer ones fade into the card exactly where his blur does
+            Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            int n = 16;
+            int a = Math.round(92f / n);
+            float blur = radius * 0.9f;          // his 30 px of blur at our card scale
+            float dy = radius * 0.42f;           // his 14 px of offset
+            sp.setColor(a << 24);
+            for (int i = n; i >= 1; i--) {
+                float grow = blur * i / n;
+                sp.setStyle(Paint.Style.FILL);
+                canvas.drawRoundRect(new RectF(under.left - grow, under.top - grow + dy,
+                        under.right + grow, under.bottom + grow + dy),
+                        underRadius + grow, underRadius + grow, sp);
+            }
+        }
         canvas.restoreToCount(save);
         float half = edge.getStrokeWidth() / 2f;
         // his inset 0 1px 0 rgba(255,255,255,.24): a hairline of light along the top edge
