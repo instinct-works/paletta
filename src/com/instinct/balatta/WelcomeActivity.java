@@ -109,30 +109,28 @@ public class WelcomeActivity extends Activity {
         return root;
     }
 
-    /** Two chips to a row, each in its own script, the chosen one in gold. */
+    /** Small pills that hug their own text and wrap across the width, as the approved
+     * welcome render lays them out: the chosen one in gold, the rest in the field colour. */
     private void buildChips() {
         if (chips == null) {
             return;
         }
         chips.removeAllViews();
+        int pad = Ui.dp(this, 26);
+        int maxWidth = getResources().getDisplayMetrics().widthPixels - pad * 2;
         LinearLayout row = null;
+        int used = 0;
         for (int i = 0; i < Lang.CODES.length; i++) {
-            if (i % 2 == 0) {
-                row = new LinearLayout(this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                row.setPadding(0, 0, 0, Ui.dp(this, 8));
-                chips.addView(row);
-            }
             final String code = Lang.CODES[i];
             boolean on = code.equals(chosen);
             TextView chip = new TextView(this);
             chip.setText(Lang.NAMES[i]);
-            chip.setTextSize(14);
+            chip.setTextSize(13);
             chip.setTypeface(Ui.label());
             chip.setGravity(Gravity.CENTER);
             chip.setTextColor(on ? Ui.theme.onAccent : Ui.theme.ink);
-            chip.setBackground(Ui.matte(on ? Ui.theme.accent : Ui.theme.field, Ui.dp(this, 14)));
-            chip.setPadding(0, Ui.dp(this, 9), 0, Ui.dp(this, 9));
+            chip.setBackground(Ui.matte(on ? Ui.theme.accent : Ui.theme.field, Ui.dp(this, 15)));
+            chip.setPadding(Ui.dp(this, 14), Ui.dp(this, 7), Ui.dp(this, 14), Ui.dp(this, 7));
             chip.setClickable(true);
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -143,11 +141,23 @@ public class WelcomeActivity extends Activity {
                     setContentView(build());
                 }
             });
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            params.setMarginEnd(Ui.dp(this, 4));
-            params.setMarginStart(Ui.dp(this, 4));
-            row.addView(chip, params);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.setMarginEnd(Ui.dp(this, 6));
+            params.setMarginStart(Ui.dp(this, 6));
+            params.bottomMargin = Ui.dp(this, 8);
+            chip.setLayoutParams(params);
+            chip.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            int width = chip.getMeasuredWidth() + Ui.dp(this, 12);
+            if (row == null || used + width > maxWidth) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER);
+                chips.addView(row);
+                used = 0;
+            }
+            row.addView(chip);
+            used += width;
         }
     }
 }
