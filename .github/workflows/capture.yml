@@ -51,7 +51,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -no-boot-anim
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -no-boot-anim -skin 1080x2340
           script: |
             # his render's exact frame: 1080x2340 at 440dpi, so our screenshots and his PNG
             # are the same canvas and every element can be compared pixel for pixel
