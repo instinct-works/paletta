@@ -1,6 +1,7 @@
 package com.instinct.balatta;
 
 import android.content.Context;
+import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.SpannableString;
@@ -8,6 +9,8 @@ import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.style.CharacterStyle;
 import android.util.TypedValue;
+import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.TextView;
 
 /** Colours, type and matte shapes. The palette itself lives in Theme. */
@@ -120,6 +123,20 @@ final class Ui {
     /** IBM Plex Sans Arabic: every descriptive line, at every size. */
     static Typeface body() {
         return bodyFace == null ? Typeface.DEFAULT : bodyFace;
+    }
+
+    /** Clips a view, and the picture it holds, to a rounded rect: his tiles are separate objects. */
+    static void roundClip(final View v, final int radiusPx) {
+        if (android.os.Build.VERSION.SDK_INT < 21) {
+            return;
+        }
+        v.setClipToOutline(true);
+        v.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radiusPx);
+            }
+        });
     }
 
     /**
