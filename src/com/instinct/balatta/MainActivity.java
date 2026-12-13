@@ -360,7 +360,18 @@ public class MainActivity extends Activity {
         card.setOrientation(LinearLayout.VERTICAL);
         if (Ui.theme.dark && Prefs.glass(this)) {
             // the render's card: the painting itself under a cream sheen (see GlassCard)
-            card.setBackground(new GlassCard(this, Ui.dp(this, 18)));
+            final GlassCard glass = new GlassCard(this, Ui.dp(this, 18));
+            card.setBackground(glass);
+            card.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(View v, int l, int t, int r, int b,
+                                           int ol, int ot, int or, int ob) {
+                    int[] at = new int[2];
+                    v.getLocationInWindow(at);
+                    View top = getWindow().getDecorView();
+                    glass.setWindow(at[0], at[1], top.getWidth(), top.getHeight());
+                }
+            });
         } else {
             card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 18)));
         }
@@ -1431,4 +1442,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-                }
+}
