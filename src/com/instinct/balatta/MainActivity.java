@@ -173,7 +173,7 @@ public class MainActivity extends Activity {
         // fitted to his render: his field boxes start at 1105 and stand 103 px tall
         LinearLayout.LayoutParams fieldsParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        fieldsParams.topMargin = -Ui.dp(this, 4);
+        fieldsParams.topMargin = -Ui.dp(this, 1.3f);
         fields.setLayoutParams(fieldsParams);
         LinearLayout nameCol = new LinearLayout(this);
         nameCol.setOrientation(LinearLayout.VERTICAL);
@@ -202,7 +202,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 62));
         // his gold button top is 1232; the lifted Almarai cards sit 10 px short of it
-        makeParams.topMargin = Ui.dp(this, 12.1f);
+        makeParams.topMargin = Ui.dp(this, 13.2f);
         confirmButton = primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
                 new View.OnClickListener() {
                     @Override
@@ -741,10 +741,10 @@ public class MainActivity extends Activity {
         view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
                 Ui.dp(this, 13), Math.max(1, Ui.dp(this, 1))));
         view.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
-        view.setMinHeight(Ui.dp(this, 71.5f));   // his box is 103 px tall
+        view.setMinHeight(Ui.dp(this, 55.5f));   // his box stands 103 px tall; minHeight alone did not hold it
         view.setSingleLine(true);
         view.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 55.5f)));
         return view;
     }
 
@@ -1610,4 +1610,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-}
+                }
