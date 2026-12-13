@@ -185,7 +185,7 @@ public class MainActivity extends Activity {
         packCard.addView(fields);
 
         LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 50));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 62));
         makeParams.topMargin = Ui.dp(this, 14);
         confirmButton = primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
                 new View.OnClickListener() {
@@ -359,15 +359,15 @@ public class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         if (Ui.theme.dark && Prefs.glass(this)) {
-            // dark: the card is a soft slice of the painting itself, as in the approved render
-            card.setBackground(new GlassCard(this, Ui.dp(this, 14)));
+            // the render's card: the painting itself under a cream sheen (see GlassCard)
+            card.setBackground(new GlassCard(this, Ui.dp(this, 18)));
         } else {
-            card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 14)));
+            card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 18)));
         }
         // the approved render has the cards sitting on a soft shadow; without one they read flat
-        card.setElevation(Ui.dp(this, 6));
-        int p = Ui.dp(this, 12);
-        card.setPadding(p, p, p, p);
+        card.setElevation(Ui.dp(this, 8));
+        // the render's padding: 30px 28px 32px at its scale, which is 16 / 15 / 17 here
+        card.setPadding(Ui.dp(this, 15), Ui.dp(this, 16), Ui.dp(this, 15), Ui.dp(this, 17));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.bottomMargin = Ui.dp(this, 56);
@@ -384,19 +384,19 @@ public class MainActivity extends Activity {
 
         TextView badge = new TextView(this);
         badge.setText(number);
-        badge.setTextSize(11);
+        badge.setTextSize(16);
         badge.setTypeface(Ui.label());
         badge.setTextColor(Ui.theme.onAccent);
         badge.setGravity(Gravity.CENTER);
         badge.setBackground(Ui.matte(Ui.theme.accent, Ui.dp(this, 11)));
         LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(
-                Ui.dp(this, 24), Ui.dp(this, 24));
+                Ui.dp(this, 30), Ui.dp(this, 30));
         badgeParams.setMarginEnd(Ui.dp(this, 9));
         row.addView(badge, badgeParams);
 
         TextView label = new TextView(this);
         label.setText(title);
-        label.setTextSize(17);
+        label.setTextSize(21.5f);
         label.setTypeface(Ui.display());
         label.setTextColor(Ui.theme.ink);
         row.addView(label, new LinearLayout.LayoutParams(0,
@@ -491,10 +491,11 @@ public class MainActivity extends Activity {
         icon.setImageResource(iconRes);
         icon.setColorFilter(Ui.theme.ink);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int box = Ui.dp(this, 40);
-        int inset = Ui.dp(this, 10);
+        int box = Ui.dp(this, 37);
+        int inset = Ui.dp(this, 8);
         icon.setPadding(inset, inset, inset, inset);
-        icon.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 20)));
+        icon.setBackground(Ui.matteOutline(0x21FFF8E8, 0x38FFF5E1, Ui.dp(this, 11),
+                Math.max(1, Ui.dp(this, 1))));
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(box, box);
         iconParams.setMarginEnd(Ui.dp(this, 10));
         row.addView(icon, iconParams);
@@ -510,7 +511,7 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(name);
-        title.setTextSize(13.5f);
+        title.setTextSize(17.5f);
         title.setTypeface(Ui.label());
         title.setTextColor(Ui.theme.ink);
         nameRow.addView(title, new LinearLayout.LayoutParams(
@@ -527,7 +528,7 @@ public class MainActivity extends Activity {
 
         TextView note = new TextView(this);
         note.setText(line);
-        note.setTextSize(10.5f);
+        note.setTextSize(12.5f);
         note.setTextColor(Ui.theme.inkSoft);
         note.setPadding(0, Ui.dp(this, 2), 0, 0);
         texts.addView(note);
@@ -535,12 +536,13 @@ public class MainActivity extends Activity {
         TextView chevron = new TextView(this);
         chevron.setText("\u2039");
         chevron.setTextDirection(View.TEXT_DIRECTION_LTR);
-        chevron.setTextSize(22);
-        chevron.setTextColor(Ui.theme.muted);
+        chevron.setTextSize(15);
+        chevron.setTextColor(Ui.theme.accent);
         chevron.setGravity(Gravity.CENTER);
         chevron.setIncludeFontPadding(false);
+        chevron.setBackground(Ui.matte(0x2EF2A516, Ui.dp(this, 13)));
         LinearLayout.LayoutParams chevronParams = new LinearLayout.LayoutParams(
-                Ui.dp(this, 24), Ui.dp(this, 32));
+                Ui.dp(this, 26), Ui.dp(this, 26));
         chevronParams.setMarginStart(Ui.dp(this, 10));
         row.addView(chevron, chevronParams);
 
@@ -557,23 +559,25 @@ public class MainActivity extends Activity {
     private TextView fieldLabel(String text) {
         TextView view = new TextView(this);
         view.setText(text);
-        view.setTextSize(11);
+        view.setTextSize(13.5f);
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.inkSoft);
-        view.setLetterSpacing(0.04f);
-        view.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
+        view.setLetterSpacing(0.02f);
+        view.setPadding(Ui.dp(this, 3), Ui.dp(this, 2), Ui.dp(this, 3), Ui.dp(this, 5));
         return view;
     }
 
     private EditText input(String hint) {
         EditText view = new EditText(this);
         view.setHint(hint);
-        view.setTextSize(13.5f);
+        view.setTextSize(16.5f);
         view.setTypeface(Ui.body());
         view.setTextColor(Ui.theme.ink);
-        view.setHintTextColor(Ui.theme.muted);
-        view.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 14)));
-        view.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+        view.setHintTextColor(0x80F1E4C3);
+        view.setBackground(Ui.matteOutline(Ui.theme.field, Ui.theme.outline,
+                Ui.dp(this, 13), Math.max(1, Ui.dp(this, 1))));
+        view.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
+        view.setMinHeight(Ui.dp(this, 59));
         view.setSingleLine(true);
         view.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -583,12 +587,12 @@ public class MainActivity extends Activity {
     private TextView primaryButton(String text, int color, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(text);
-        view.setTextSize(14.5f);
+        view.setTextSize(19);
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.onAccent);
         view.setGravity(Gravity.CENTER);
-        view.setBackground(color == Ui.theme.accent ? Ui.gold(Ui.dp(this, 12))
-                : Ui.matte(color, Ui.dp(this, 12)));
+        view.setBackground(color == Ui.theme.accent ? Ui.gold(Ui.dp(this, 15))
+                : Ui.matte(color, Ui.dp(this, 15)));
         view.setClickable(true);
         view.setFocusable(true);
         view.setOnClickListener(listener);
@@ -1427,4 +1431,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-                    }
+                }
