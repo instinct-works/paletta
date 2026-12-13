@@ -249,7 +249,7 @@ final class GlassCard extends Drawable {
         // so the cream starts a little lower and runs out by the card's foot, which puts
         // the top-to-bottom drop at his 10.9 instead of our 5.5
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                0x2AFFF8E8, 0x0AFFF8E8, Shader.TileMode.CLAMP));
+                0x00FFF8E8, 0x00FFF8E8, Shader.TileMode.CLAMP));   // diagnostic: sheen off
         canvas.drawRect(rect, sheen);
         if (under != null) {
             // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
