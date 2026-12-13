@@ -794,7 +794,7 @@ public class MainActivity extends Activity {
             return;
         }
         grid.removeAllViews();
-        int gap = Ui.dp(this, 4);
+        int gap = Ui.dp(this, 8.6f);   // his 16 px of card background between tiles
         int cell = Ui.dp(this, 106);   // the render's 196 px tile
 
         TextView add = new TextView(this);
@@ -833,16 +833,22 @@ public class MainActivity extends Activity {
             }
             holder.addView(image, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            // his picture carries the tile's 26 px corner; the badge rides outside the clip
+            Ui.roundClip(image, Ui.dp(this, 14));
             holder.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     openCrop(index);
                 }
             });
-            // a long press is the app's "more" gesture: it reveals this picture's controls, the
-            // delete X and the emoji chip, and nothing sits on the picture at rest. A tap still
-            // opens the crop, which is what he does most, so the X never gets in its way.
-            final boolean[] revealed = new boolean[] {false};
+            // the emoji badge is invisible until he picks one, so a long press is the way in
+            holder.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    openEmojiPicker(index);
+                    return true;
+                }
+            });
 
             // his emojis sit on the picture as a badge; tapping it opens the picker
             TextView emojiBadge = new TextView(this);
@@ -894,27 +900,8 @@ public class MainActivity extends Activity {
                     confirmRemove(index);
                 }
             });
-            // at rest his screen shows no X at all, so it waits for the long press
-            badge.setVisibility(View.INVISIBLE);
+            // he asked for the X on every thumbnail, visible without hunting for a gesture
             holder.addView(badge, badgeParams);
-
-            final TextView deleteBadge = badge;
-            final TextView emojiChip = emojiBadge;
-            final boolean emojiEmpty = chosenNow.length() == 0;
-            holder.setOnLongClickListener(new View.OnLongClickListener() {
-                @Override
-                public boolean onLongClick(View v) {
-                    revealed[0] = !revealed[0];
-                    deleteBadge.setVisibility(revealed[0] ? View.VISIBLE : View.INVISIBLE);
-                    // the chip is the way into the picker, so it comes back with the controls
-                    if (revealed[0] && emojiEmpty) {
-                        emojiChip.setVisibility(View.VISIBLE);
-                    } else if (!revealed[0] && emojiEmpty) {
-                        emojiChip.setVisibility(View.GONE);
-                    }
-                    return true;
-                }
-            });
             grid.addView(holder);
         }
         // the dashed tile closes the strip, so the newest picture sits next to it
@@ -1623,4 +1610,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-                                               }
+}
