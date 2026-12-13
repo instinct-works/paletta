@@ -82,8 +82,10 @@ final class Theme {
             field = alpha(t.dark ? 0xFF1C1A22 : 0xFF3A342C, 0xB4);
             scrim = 0x8A;
         } else {
-            card = alpha(t.card, t.dark ? 0xD9 : 0xF7);
-            field = alpha(t.field, t.dark ? 0xC0 : 0xF2);
+            // dark values already carry their own alpha (cream sheen, 36% field); light keeps
+            // the near-opaque paper the approved light render has
+            card = t.dark ? t.card : alpha(t.card, 0xF7);
+            field = t.dark ? t.field : alpha(t.field, 0xF2);
             scrim = t.dark ? 0x66 : 0x4D;
         }
         int ink = t.ink;
@@ -173,13 +175,18 @@ final class Theme {
                 0x554A2318, 0x2A4A2318);
     }
 
-    /** The painting seen through dark glass: warm cream type, the same gold accent. */
+    /**
+     * The dark palette, taken off the approved render rather than chosen here: cream type
+     * #F1E4C3, gold #F2A516, the oxblood page #5A080A, fields at 36% of #1C0204, borders at
+     * 18% and 15% of the cream. The cards are not a colour at all: see GlassCard, which lays
+     * the painting itself under a thin cream sheen exactly as the render does.
+     */
     static Theme dark() {
         return new Theme(true,
-                0xFF14090A, 0xCC14090A, 0xFF2A1613, 0xFF3A231D,
-                0xFFF7EADB, 0xFFE0C7B2, 0xFFB09480,
-                0xFFE5A63C, 0xFF2A1610, 0xFFE5A63C,
-                0x44F7EADB, 0x22F7EADB);
+                0xFF5A080A, 0xCC14090A, 0x21FFF8E8, 0x5C1C0204,
+                0xFFF1E4C3, 0xB3F1E4C3, 0x99F1E4C3,
+                0xFFF2A516, 0xFF3B0406, 0xFFF2A516,
+                0x2EFFF5E1, 0x26F1E4C3);
     }
 
     private static Theme materialYou(Context c, boolean dark) {
