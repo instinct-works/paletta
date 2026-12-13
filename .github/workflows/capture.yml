@@ -64,7 +64,7 @@ jobs:
               echo "===== $f base64 end ====="
             fi
           done
-          for f in aliases-before.txt aliases-after.txt; do
+          for f in aliases-before.txt aliases-after.txt crash-log.txt; do
             if [ -f "$f" ]; then
               echo "===== $f text begin ====="
               grep -E "Icon[A-Za-z]+|enabled=" "$f" | head -40
