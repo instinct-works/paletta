@@ -24,8 +24,13 @@ import java.io.File;
  */
 final class GlassCard extends Drawable {
 
-    /** About 1080/20, which upscaled gives the render's 26px blur at a 1080 wide screen. */
-    private static final int TINY = 54;
+    /** The painting is worked at a quarter of the 1080 px frame: one source pixel covers
+     * four screen pixels, so a card's slice is real blur rather than a mosaic of big blocks. */
+    private static final int WORK = 270;
+    /** Box-blur radius at that scale; the render blurs 26 px of a 1080 wide frame. */
+    private static final int BLUR = 7;
+    private static String cacheKey;
+    private static Bitmap cache;
 
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
     private final Paint sheen = new Paint(Paint.DITHER_FLAG);
@@ -61,34 +66,110 @@ final class GlassCard extends Drawable {
     private static Bitmap backdrop(Context c) {
         try {
             String key = Prefs.backdrop(c);
+            if (key != null && key.equals(cacheKey) && cache != null && !cache.isRecycled()) {
+                return cache;
+            }
             Bitmap source;
             if (Backdrop.PHOTO.equals(key) && Backdrop.hasPhoto(c)) {
-                File f = Backdrop.photoFile(c);
-                BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inScaled = false;
-                o.inSampleSize = 8;
-                source = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+                source = decodeFile(Backdrop.photoFile(c).getAbsolutePath());
             } else {
-                BitmapFactory.Options o = new BitmapFactory.Options();
-                // without inScaled the 1080 wide painting is first blown up to the phone's
-                // density (2970 wide), which is both wasteful and enough to fail the decode,
-                // and a failed decode leaves the card with nothing but its sheen
-                o.inScaled = false;
-                o.inSampleSize = 8;
-                source = BitmapFactory.decodeResource(c.getResources(), Backdrop.drawable(key), o);
+                source = decodeRes(c.getResources(), Backdrop.drawable(key));
             }
             if (source == null) {
                 return null;
             }
-            int w = TINY;
-            int h = Math.max(2, Math.round(TINY * (float) source.getHeight() / source.getWidth()));
-            Bitmap small = Bitmap.createScaledBitmap(source, w, h, true);
-            if (small != source) {
+            int w = WORK;
+            int h = Math.max(2, Math.round(w * (float) source.getHeight() / source.getWidth()));
+            Bitmap work = Bitmap.createScaledBitmap(source, w, h, true);
+            if (work != source) {
                 source.recycle();
             }
-            return small;
+            blur(work, BLUR, 3);
+            cacheKey = key;
+            cache = work;
+            return work;
         } catch (Exception ex) {
             return null;
+        }
+    }
+
+    private static Bitmap decodeFile(String path) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inScaled = false;
+        o.inSampleSize = 4;
+        return BitmapFactory.decodeFile(path, o);
+    }
+
+    private static Bitmap decodeRes(android.content.res.Resources res, int id) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        // without inScaled the 1080 wide painting is first blown up to the phone's density
+        // (2970 wide), which is both wasteful and enough to fail the decode, and a failed
+        // decode leaves the card with nothing but its sheen
+        o.inScaled = false;
+        o.inSampleSize = 4;
+        return BitmapFactory.decodeResource(res, id, o);
+    }
+
+    /** Three box passes, the usual cheap stand-in for a Gaussian, on the small bitmap. */
+    private static void blur(Bitmap b, int radius, int passes) {
+        int w = b.getWidth();
+        int h = b.getHeight();
+        int[] px = new int[w * h];
+        int[] tmp = new int[px.length];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        for (int p = 0; p < passes; p++) {
+            boxH(px, tmp, w, h, radius);
+            boxV(tmp, px, w, h, radius);
+        }
+        b.setPixels(px, 0, w, 0, 0, w, h);
+    }
+
+    private static void boxH(int[] in, int[] out, int w, int h, int r) {
+        for (int y = 0; y < h; y++) {
+            int row = y * w;
+            for (int x = 0; x < w; x++) {
+                int a = 0, rr = 0, gg = 0, bb = 0, n = 0;
+                for (int k = -r; k <= r; k++) {
+                    int xx = x + k;
+                    if (xx < 0) {
+                        xx = 0;
+                    }
+                    if (xx >= w) {
+                        xx = w - 1;
+                    }
+                    int col = in[row + xx];
+                    a += (col >>> 24) & 0xff;
+                    rr += (col >> 16) & 0xff;
+                    gg += (col >> 8) & 0xff;
+                    bb += col & 0xff;
+                    n++;
+                }
+                out[row + x] = ((a / n) << 24) | ((rr / n) << 16) | ((gg / n) << 8) | (bb / n);
+            }
+        }
+    }
+
+    private static void boxV(int[] in, int[] out, int w, int h, int r) {
+        for (int x = 0; x < w; x++) {
+            for (int y = 0; y < h; y++) {
+                int a = 0, rr = 0, gg = 0, bb = 0, n = 0;
+                for (int k = -r; k <= r; k++) {
+                    int yy = y + k;
+                    if (yy < 0) {
+                        yy = 0;
+                    }
+                    if (yy >= h) {
+                        yy = h - 1;
+                    }
+                    int col = in[yy * w + x];
+                    a += (col >>> 24) & 0xff;
+                    rr += (col >> 16) & 0xff;
+                    gg += (col >> 8) & 0xff;
+                    bb += col & 0xff;
+                    n++;
+                }
+                out[y * w + x] = ((a / n) << 24) | ((rr / n) << 16) | ((gg / n) << 8) | (bb / n);
+            }
         }
     }
 
