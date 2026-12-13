@@ -294,82 +294,78 @@ public class MainActivity extends Activity {
         }
     }
 
-    /**
-     * His header is a fixed block: the painted mark, his drawn wordmark and his drawn line,
-     * each at the box his own 1080 render gives it, and the two pills at the left. The block
-     * is a fixed height so the cards below keep their 424 px start whatever is inside it.
-     */
     private View buildHeader() {
-        FrameLayout block = new FrameLayout(this);
-        block.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 222.5f)));   // 413 px
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        // the render's first card starts at 424 px; the header block ends there
+        row.setPadding(0, 0, 0, Ui.dp(this, 95.5f));   // the bigger header eats 27 px of the gap
 
         ImageView mark = new ImageView(this);
         mark.setImageResource(R.drawable.ic_header_mark);
         mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(
+                Ui.dp(this, 56), Ui.dp(this, 56));   // the render's 104 px app icon
+        markParams.setMarginEnd(Ui.dp(this, 13));
         mark.setElevation(Ui.dp(this, 8));
-        FrameLayout.LayoutParams markParams = new FrameLayout.LayoutParams(
-                Ui.dp(this, 56), Ui.dp(this, 56), Gravity.TOP | Gravity.START);
-        markParams.topMargin = Ui.dp(this, 58.7f);
-        markParams.setMarginStart(Ui.dp(this, 21.6f));
-        block.addView(mark, markParams);
+        row.addView(mark, markParams);
 
-        // his wordmark: drawn art, 130 x 71 px of his own render
-        android.graphics.Bitmap markArt = rawBitmap(R.raw.wordmark);
+        // the title and its line sit straight on the painting, level with the round mark
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        row.addView(titles, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        View spacer = new View(this);
+        row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+
+        // his wordmark and his subtitle are drawn art, not type: they come out of his own
+        // 1080 render as transparent PNGs and sit at his sizes, so no font has to match them
+        android.graphics.Bitmap markArt = null;   // his drawn wordmark goes here once the row is rebuilt
         if (markArt != null) {
             ImageView art = new ImageView(this);
             art.setImageBitmap(markArt);
             art.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
-                    Ui.dp(this, 70), Ui.dp(this, 38.3f), Gravity.TOP | Gravity.START);
-            p.topMargin = Ui.dp(this, 52.8f);
-            p.setMarginStart(Ui.dp(this, 93.2f));
-            block.addView(art, p);
+            titles.addView(art, new LinearLayout.LayoutParams(
+                    Ui.dp(this, 70), Ui.dp(this, 38.3f)));   // his 130 x 71 px
         } else {
             TextView title = new TextView(this);
             title.setText(Lang.t("بالتة"));
             title.setTextSize(33.4f);
             title.setTypeface(Ui.display());
             title.setTextColor(Ui.theme.ink);
-            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP | Gravity.START);
-            p.topMargin = Ui.dp(this, 52.8f);
-            p.setMarginStart(Ui.dp(this, 93.2f));
-            block.addView(title, p);
+            titles.addView(title);
         }
 
-        // his line under it, drawn the same way, 261 x 43 px
-        android.graphics.Bitmap subArt = rawBitmap(R.raw.subtitle);
+        android.graphics.Bitmap subArt = null;   // his drawn subtitle goes here once the row is rebuilt
         if (subArt != null) {
             ImageView art = new ImageView(this);
             art.setImageBitmap(subArt);
             art.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
-                    Ui.dp(this, 140.6f), Ui.dp(this, 23.2f), Gravity.TOP | Gravity.START);
-            p.topMargin = Ui.dp(this, 92.1f);
-            p.setMarginStart(Ui.dp(this, 78.1f));
-            block.addView(art, p);
+            LinearLayout.LayoutParams subParams = new LinearLayout.LayoutParams(
+                    Ui.dp(this, 140.6f), Ui.dp(this, 23.2f));   // his 261 x 43 px
+            subParams.topMargin = Ui.dp(this, 2);
+            titles.addView(art, subParams);
         } else {
             TextView subtitle = new TextView(this);
             subtitle.setText(Lang.t("من صورة... لملصق"));
             subtitle.setTextSize(15.1f);
             subtitle.setTypeface(Ui.body());
             subtitle.setTextColor(0xB3F1E4C3);
-            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP | Gravity.START);
-            p.topMargin = Ui.dp(this, 92.1f);
-            p.setMarginStart(Ui.dp(this, 78.1f));
-            block.addView(subtitle, p);
+            subtitle.setPadding(0, Ui.dp(this, 3), 0, 0);
+            titles.addView(subtitle);
         }
 
-        LinearLayout pills = new LinearLayout(this);
-        pills.setOrientation(LinearLayout.HORIZONTAL);
-        pills.setGravity(Gravity.CENTER_VERTICAL);
+        // the painted wordmark lands in this slot when it arrives; the plain title is not
+        // stretched to stand in for it, so the header keeps its shape either way
+        wordmarkSlot = new FrameLayout(this);
+        wordmarkSlot.setVisibility(View.GONE);
+        titles.addView(wordmarkSlot, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView clearButton = new TextView(this);
         clearButton.setText(Lang.t("مسح"));
+        // the render's pill: 76 px tall, 38 px radius, cream on a 16% cream wash
         clearButton.setTextSize(14.5f);
         clearButton.setTypeface(Ui.body());
         clearButton.setTextColor(Ui.theme.ink);
@@ -378,7 +374,7 @@ public class MainActivity extends Activity {
         clearButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_brush, 0, 0, 0);
         clearButton.setCompoundDrawablePadding(Ui.dp(this, 5));
         clearButton.setPadding(Ui.dp(this, 13), 0, Ui.dp(this, 13), 0);
-        clearButton.setElevation(Ui.dp(this, 6));
+        clearButton.setElevation(Ui.dp(this, 6));   // his 0 10 22 under the pill
         clearButton.setClickable(true);
         clearButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -389,7 +385,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 41));
         clearParams.setMarginStart(Ui.dp(this, 6));
-        pills.addView(clearButton, clearParams);
+        row.addView(clearButton, clearParams);
 
         TextView gear = new TextView(this);
         gear.setText(Lang.t("الإعدادات"));
@@ -414,16 +410,8 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams gearParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 41));
         gearParams.setMarginStart(Ui.dp(this, 6));
-        pills.addView(gear, gearParams);
-
-        FrameLayout.LayoutParams pillsParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.END);
-        pillsParams.topMargin = Ui.dp(this, 74.9f);
-        pillsParams.setMarginEnd(Ui.dp(this, 21.6f));
-        block.addView(pills, pillsParams);
-
-        return block;
+        row.addView(gear, gearParams);
+        return row;
     }
 
     // ------------------------------------------------------------------ cards
@@ -802,7 +790,7 @@ public class MainActivity extends Activity {
 
             TextView badge = new TextView(this);
             // 1.28's badge, exactly as that build draws it: a cream disc, the dark X on it,
-            // 22 dp, 11 dp radius, 4 dp in from the tile's corner, no shadow
+            // 22 dp, 11 dp radius, 4 dp in from the tile corner, and no shadow at all
             badge.setText("\u2715");
             badge.setTextSize(11);
             badge.setTextColor(Ui.theme.onAccent);
