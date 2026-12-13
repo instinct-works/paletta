@@ -53,6 +53,13 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -no-boot-anim
           script: |
+            # his render's exact frame: 1080x2340 at 440dpi, so our screenshots and his PNG
+            # are the same canvas and every element can be compared pixel for pixel
+            adb shell wm size 1080x2340
+            adb shell wm density 440
+            sleep 3
+            adb shell wm size
+            adb shell wm density
             python3 tools/night_capture.py
 
       - name: Print the captures into the log
