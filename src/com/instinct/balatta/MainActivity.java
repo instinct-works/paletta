@@ -268,6 +268,32 @@ public class MainActivity extends Activity {
         return root;
     }
 
+    /** A PNG kept in res/raw as base64 text, so his drawn art can ship without a binary in git. */
+    private android.graphics.Bitmap rawBitmap(int resId) {
+        java.io.InputStream in = null;
+        try {
+            in = getResources().openRawResource(resId);
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                bos.write(buf, 0, n);
+            }
+            byte[] png = android.util.Base64.decode(bos.toString("UTF-8"),
+                    android.util.Base64.DEFAULT);
+            return android.graphics.BitmapFactory.decodeByteArray(png, 0, png.length);
+        } catch (Exception ex) {
+            return null;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
     private View buildHeader() {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -293,20 +319,42 @@ public class MainActivity extends Activity {
         View spacer = new View(this);
         row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
 
-        TextView title = new TextView(this);
-        title.setText(Lang.t("بالتة"));
-        title.setTextSize(33.4f);   // the render's 62 px wordmark
-        title.setTypeface(Ui.display());
-        title.setTextColor(Ui.theme.ink);
-        titles.addView(title);
+        // his wordmark and his subtitle are drawn art, not type: they come out of his own
+        // 1080 render as transparent PNGs and sit at his sizes, so no font has to match them
+        android.graphics.Bitmap markArt = rawBitmap(R.raw.wordmark);
+        if (markArt != null) {
+            ImageView art = new ImageView(this);
+            art.setImageBitmap(markArt);
+            art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            titles.addView(art, new LinearLayout.LayoutParams(
+                    Ui.dp(this, 70), Ui.dp(this, 38.3f)));   // his 130 x 71 px
+        } else {
+            TextView title = new TextView(this);
+            title.setText(Lang.t("بالتة"));
+            title.setTextSize(33.4f);
+            title.setTypeface(Ui.display());
+            title.setTextColor(Ui.theme.ink);
+            titles.addView(title);
+        }
 
-        TextView subtitle = new TextView(this);
-        subtitle.setText(Lang.t("من صورة... لملصق"));
-        subtitle.setTextSize(15.1f);
-        subtitle.setTypeface(Ui.body());
-        subtitle.setTextColor(0xB3F1E4C3);
-        subtitle.setPadding(0, Ui.dp(this, 3), 0, 0);
-        titles.addView(subtitle);
+        android.graphics.Bitmap subArt = rawBitmap(R.raw.subtitle);
+        if (subArt != null) {
+            ImageView art = new ImageView(this);
+            art.setImageBitmap(subArt);
+            art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            LinearLayout.LayoutParams subParams = new LinearLayout.LayoutParams(
+                    Ui.dp(this, 140.6f), Ui.dp(this, 23.2f));   // his 261 x 43 px
+            subParams.topMargin = Ui.dp(this, 2);
+            titles.addView(art, subParams);
+        } else {
+            TextView subtitle = new TextView(this);
+            subtitle.setText(Lang.t("من صورة... لملصق"));
+            subtitle.setTextSize(15.1f);
+            subtitle.setTypeface(Ui.body());
+            subtitle.setTextColor(0xB3F1E4C3);
+            subtitle.setPadding(0, Ui.dp(this, 3), 0, 0);
+            titles.addView(subtitle);
+        }
 
         // the painted wordmark lands in this slot when it arrives; the plain title is not
         // stretched to stand in for it, so the header keeps its shape either way
@@ -326,7 +374,7 @@ public class MainActivity extends Activity {
         clearButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_brush, 0, 0, 0);
         clearButton.setCompoundDrawablePadding(Ui.dp(this, 5));
         clearButton.setPadding(Ui.dp(this, 13), 0, Ui.dp(this, 13), 0);
-        clearButton.setElevation(Ui.dp(this, 4));
+        clearButton.setElevation(Ui.dp(this, 6));   // his 0 10 22 under the pill
         clearButton.setClickable(true);
         clearButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -349,7 +397,7 @@ public class MainActivity extends Activity {
         gear.setBackground(Ui.pill(Ui.dp(this, 20)));
         gear.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_gear, 0, 0, 0);
         gear.setCompoundDrawablePadding(Ui.dp(this, 5));
-        gear.setElevation(Ui.dp(this, 4));
+        gear.setElevation(Ui.dp(this, 6));
         gear.setClickable(true);
         gear.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -626,6 +674,7 @@ public class MainActivity extends Activity {
         view.setGravity(Gravity.CENTER);
         view.setBackground(color == Ui.theme.accent ? Ui.gold(Ui.dp(this, 15))
                 : Ui.matte(color, Ui.dp(this, 15)));
+        view.setElevation(Ui.dp(this, 7));   // his 0 14 30 on every button
         view.setClickable(true);
         view.setFocusable(true);
         view.setOnClickListener(listener);
@@ -664,8 +713,8 @@ public class MainActivity extends Activity {
         add.setTextSize(26);
         add.setTextColor(Ui.theme.inkSoft);
         add.setGravity(Gravity.CENTER);
-        add.setBackground(Ui.dashed(Ui.theme.muted, Ui.dp(this, 16),
-                Math.max(1, Ui.dp(this, 1.2f)), Ui.dp(this, 4), Ui.dp(this, 4)));
+        add.setBackground(Ui.dashedFill(0x1AFFF8E8, 0x80F1E4C3, Ui.dp(this, 16),
+                Math.max(2, Ui.dp(this, 1.1f)), Ui.dp(this, 4), Ui.dp(this, 4)));
         LinearLayout.LayoutParams addParams = new LinearLayout.LayoutParams(cell, cell);
         addParams.setMarginEnd(gap);
         add.setLayoutParams(addParams);
@@ -742,9 +791,12 @@ public class MainActivity extends Activity {
             TextView badge = new TextView(this);
             badge.setText("\u2715");
             badge.setTextSize(11);
-            badge.setTextColor(Ui.theme.onAccent);
+            badge.setTextColor(Ui.theme.ink);
             badge.setGravity(Gravity.CENTER);
-            badge.setBackground(Ui.matte(Ui.theme.ink, Ui.dp(this, 11)));
+            // the app's own control on a picture: a dark wash, a cream hairline, a soft lift
+            badge.setBackground(Ui.matteOutline(0x8C1C0204, 0x59FFF5E1, Ui.dp(this, 11),
+                    Math.max(1, Ui.dp(this, 0.6f))));
+            badge.setElevation(Ui.dp(this, 2));
             badge.setClickable(true);
             FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
                     Ui.dp(this, 22), Ui.dp(this, 22));
