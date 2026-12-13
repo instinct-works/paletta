@@ -132,7 +132,8 @@ public class MainActivity extends Activity {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        LinearLayout column = new LinearLayout(this);
+        ShadowColumn column = new ShadowColumn(this);
+        shadowColumn = column;
         column.setOrientation(LinearLayout.VERTICAL);
         int pad = Ui.dp(this, 18);
         // his wordmark starts 5% down the frame, so the header sits right under the status
@@ -446,6 +447,7 @@ public class MainActivity extends Activity {
 
     private GlassCard cardGlass;
     private View cardView;
+    private ShadowColumn shadowColumn;
 
     /** The card draws its button's shadow, because the platform's elevation one is invisible
      *  on the painting: his buttons sit on 0 14 30 at 36%, clipped by the card. */
@@ -502,7 +504,11 @@ public class MainActivity extends Activity {
         // the approved render has the cards sitting on a soft shadow: 0 24 48 at 44% of
         // rgba(22,2,3). Without the outline the platform drew no shadow at all, which left
         // the painting around every card lighter than his, so the elevation carries it now
-        card.setElevation(Ui.dp(this, 16));
+        // the column paints this card's shadow itself (see ShadowColumn); the platform's
+        // elevation only stays as the fallback for builds that cannot blur a render node
+        if (Build.VERSION.SDK_INT < 31) {
+            card.setElevation(Ui.dp(this, 16));
+        }
         if (Build.VERSION.SDK_INT >= 28) {
             card.setOutlineAmbientShadowColor(0x70220203);
             card.setOutlineSpotShadowColor(0x70220203);
@@ -514,6 +520,9 @@ public class MainActivity extends Activity {
         params.bottomMargin = Ui.dp(this, 105);   // the render's 195 px gap
         card.setLayoutParams(params);
         cardView = card;
+        if (shadowColumn != null) {
+            shadowColumn.watch(card, Ui.dp(this, 18));
+        }
         return card;
     }
 
@@ -1589,4 +1598,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-    }
+}
