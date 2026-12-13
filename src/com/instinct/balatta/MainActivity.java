@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.BitmapFactory;
+import android.graphics.RectF;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -203,6 +204,7 @@ public class MainActivity extends Activity {
                     }
                 });
         packCard.addView(confirmButton, makeParams);
+        underButtonShadow(confirmButton, Ui.dp(this, 15));
         applyConfirmed();
         column.addView(packCard);
 
@@ -442,6 +444,33 @@ public class MainActivity extends Activity {
         v.setOutlineAmbientShadowColor(0x66000000);
     }
 
+    private GlassCard cardGlass;
+    private View cardView;
+
+    /** The card draws its button's shadow, because the platform's elevation one is invisible
+     *  on the painting: his buttons sit on 0 14 30 at 36%, clipped by the card. */
+    private void underButtonShadow(final View button, final int radiusPx) {
+        final GlassCard glass = cardGlass;
+        final View card = cardView;
+        if (glass == null || card == null) {
+            return;
+        }
+        button.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b,
+                                       int ol, int ot, int or, int ob) {
+                int[] bp = new int[2];
+                int[] cp = new int[2];
+                v.getLocationInWindow(bp);
+                card.getLocationInWindow(cp);
+                float x = bp[0] - cp[0];
+                float y = bp[1] - cp[1];
+                glass.setUnderShadow(new RectF(x, y, x + v.getWidth(), y + v.getHeight()),
+                        radiusPx);
+            }
+        });
+    }
+
     private void lift(TextView v) {
         v.getPaint().setShadowLayer(Ui.dp(this, 2.6f), 0f, Ui.dp(this, 1.1f), 0x66000000);
     }
@@ -453,6 +482,7 @@ public class MainActivity extends Activity {
             // the render's card: the painting itself under a cream sheen (see GlassCard)
             final GlassCard glass = new GlassCard(this, Ui.dp(this, 18));
             card.setBackground(glass);
+            cardGlass = glass;
             card.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
                 @Override
                 public void onLayoutChange(View v, int l, int t, int r, int b,
@@ -483,6 +513,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.bottomMargin = Ui.dp(this, 105);   // the render's 195 px gap
         card.setLayoutParams(params);
+        cardView = card;
         return card;
     }
 
@@ -512,7 +543,6 @@ public class MainActivity extends Activity {
         label.setTextSize(21.5f);
         label.setTypeface(Ui.label());   // his card titles are the 600 face, not the 700
         label.setTextColor(Ui.theme.ink);
-        lift(label);
         row.addView(label, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -630,7 +660,6 @@ public class MainActivity extends Activity {
         title.setTypeface(Ui.body());   // his share names are the regular face at 33 px
         title.setIncludeFontPadding(false);
         title.setTextColor(Ui.theme.ink);
-        lift(title);
         nameRow.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -644,7 +673,6 @@ public class MainActivity extends Activity {
         note.setTypeface(Ui.body());
         note.setIncludeFontPadding(false);
         note.setTextColor(0x99F1E4C3);
-        lift(note);
         note.setPadding(0, Ui.dp(this, 2), 0, 0);
         texts.addView(note);
 
@@ -1561,4 +1589,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-}
+    }
