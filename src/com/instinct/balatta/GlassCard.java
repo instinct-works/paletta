@@ -31,6 +31,8 @@ final class GlassCard extends Drawable {
     private static final int WORK = 270;
     /** Box-blur radius at that scale; the render blurs 26 px of a 1080 wide frame. */
     private static final int BLUR = 7;
+    /** Slice test: false reads the picture viewport-mapped, true reads it from the card's box. */
+    private static final boolean OWN_BOX = true;
     private static String cacheKey;
     private static Bitmap cache;
 
@@ -202,14 +204,16 @@ final class GlassCard extends Drawable {
         canvas.clipPath(clip);
         if (tiny != null) {
             if (rootW > 1 && rootH > 1) {
-                // three mappings were measured on the whole frame: this proportional read
-                // 11.37, a cover-crop read 11.89, and a read widened by the render's 40 px
-                // inset bleed 11.47. The plain proportional read is the best of the three,
-                // so it stays; the card's remaining colour gap is not in the slice.
-                float sx = offX / rootW * tiny.getWidth();
-                float sy = offY / rootH * tiny.getHeight();
-                float sw = rect.width() / rootW * tiny.getWidth();
-                float sh = rect.height() / rootH * tiny.getHeight();
+                // his card's blurred layer uses background-attachment:fixed inside a filtered
+                // element, and a filter makes that element the containing block, so the picture
+                // may be pinned to the card's own box rather than to the viewport. OWN_BOX
+                // tests that: 1:1 from the card's top-left corner instead of viewport-mapped.
+                float kx = OWN_BOX ? tiny.getWidth() / 1080f : tiny.getWidth() / rootW;
+                float ky = OWN_BOX ? tiny.getHeight() / 1920f : tiny.getHeight() / rootH;
+                float sx = offX * kx;
+                float sy = offY * ky;
+                float sw = rect.width() * kx;
+                float sh = rect.height() * ky;
                 src.set((int) sx, (int) sy, (int) (sx + sw), (int) (sy + sh));
                 canvas.drawBitmap(tiny, src, rect, paint);
             } else {
