@@ -84,6 +84,12 @@ final class GlassCard extends Drawable {
             if (work != source) {
                 source.recycle();
             }
+            // createScaledBitmap hands back an immutable bitmap, and setPixels refuses those,
+            // which silently left the card with nothing but its sheen
+            work = work.copy(Bitmap.Config.ARGB_8888, true);
+            if (work == null) {
+                return null;
+            }
             blur(work, BLUR, 3);
             cacheKey = key;
             cache = work;
