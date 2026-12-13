@@ -540,6 +540,7 @@ public class MainActivity extends Activity {
         title.setText(name);
         title.setTextSize(17.8f);
         title.setTypeface(Ui.body());   // his share names are the regular face at 33 px
+        title.setIncludeFontPadding(false);
         title.setTextColor(Ui.theme.ink);
         nameRow.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -552,6 +553,7 @@ public class MainActivity extends Activity {
         note.setText(line);
         note.setTextSize(12.9f);
         note.setTypeface(Ui.body());
+        note.setIncludeFontPadding(false);
         note.setTextColor(0x99F1E4C3);
         note.setPadding(0, Ui.dp(this, 2), 0, 0);
         texts.addView(note);
