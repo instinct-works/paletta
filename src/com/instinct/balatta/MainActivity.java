@@ -344,7 +344,8 @@ public class MainActivity extends Activity {
         }
 
         // his line under it, drawn the same way, 261 x 43 px
-        android.graphics.Bitmap subArt = rawBitmap(R.raw.subtitle);
+        // the line under the wordmark is set in Cairo now, his chosen face, not drawn as art
+        android.graphics.Bitmap subArt = null;
         if (subArt != null) {
             ImageView art = new ImageView(this);
             art.setImageBitmap(subArt);
@@ -358,7 +359,7 @@ public class MainActivity extends Activity {
             TextView subtitle = new TextView(this);
             subtitle.setText(Lang.t("من صورة... لملصق"));
             subtitle.setTextSize(15.1f);
-            subtitle.setTypeface(Ui.body());
+            subtitle.setTypeface(Ui.tagline());
             subtitle.setTextColor(0xB3F1E4C3);
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -550,7 +551,7 @@ public class MainActivity extends Activity {
         TextView label = new TextView(this);
         label.setText(title);
         label.setTextSize(21.5f);
-        label.setTypeface(Ui.label());   // his card titles are the 600 face, not the 700
+        label.setTypeface(Ui.label());   // his card titles, now Almarai Bold
         label.setTextColor(Ui.theme.ink);
         row.addView(label, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -666,7 +667,7 @@ public class MainActivity extends Activity {
         TextView title = new TextView(this);
         title.setText(name);
         title.setTextSize(17.8f);
-        title.setTypeface(Ui.body());   // his share names are the regular face at 33 px
+        title.setTypeface(Ui.label());   // Almarai Bold, his 33 px names
         title.setIncludeFontPadding(false);
         title.setTextColor(Ui.theme.ink);
         nameRow.addView(title, new LinearLayout.LayoutParams(
@@ -713,7 +714,7 @@ public class MainActivity extends Activity {
         TextView view = new TextView(this);
         view.setText(text);
         view.setTextSize(13.5f);
-        view.setTypeface(Ui.label());
+        view.setTypeface(Ui.plain());
         view.setTextColor(Ui.theme.inkSoft);
         view.setLetterSpacing(0.02f);
         view.setPadding(Ui.dp(this, 3), Ui.dp(this, 2), Ui.dp(this, 3), Ui.dp(this, 5));
