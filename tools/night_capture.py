@@ -189,6 +189,14 @@ def main():
     print("CONFIRMED:", tapped,
           re.findall(r'text="[^"]*(?:متأكدة|فك الحزمة)[^"]*"', dump())[:4], flush=True)
 
+    # and back: «فك الحزمة» takes the pack out of the confirmed state, pictures untouched
+    xml = dump()
+    if tap_text(xml, "فك الحزمة", wait=4):
+        time.sleep(2)
+        shot("15-pack-unconfirmed.png")
+        print("UNCONFIRMED:", re.findall(r'text="[^"]*(?:متأكدة|فك الحزمة|أكد الحزمة)[^"]*"',
+                                         dump())[:4], flush=True)
+
     # 2 — the picker as its own screen, then one of its named packs
     sh("adb shell am start -n %s/.EmojiPickerActivity" % PKG)
     time.sleep(5)
