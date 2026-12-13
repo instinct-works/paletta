@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ClipData;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.BitmapFactory;
@@ -60,6 +61,11 @@ public class MainActivity extends Activity {
     private TextView signalState;
     private String themeSignature;
     private boolean busy;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Ui.fit(base));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
