@@ -167,6 +167,7 @@ def main():
     sh("adb shell am force-stop %s" % PKG)
     sh("adb shell am start -n %s/.MainActivity" % PKG)
     time.sleep(5)
+    sh("adb logcat -c")
     tapped = False
     for _ in range(6):
         xml = dump()
@@ -179,6 +180,12 @@ def main():
         time.sleep(2)
     time.sleep(3)
     shot("14-pack-confirmed.png")
+    # the phone's own error log for the tap: a crash here looks exactly like nothing happening
+    raw = sh("adb logcat -d -t 800", capture=True)
+    keep = [l for l in raw.splitlines()
+            if "AndroidRuntime" in l or "instinct.balatta" in l or "FATAL" in l]
+    open("crash-log.txt", "w").write("\n".join(keep[-140:]) or "no log lines for the app")
+    print("CRASHLOG:", len(keep), flush=True)
     print("CONFIRMED:", tapped,
           re.findall(r'text="[^"]*(?:متأكدة|فك الحزمة)[^"]*"', dump())[:4], flush=True)
 
