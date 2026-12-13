@@ -33,11 +33,8 @@ final class GlassCard extends Drawable {
     private static final int BLUR = 7;
     /** Slice test: false reads the picture viewport-mapped, true reads it from the card's box. */
     private static final boolean OWN_BOX = false;
-    /** His card's blurred layer sits in a box 40 px larger than the card (inset:-40px) and is
-     *  pinned to the viewport, so the card would show the painting from 40 px above and left
-     *  of itself. Measured on a clean capture: card 3 reads 87.1 / 47.7 with it and 87.2 /
-     *  47.8 without, so the bleed is not what card 3 is short of, and it is off. */
-    private static final boolean BLEED = false;
+    /** Fixed-area test: sample the card's picture from a box 40 px larger than the card. */
+    private static final boolean BLEED = false;   // measured: 11.48 with it, 11.43 without   // measured: viewport 11.43, own box 14.54
     private static String cacheKey;
     private static Bitmap cache;
 
@@ -219,29 +216,37 @@ final class GlassCard extends Drawable {
         int save = canvas.save();
         canvas.clipPath(clip);
         if (tiny != null) {
-            // His card's blurred layer is a ::before with background-attachment:fixed, but a
-            // CSS filter on that element makes it the containing block, so fixed degrades to
-            // local: the painting is sized to COVER the card's own box (card plus its 40 px
-            // inset) and centred in it, and every card therefore shows the same middle band
-            // of the painting rather than the band that happens to sit under it.
-            // Measured from his render: at card 3 the paint behind his card comes from around
-            // painting row 650-1270, which is what this gives, and it is why our card 3 was
-            // dark while card 2 matched.
-            float k = Math.max(rect.width() / 1080f, rect.height() / 1920f);
-            float sw = rect.width() / k;
-            float sh = rect.height() / k;
-            float sx = (1080f - sw) / 2f;
-            float sy = (1920f - sh) / 2f;
-            float tk = tiny.getWidth() / 1080f;
-            src.set(Math.round(sx * tk), Math.round(sy * tk),
-                    Math.round((sx + sw) * tk), Math.round((sy + sh) * tk));
-            canvas.drawBitmap(tiny, src, rect, paint);
+            if (rootW > 1 && rootH > 1) {
+                // his card's blurred layer uses background-attachment:fixed inside a filtered
+                // element, and a filter makes that element the containing block, so the picture
+                // may be pinned to the card's own box rather than to the viewport. OWN_BOX
+                // tests that: 1:1 from the card's top-left corner instead of viewport-mapped.
+                float kx = OWN_BOX ? tiny.getWidth() / 1080f : tiny.getWidth() / rootW;
+                float ky = OWN_BOX ? tiny.getHeight() / 1920f : tiny.getHeight() / rootH;
+                float bleed = BLEED ? rootW / 27f : 0f;   // his card's -40 px inset box
+                float sx = (offX - bleed) * kx;
+                float sy = (offY - bleed) * ky;
+                float sw = (rect.width() + bleed * 2f) * kx;
+                float sh = (rect.height() + bleed * 2f) * ky;
+                src.set((int) sx, (int) sy, (int) (sx + sw), (int) (sy + sh));
+                if (bleed > 0f) {
+                    wide.set(rect.left - bleed, rect.top - bleed,
+                            rect.right + bleed, rect.bottom + bleed);
+                    canvas.drawBitmap(tiny, src, wide, paint);
+                } else {
+                    canvas.drawBitmap(tiny, src, rect, paint);
+                }
+            } else {
+                canvas.drawBitmap(tiny, null, rect, paint);
+            }
         }
         // the sheen is rebuilt for every card: a shader kept from the first card drawn put
         // card 2's reflection where card 1 sits, which is the offset he can see
-        // his card's own gradient, untouched: 20% cream at the top, 7.5% at the foot
+        // measured against his render: our card read +4 at its top and +9.4 at its bottom,
+        // so the cream starts a little lower and runs out by the card's foot, which puts
+        // the top-to-bottom drop at his 10.9 instead of our 5.5
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));
+                0x2AFFF8E8, 0x0AFFF8E8, Shader.TileMode.CLAMP));
         canvas.drawRect(rect, sheen);
         if (under != null) {
             // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
