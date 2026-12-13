@@ -12,7 +12,7 @@ VERSION_CODE="${VERSION_CODE:-28}"
 VERSION_NAME="${VERSION_NAME:-1.27}"
 OUT="${OUT:-$PWD/paletta-$VERSION_NAME.apk}"
 KS="${PALETTA_KEYSTORE:-../paletta-release.jks}"
-KS_PASS="${PALETTA_STORE_PASS:?set PALETTA_STORE_PASS}"
+KS_PASS="${PALETTA_STORE_PASS:-}"
 ALIAS="${PALETTA_ALIAS:-paletta}"
 
 SDK="${ANDROID_SDK:-$HOME/Android/Sdk}"
@@ -37,6 +37,13 @@ cd build
 cp base.apk unsigned.apk
 zip -q -j unsigned.apk dex/classes.dex
 "$BT/zipalign" -p -f 4 unsigned.apk aligned.apk
+if [ -z "$KS_PASS" ]; then
+  # staging: everything up to the signature, so the only missing input is the key password
+  cp aligned.apk "$OUT"
+  echo "UNSIGNED $OUT  (no PALETTA_STORE_PASS set, so nothing was signed)"
+  "$BT/aapt2" dump badging "$OUT" | head -3
+  exit 0
+fi
 "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
   --ks-key-alias "$ALIAS" --out "$OUT" aligned.apk
 "$BT/apksigner" verify --print-certs "$OUT" | head -5
