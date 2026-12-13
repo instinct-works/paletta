@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 62));
         // his gold button top is 1232; the lifted Almarai cards sit 10 px short of it
-        makeParams.topMargin = Ui.dp(this, 11.8f);
+        makeParams.topMargin = Ui.dp(this, 15.6f);
         confirmButton = primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
                 new View.OnClickListener() {
                     @Override
@@ -639,7 +639,7 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         // his share rows are 6 px tighter than the lifted Almarai line box alone gives
-        row.setPadding(Ui.dp(this, 2), Ui.dp(this, 11.5f), Ui.dp(this, 2), Ui.dp(this, 11.5f));
+        row.setPadding(Ui.dp(this, 2), Ui.dp(this, 11.0f), Ui.dp(this, 2), Ui.dp(this, 11.0f));
         row.setClickable(true);
         row.setOnClickListener(listener);
 
@@ -1617,4 +1617,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-    }
+                }
