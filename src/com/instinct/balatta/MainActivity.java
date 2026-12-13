@@ -321,7 +321,7 @@ public class MainActivity extends Activity {
 
         // his wordmark and his subtitle are drawn art, not type: they come out of his own
         // 1080 render as transparent PNGs and sit at his sizes, so no font has to match them
-        android.graphics.Bitmap markArt = rawBitmap(R.raw.wordmark);
+        android.graphics.Bitmap markArt = null;   // his drawn wordmark goes here once the row is rebuilt
         if (markArt != null) {
             ImageView art = new ImageView(this);
             art.setImageBitmap(markArt);
@@ -337,7 +337,7 @@ public class MainActivity extends Activity {
             titles.addView(title);
         }
 
-        android.graphics.Bitmap subArt = rawBitmap(R.raw.subtitle);
+        android.graphics.Bitmap subArt = null;   // his drawn subtitle goes here once the row is rebuilt
         if (subArt != null) {
             ImageView art = new ImageView(this);
             art.setImageBitmap(subArt);
