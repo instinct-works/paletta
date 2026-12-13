@@ -128,7 +128,10 @@ public class MainActivity extends Activity {
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         int pad = Ui.dp(this, 18);
-        column.setPadding(pad, Ui.dp(this, 18), pad, Ui.dp(this, 30));
+        // the render's first card starts 18% down its screen; on a shorter phone the same
+        // proportion needs this much more room above it, or card 1 sits on a dark piece of
+        // the canvas and reads far darker than his
+        column.setPadding(pad, Ui.dp(this, 64), pad, Ui.dp(this, 30));
         scroll.addView(column, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(scroll, new FrameLayout.LayoutParams(
@@ -1442,4 +1445,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-}
+            }
