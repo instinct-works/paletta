@@ -210,4 +210,33 @@ final class Ui {
         return d;
     }
 
+
+    /** The render's top pill: a cream wash at 16% with a hairline cream edge. */
+    static GradientDrawable pill(int radiusPx) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setColor(0x29FFF8E8);
+        d.setCornerRadius(radiusPx);
+        d.setStroke(Math.max(1, Math.round(radiusPx / 37f)), 0x57FFF5E1);
+        return d;
+    }
+
+    /** The render's step number: a gold disc, lighter at the top, darker at the bottom. */
+    static GradientDrawable badgeGold(int radiusPx) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFFF2A516, 0xFFD98F0F});
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setCornerRadius(radiusPx);
+        return d;
+    }
+
+    /** A transparent rounded box with a hairline edge, for the tiles' inner ring. */
+    static GradientDrawable ring(int radiusPx, int color) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE);
+        d.setColor(0x00000000);
+        d.setCornerRadius(radiusPx);
+        d.setStroke(Math.max(1, Math.round(radiusPx / 26f)), color);
+        return d;
+    }
 }
