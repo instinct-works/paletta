@@ -122,6 +122,21 @@ final class Ui {
         return bodyFace == null ? Typeface.DEFAULT : bodyFace;
     }
 
+    /**
+     * Almarai draws about 8.4% smaller than the face it replaced at the same px, in width and in
+     * line box alike. Lifting its size by the measured ratio puts both back on the old numbers:
+     * his button label measures 161 px, and 1.116 * 1.09 = 1.216 against Alexandria's 1.219 line,
+     * so the cards keep his geometry. Call it after the size is set.
+     */
+    static void lift(TextView v) {
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, v.getTextSize() * 1.09f);
+    }
+
+    /** The same for Cairo, whose ink runs about 10% under the old face at the same px. */
+    static void liftTagline(TextView v) {
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, v.getTextSize() * 1.10f);
+    }
+
     /** Cairo: the line under the wordmark. */
     static Typeface tagline() {
         return taglineFace == null ? Typeface.DEFAULT : taglineFace;
