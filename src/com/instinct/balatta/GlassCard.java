@@ -217,7 +217,7 @@ final class GlassCard extends Drawable {
         clip.addRoundRect(rect, radius, radius, Path.Direction.CW);
         int save = canvas.save();
         canvas.clipPath(clip);
-        // his CSS paints the card's cream gradient first and its blurred painting over it at
+        // His CSS paints the card's cream gradient first and its blurred painting over it at
         // .9 opacity (the ::before is a negative-z-index child), so the cream only shows
         // through at a tenth. Drawing it last added its full strength on top of the glass,
         // which is what made our cards read brighter than his.
