@@ -17,6 +17,7 @@ final class Prefs {
     private static final String KEY_SKIP_CLEAR = "skip_clear_confirm";
     private static final String KEY_LANGUAGE = "language";
     private static final String KEY_WELCOME = "welcome_seen";
+    private static final String KEY_PACK_CONFIRMED = "pack_confirmed";
     private static final String KEY_GLASS = "glass";
     private static final String KEY_BACKDROP = "backdrop";
     private static final String KEY_GLASS_STYLE = "glass_style";
@@ -137,6 +138,16 @@ final class Prefs {
 
     static void setLanguage(Context c, String value) {
         prefs(c).edit().putString(KEY_LANGUAGE, value).apply();
+    }
+
+    /** Whether he pressed «أكد الحزمة» on the pack that is on the screen now. Kept out of
+     * pack.json on purpose: WhatsApp reads that file and only knows its own keys. */
+    static boolean packConfirmed(Context c) {
+        return prefs(c).getBoolean(KEY_PACK_CONFIRMED, false);
+    }
+
+    static void setPackConfirmed(Context c, boolean value) {
+        prefs(c).edit().putBoolean(KEY_PACK_CONFIRMED, value).apply();
     }
 
     static boolean skipClearConfirm(Context c) {
