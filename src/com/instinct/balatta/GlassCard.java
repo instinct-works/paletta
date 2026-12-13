@@ -30,7 +30,8 @@ final class GlassCard extends Drawable {
      * against this box blur's 11.37 and stalled the UI thread at startup, so the box stays. */
     private static final int WORK = 270;
     /** Box-blur radius at that scale; the render blurs 26 px of a 1080 wide frame. */
-    private static final int BLUR = 7;
+    // his 26 px at the 1.857 screen scale is 48 px, which is 12 on the 270-wide working bitmap
+    private static final int BLUR = 12;
     /** Slice test: false reads the picture viewport-mapped, true reads it from the card's box. */
     private static final boolean OWN_BOX = false;
     /** Fixed-area test: sample the card's picture from a box 40 px larger than the card. */
@@ -247,18 +248,10 @@ final class GlassCard extends Drawable {
         // so the cream starts a little lower and runs out by the card's foot, which puts
         // the top-to-bottom drop at his 10.9 instead of our 5.5
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                0x2AFFF8E8, 0x0AFFF8E8, Shader.TileMode.CLAMP));
+                0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));   // his .20 to .075
         canvas.drawRect(rect, sheen);
-        // fitted to his render, not derived from his CSS: measured row by row, his card 3 sits
-        // 13 luminance above the painting behind it where ours sits level, and card 2 needs
-        // nothing, so the gap grows with how far down the frame a card sits. This is a lift
-        // that scales with depth for that reason, and it must be re-fitted if the layout moves.
-        float depth = Math.max(0f, Math.min(1f, (offY - 1000f) / 700f));
-        if (depth > 0f) {
-            lift.setColor(0xFFFFFFFF);
-            lift.setAlpha(Math.round(255f * 0.08f * depth));
-            canvas.drawRect(rect, lift);
-        }
+        // the depth lift that used to sit here was compensating a blur radius that was too
+        // tight; with his 26 px in place the glass is measured on its own terms again.
         if (under != null) {
             // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
             // itself, the outer ones fade into the card exactly where his blur does
