@@ -32,7 +32,9 @@ final class GlassCard extends Drawable {
     /** Box-blur radius at that scale; the render blurs 26 px of a 1080 wide frame. */
     private static final int BLUR = 7;
     /** Slice test: false reads the picture viewport-mapped, true reads it from the card's box. */
-    private static final boolean OWN_BOX = false;   // measured: viewport 11.43, own box 14.54
+    private static final boolean OWN_BOX = false;
+    /** Fixed-area test: sample the card's picture from a box 40 px larger than the card. */
+    private static final boolean BLEED = true;   // measured: viewport 11.43, own box 14.54
     private static String cacheKey;
     private static Bitmap cache;
 
@@ -210,12 +212,19 @@ final class GlassCard extends Drawable {
                 // tests that: 1:1 from the card's top-left corner instead of viewport-mapped.
                 float kx = OWN_BOX ? tiny.getWidth() / 1080f : tiny.getWidth() / rootW;
                 float ky = OWN_BOX ? tiny.getHeight() / 1920f : tiny.getHeight() / rootH;
-                float sx = offX * kx;
-                float sy = offY * ky;
-                float sw = rect.width() * kx;
-                float sh = rect.height() * ky;
+                float bleed = BLEED ? rootW / 27f : 0f;   // his card's -40 px inset box
+                float sx = (offX - bleed) * kx;
+                float sy = (offY - bleed) * ky;
+                float sw = (rect.width() + bleed * 2f) * kx;
+                float sh = (rect.height() + bleed * 2f) * ky;
                 src.set((int) sx, (int) sy, (int) (sx + sw), (int) (sy + sh));
-                canvas.drawBitmap(tiny, src, rect, paint);
+                if (bleed > 0f) {
+                    wide.set(rect.left - bleed, rect.top - bleed,
+                            rect.right + bleed, rect.bottom + bleed);
+                    canvas.drawBitmap(tiny, src, wide, paint);
+                } else {
+                    canvas.drawBitmap(tiny, src, rect, paint);
+                }
             } else {
                 canvas.drawBitmap(tiny, null, rect, paint);
             }
