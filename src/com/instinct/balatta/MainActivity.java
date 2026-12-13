@@ -237,14 +237,9 @@ public class MainActivity extends Activity {
                     }
                 }));
 
-        TextView signalSteps = linkText(Lang.t("الخطوات وليه لازم كمبيوتر"));
-        signalSteps.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showSignalSteps();
-            }
-        });
-        share.addView(signalSteps);
+        // the render's share card ends with the three rows; the steps link lives in the
+        // Signal row's own sentence, not as a fourth line under the card
+        TextView signalSteps = null;   // kept for the settings sheet, not drawn here
         column.addView(share);
 
         // the column ends here: the plain outlined button, no card and no note under it
@@ -274,7 +269,8 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, 0, 0, Ui.dp(this, 30));
+        // the render's first card starts at 424 px; the header block ends there
+        row.setPadding(0, 0, 0, Ui.dp(this, 110));
 
         ImageView mark = new ImageView(this);
         mark.setImageResource(R.drawable.ic_header_mark);
@@ -389,7 +385,7 @@ public class MainActivity extends Activity {
         card.setPadding(Ui.dp(this, 15), Ui.dp(this, 16), Ui.dp(this, 15), Ui.dp(this, 17));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = Ui.dp(this, 56);
+        params.bottomMargin = Ui.dp(this, 105);   // the render's 195 px gap
         card.setLayoutParams(params);
         return card;
     }
@@ -536,13 +532,8 @@ public class MainActivity extends Activity {
         nameRow.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView state = new TextView(this);
-        state.setTextSize(10f);
-        state.setTextColor(Ui.theme.inkSoft);
-        LinearLayout.LayoutParams stateParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        stateParams.setMarginStart(Ui.dp(this, 8));
-        nameRow.addView(state, stateParams);
+        // the render's share rows carry the name and its line only, no status word
+        TextView state = null;
         texts.addView(nameRow);
 
         TextView note = new TextView(this);
@@ -645,7 +636,7 @@ public class MainActivity extends Activity {
         }
         grid.removeAllViews();
         int gap = Ui.dp(this, 4);
-        int cell = Ui.dp(this, 86);
+        int cell = Ui.dp(this, 106);   // the render's 196 px tile
 
         TextView add = new TextView(this);
         add.setText("+");
