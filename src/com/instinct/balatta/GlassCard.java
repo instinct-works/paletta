@@ -34,7 +34,7 @@ final class GlassCard extends Drawable {
     /** Slice test: false reads the picture viewport-mapped, true reads it from the card's box. */
     private static final boolean OWN_BOX = false;
     /** Fixed-area test: sample the card's picture from a box 40 px larger than the card. */
-    private static final boolean BLEED = true;   // measured: viewport 11.43, own box 14.54
+    private static final boolean BLEED = false;   // measured: 11.48 with it, 11.43 without   // measured: viewport 11.43, own box 14.54
     private static String cacheKey;
     private static Bitmap cache;
 
