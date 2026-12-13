@@ -379,7 +379,10 @@ public class MainActivity extends Activity {
         clearButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_brush, 0, 0, 0);
         clearButton.setCompoundDrawablePadding(Ui.dp(this, 5));
         clearButton.setPadding(Ui.dp(this, 13), 0, Ui.dp(this, 13), 0);
-        clearButton.setElevation(Ui.dp(this, 6));
+        clearButton.setElevation(Ui.dp(this, 9));
+        if (Build.VERSION.SDK_INT >= 28) {
+            setPillShadow(clearButton);
+        }
         clearButton.setClickable(true);
         clearButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -402,7 +405,10 @@ public class MainActivity extends Activity {
         gear.setBackground(Ui.pill(Ui.dp(this, 20)));
         gear.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_gear, 0, 0, 0);
         gear.setCompoundDrawablePadding(Ui.dp(this, 5));
-        gear.setElevation(Ui.dp(this, 6));
+        gear.setElevation(Ui.dp(this, 9));
+        if (Build.VERSION.SDK_INT >= 28) {
+            setPillShadow(gear);
+        }
         gear.setClickable(true);
         gear.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -429,6 +435,17 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------------ cards
 
+    /** His type sits on a soft shadow the way the render's glyphs do: a short dark fall
+     *  below each line rather than a hard outline. 2 px down, 5 px of blur, 40% black. */
+    private void setPillShadow(View v) {
+        v.setOutlineSpotShadowColor(0xCC000000);
+        v.setOutlineAmbientShadowColor(0x66000000);
+    }
+
+    private void lift(TextView v) {
+        v.getPaint().setShadowLayer(Ui.dp(this, 2.6f), 0f, Ui.dp(this, 1.1f), 0x66000000);
+    }
+
     private LinearLayout card() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -449,9 +466,13 @@ public class MainActivity extends Activity {
         } else {
             card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 18)));
         }
+        // his photo strip runs square over card 1's corners unless the card clips its
+        // children to its own outline, which GlassCard now reports
+        card.setClipToOutline(true);
         // the approved render has the cards sitting on a soft shadow: 0 24 48 at 44% of
-        // rgba(22,2,3), which in Android terms is a deep, oxblood-tinted elevation
-        card.setElevation(Ui.dp(this, 12));
+        // rgba(22,2,3). Without the outline the platform drew no shadow at all, which left
+        // the painting around every card lighter than his, so the elevation carries it now
+        card.setElevation(Ui.dp(this, 16));
         if (Build.VERSION.SDK_INT >= 28) {
             card.setOutlineAmbientShadowColor(0x70220203);
             card.setOutlineSpotShadowColor(0x70220203);
@@ -491,6 +512,7 @@ public class MainActivity extends Activity {
         label.setTextSize(21.5f);
         label.setTypeface(Ui.label());   // his card titles are the 600 face, not the 700
         label.setTextColor(Ui.theme.ink);
+        lift(label);
         row.addView(label, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -608,6 +630,7 @@ public class MainActivity extends Activity {
         title.setTypeface(Ui.body());   // his share names are the regular face at 33 px
         title.setIncludeFontPadding(false);
         title.setTextColor(Ui.theme.ink);
+        lift(title);
         nameRow.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -621,6 +644,7 @@ public class MainActivity extends Activity {
         note.setTypeface(Ui.body());
         note.setIncludeFontPadding(false);
         note.setTextColor(0x99F1E4C3);
+        lift(note);
         note.setPadding(0, Ui.dp(this, 2), 0, 0);
         texts.addView(note);
 
@@ -687,7 +711,13 @@ public class MainActivity extends Activity {
         view.setGravity(Gravity.CENTER);
         view.setBackground(color == Ui.theme.accent ? Ui.gold(Ui.dp(this, 15))
                 : Ui.matte(color, Ui.dp(this, 15)));
-        view.setElevation(Ui.dp(this, 7));   // his 0 14 30 on every button
+        // his 0 14 30 at 36%: at 7 dp the platform shadow vanished against the painting,
+        // so the button carries more elevation and a dark spot of its own
+        view.setElevation(Ui.dp(this, 11));
+        if (Build.VERSION.SDK_INT >= 28) {
+            view.setOutlineSpotShadowColor(0xCC000000);
+            view.setOutlineAmbientShadowColor(0x66000000);
+        }
         view.setClickable(true);
         view.setFocusable(true);
         view.setOnClickListener(listener);
@@ -806,9 +836,10 @@ public class MainActivity extends Activity {
             // 22 dp, 11 dp radius, 4 dp in from the tile corner, and no shadow at all
             badge.setText("\u2715");
             badge.setTextSize(11);
-            badge.setTextColor(Ui.theme.onAccent);
+            // 1.28's own colours, not the mock's: its ink is #F7EADB and its X is #2A1610
+            badge.setTextColor(0xFF2A1610);
             badge.setGravity(Gravity.CENTER);
-            badge.setBackground(Ui.matte(Ui.theme.ink, Ui.dp(this, 11)));
+            badge.setBackground(Ui.matte(0xFFF7EADB, Ui.dp(this, 11)));
             badge.setClickable(true);
             FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
                     Ui.dp(this, 22), Ui.dp(this, 22));
