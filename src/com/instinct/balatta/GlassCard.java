@@ -4,6 +4,8 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -15,16 +17,17 @@ import android.graphics.drawable.Drawable;
 import java.io.File;
 
 /**
- * A card cut out of the painting itself: a tiny copy of the backdrop stretched back up so it
- * reads as the soft blur the approved render has, darkened just enough to keep the cream type
- * as readable as it is there, with the same faint cream sheen and hairline edge.
+ * The card as the approved dark render builds it: the painting itself, softened the way its
+ * CSS softens it (blur 26px, saturate 1.15, brightness .92, opacity .9), under a thin cream
+ * sheen that runs from 20% at the top to 7.5% at the bottom, inside a one-pixel cream edge.
+ * There is no card colour here, because the render has none.
  */
 final class GlassCard extends Drawable {
 
-    private static final int TINY = 26;
+    /** About 1080/20, which upscaled gives the render's 26px blur at a 1080 wide screen. */
+    private static final int TINY = 54;
 
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
-    private final Paint veil = new Paint(Paint.DITHER_FLAG);
     private final Paint sheen = new Paint(Paint.DITHER_FLAG);
     private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
@@ -36,31 +39,32 @@ final class GlassCard extends Drawable {
     GlassCard(Context c, int radiusPx) {
         radius = radiusPx;
         tiny = backdrop(c);
-        veil.setColor(0x9E14090A);
+        ColorMatrix m = new ColorMatrix();
+        m.setSaturation(1.15f);
+        ColorMatrix bright = new ColorMatrix(new float[]{
+                0.92f, 0, 0, 0, 0,
+                0, 0.92f, 0, 0, 0,
+                0, 0, 0.92f, 0, 0,
+                0, 0, 0, 0.9f, 0});
+        m.postConcat(bright);
+        paint.setColorFilter(new ColorMatrixColorFilter(m));
         edge.setStyle(Paint.Style.STROKE);
-        edge.setStrokeWidth(Math.max(1f, radiusPx / 14f));
-        edge.setColor(0x3DFFF5E1);
+        edge.setStrokeWidth(Math.max(1f, radiusPx / 18f));
+        edge.setColor(0x42FFF5E1);
     }
 
-    /** The painting (or his photo) shrunk to almost nothing, which is a cheap, even blur. */
     private static Bitmap backdrop(Context c) {
         try {
             String key = Prefs.backdrop(c);
             Bitmap source;
             if (Backdrop.PHOTO.equals(key) && Backdrop.hasPhoto(c)) {
                 File f = Backdrop.photoFile(c);
-                BitmapFactory.Options bounds = new BitmapFactory.Options();
-                bounds.inJustDecodeBounds = true;
-                BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
                 BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inSampleSize = Math.max(1, bounds.outWidth / (TINY * 4));
+                o.inSampleSize = 8;
                 source = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
             } else {
-                BitmapFactory.Options bounds = new BitmapFactory.Options();
-                bounds.inJustDecodeBounds = true;
-                BitmapFactory.decodeResource(c.getResources(), Backdrop.drawable(key), bounds);
                 BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inSampleSize = Math.max(1, bounds.outWidth / (TINY * 4));
+                o.inSampleSize = 8;
                 source = BitmapFactory.decodeResource(c.getResources(), Backdrop.drawable(key), o);
             }
             if (source == null) {
@@ -91,10 +95,9 @@ final class GlassCard extends Drawable {
         if (tiny != null) {
             canvas.drawBitmap(tiny, null, rect, paint);
         }
-        canvas.drawRect(rect, veil);
         if (sheen.getShader() == null) {
             sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                    0x33FFF8E8, 0x12FFF8E8, Shader.TileMode.CLAMP));
+                    0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));
         }
         canvas.drawRect(rect, sheen);
         canvas.restoreToCount(save);
@@ -106,7 +109,6 @@ final class GlassCard extends Drawable {
     @Override
     public void setAlpha(int alpha) {
         paint.setAlpha(alpha);
-        veil.setAlpha(alpha);
         sheen.setAlpha(alpha);
         edge.setAlpha(alpha);
     }
