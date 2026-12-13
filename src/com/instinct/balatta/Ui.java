@@ -254,4 +254,12 @@ final class Ui {
         layers.setLayerInset(1, strokePx, strokePx, strokePx, strokePx);
         return layers;
     }
+
+    /** The render's add tile: a silvery cream wash under a dashed cream outline. */
+    static GradientDrawable dashedFill(int fill, int strokeColor, int radiusPx, int strokePx,
+                                       int dashPx, int gapPx) {
+        GradientDrawable d = dashed(strokeColor, radiusPx, strokePx, dashPx, gapPx);
+        d.setColor(fill);
+        return d;
+    }
 }
