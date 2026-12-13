@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
 
         LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 62));
-        makeParams.topMargin = Ui.dp(this, 13);   // render needs 12 px more above the gold button
+        makeParams.topMargin = Ui.dp(this, 9.8f);   // puts the gold button on the render s 1232
         confirmButton = primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
                 new View.OnClickListener() {
                     @Override
@@ -509,7 +509,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.dp(this, 2), Ui.dp(this, 10.5f), Ui.dp(this, 2), Ui.dp(this, 10.5f));
+        row.setPadding(Ui.dp(this, 2), Ui.dp(this, 10.75f), Ui.dp(this, 2), Ui.dp(this, 10.75f));
         row.setClickable(true);
         row.setOnClickListener(listener);
 
