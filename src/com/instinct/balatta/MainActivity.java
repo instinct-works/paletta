@@ -208,7 +208,7 @@ public class MainActivity extends Activity {
 
         // 3 — share: one card, three rows
         LinearLayout share = card();
-        share.setPadding(Ui.dp(this, 15), Ui.dp(this, 16), Ui.dp(this, 15), Ui.dp(this, 29));   // render card 3 bottom padding
+        share.setPadding(Ui.dp(this, 15), Ui.dp(this, 16), Ui.dp(this, 15), Ui.dp(this, 18.5f));   // render card 3 bottom padding
         share.addView(cardHead("3", Lang.t("شارك"), null));
 
         share.addView(shareRow(Lang.t("واتساب"),
@@ -509,7 +509,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.dp(this, 2), Ui.dp(this, 10.75f), Ui.dp(this, 2), Ui.dp(this, 10.75f));
+        row.setPadding(Ui.dp(this, 2), Ui.dp(this, 12.5f), Ui.dp(this, 2), Ui.dp(this, 12.5f));
         row.setClickable(true);
         row.setOnClickListener(listener);
 
@@ -602,7 +602,7 @@ public class MainActivity extends Activity {
         view.setTypeface(Ui.body());
         view.setTextColor(0x80F1E4C3);
         view.setHintTextColor(0x80F1E4C3);
-        view.setBackground(Ui.matteOutline(Ui.theme.field, Ui.theme.outline,
+        view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
                 Ui.dp(this, 13), Math.max(1, Ui.dp(this, 1))));
         view.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
         view.setMinHeight(Ui.dp(this, 59));
