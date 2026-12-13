@@ -1,0 +1,87 @@
+package com.instinct.balatta;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.RenderEffect;
+import android.graphics.RenderNode;
+import android.graphics.Shader;
+import android.os.Build;
+import android.view.View;
+import android.widget.LinearLayout;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The column the cards sit in. His cards stand on a shadow of 0 24 48 at 44% of #160203, and
+ * the platform's elevation shadow is invisible against this painting (measured: the painting
+ * around a card came out 6 to 15 luminance points lighter than his). A view cannot paint
+ * outside its own bounds, so the column paints each card's shadow itself, under the cards,
+ * with a real Gaussian blur.
+ *
+ * The numbers are his, checked against his render rather than guessed: with a 44% shadow at
+ * 24 px down and 24 px of blur the model gives 22.8 / 11.6 / 2.9 luminance of darkening at
+ * 7 / 31 / 55 px below a card, and his render measures 24.4 / 11.0 / 3.5 there.
+ */
+final class ShadowColumn extends LinearLayout {
+
+    private static final float BLUR = 24f;     // his 48 px of blur is a 24 px sigma
+    private static final float DOWN = 24f;     // his 24 px offset
+    private static final int ALPHA = 0x70;     // 44%
+
+    private final List<RectF> cards = new ArrayList<>();
+    private final List<Float> radii = new ArrayList<>();
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private RenderNode node;
+
+    ShadowColumn(Context c) {
+        super(c);
+        setOrientation(VERTICAL);
+        paint.setColor(0xFF160203);
+    }
+
+    /** A card whose shadow this column draws, in the column's own coordinates. */
+    void watch(final View card, final float radiusPx) {
+        final int index = cards.size();
+        cards.add(new RectF());
+        radii.add(radiusPx);
+        card.addOnLayoutChangeListener(new OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b,
+                                       int ol, int ot, int or, int ob) {
+                RectF box = cards.get(index);
+                box.set(v.getLeft(), v.getTop(), v.getRight(), v.getBottom());
+                invalidate();
+            }
+        });
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            for (int i = 0; i < cards.size(); i++) {
+                RectF box = cards.get(i);
+                if (!box.isEmpty()) {
+                    shadow(canvas, box, radii.get(i));
+                }
+            }
+        }
+        super.dispatchDraw(canvas);
+    }
+
+    private void shadow(Canvas canvas, RectF box, float radius) {
+        if (node == null) {
+            node = new RenderNode("cardShadow");
+            node.setRenderEffect(RenderEffect.createBlurEffect(BLUR, BLUR, Shader.TileMode.CLAMP));
+        }
+        node.setPosition(0, 0, getWidth(), getHeight());
+        Canvas c = node.beginRecording();
+        paint.setAlpha(ALPHA);
+        c.drawRoundRect(box.left, box.top + DOWN, box.right, box.bottom + DOWN,
+                radius, radius, paint);
+        node.endRecording();
+        canvas.drawRenderNode(node);
+    }
+}
