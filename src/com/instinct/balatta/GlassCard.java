@@ -48,14 +48,12 @@ final class GlassCard extends Drawable {
         tiny = backdrop(c);
         ColorMatrix m = new ColorMatrix();
         m.setSaturation(1.15f);
-        // his CSS darkens the painting to .92 at .9 opacity; we already darken the page with
-        // his two scrims, so the card keeps the painting at full strength and 95% opacity,
-        // which puts the card's own luminance on his number instead of under it
+        // his CSS, exactly: blur 26px, saturate 1.15, brightness .92, drawn at .9 opacity
         ColorMatrix bright = new ColorMatrix(new float[]{
-                1.0f, 0, 0, 0, 0,
-                0, 1.0f, 0, 0, 0,
-                0, 0, 1.0f, 0, 0,
-                0, 0, 0, 0.95f, 0});
+                0.92f, 0, 0, 0, 0,
+                0, 0.92f, 0, 0, 0,
+                0, 0, 0.92f, 0, 0,
+                0, 0, 0, 0.90f, 0});
         m.postConcat(bright);
         paint.setColorFilter(new ColorMatrixColorFilter(m));
         edge.setStyle(Paint.Style.STROKE);
