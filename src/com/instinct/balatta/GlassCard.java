@@ -65,10 +65,15 @@ final class GlassCard extends Drawable {
             if (Backdrop.PHOTO.equals(key) && Backdrop.hasPhoto(c)) {
                 File f = Backdrop.photoFile(c);
                 BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inScaled = false;
                 o.inSampleSize = 8;
                 source = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
             } else {
                 BitmapFactory.Options o = new BitmapFactory.Options();
+                // without inScaled the 1080 wide painting is first blown up to the phone's
+                // density (2970 wide), which is both wasteful and enough to fail the decode,
+                // and a failed decode leaves the card with nothing but its sheen
+                o.inScaled = false;
                 o.inSampleSize = 8;
                 source = BitmapFactory.decodeResource(c.getResources(), Backdrop.drawable(key), o);
             }
