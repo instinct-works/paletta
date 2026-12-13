@@ -35,6 +35,8 @@ final class GlassCard extends Drawable {
     private final Path clip = new Path();
     private final float radius;
     private final Bitmap tiny;
+    private final Rect src = new Rect();
+    private float offX, offY, rootW, rootH;
 
     GlassCard(Context c, int radiusPx) {
         radius = radiusPx;
@@ -82,6 +84,17 @@ final class GlassCard extends Drawable {
         }
     }
 
+    /** Where this card sits on the screen, so it shows the piece of the painting behind it
+     * rather than a stretched average of the whole painting (the render pins the blur to the
+     * viewport, so each card keeps the colour of its own corner of the canvas). */
+    void setWindow(float x, float y, float w, float h) {
+        offX = x;
+        offY = y;
+        rootW = w;
+        rootH = h;
+        invalidateSelf();
+    }
+
     @Override
     public void draw(Canvas canvas) {
         rect.set(getBounds());
@@ -93,7 +106,16 @@ final class GlassCard extends Drawable {
         int save = canvas.save();
         canvas.clipPath(clip);
         if (tiny != null) {
-            canvas.drawBitmap(tiny, null, rect, paint);
+            if (rootW > 1 && rootH > 1) {
+                float sx = offX / rootW * tiny.getWidth();
+                float sy = offY / rootH * tiny.getHeight();
+                float sw = rect.width() / rootW * tiny.getWidth();
+                float sh = rect.height() / rootH * tiny.getHeight();
+                src.set((int) sx, (int) sy, (int) (sx + sw), (int) (sy + sh));
+                canvas.drawBitmap(tiny, src, rect, paint);
+            } else {
+                canvas.drawBitmap(tiny, null, rect, paint);
+            }
         }
         if (sheen.getShader() == null) {
             sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
