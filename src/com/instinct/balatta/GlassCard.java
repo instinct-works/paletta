@@ -242,8 +242,11 @@ final class GlassCard extends Drawable {
         }
         // the sheen is rebuilt for every card: a shader kept from the first card drawn put
         // card 2's reflection where card 1 sits, which is the offset he can see
+        // measured against his render: our card read +4 at its top and +9.4 at its bottom,
+        // so the cream starts a little lower and runs out by the card's foot, which puts
+        // the top-to-bottom drop at his 10.9 instead of our 5.5
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));
+                0x2AFFF8E8, 0x00FFF8E8, Shader.TileMode.CLAMP));
         canvas.drawRect(rect, sheen);
         if (under != null) {
             // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
