@@ -86,7 +86,7 @@ def seed_pack():
         with open(name, "wb") as fh:
             fh.write(base64.b64decode(blob))
     with open("pack.json", "w") as fh:
-        json.dump({"title": "حزمة", "author": "نيس", "tray": "tray.png",
+        json.dump({"title": "", "author": "", "tray": "tray.png",
                    "stickers": ["s1.webp", "s2.webp", "s3.webp"]}, fh, ensure_ascii=False)
     base = "/data/data/%s/files" % PKG
     sh("adb shell mkdir -p %s/pack" % base)
