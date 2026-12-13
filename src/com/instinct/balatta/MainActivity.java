@@ -768,7 +768,8 @@ public class MainActivity extends Activity {
     private void setStatus(String text) {
         if (status != null) {
             status.setText(text);
-            status.setVisibility(text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
+            // his render ends at the three share rows: keep the words, do not draw them here
+            status.setVisibility(View.GONE);
         }
     }
 
