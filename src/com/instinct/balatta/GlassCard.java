@@ -250,11 +250,14 @@ final class GlassCard extends Drawable {
         // card 2's reflection where card 1 sits, which is the offset he can see. Drawing it
         // under the blurred layer was measured at 60e29e4 and cost 20 to 30 luminance a card,
         // so his negative-z-index ::before is not what the render shows: the cream sits on top.
-        // DIAGNOSTIC ONLY, reverted in the next commit: the cream sheen is off so the glass
-        // can be measured on its own against his card, which carries the cream.
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                0x00FFF8E8, 0x00FFF8E8, Shader.TileMode.CLAMP));
+                0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));   // his .20 to .075
         canvas.drawRect(rect, sheen);
+        // Diagnostic 986b47c, cream switched off: our glass alone is 20 darker than his whole
+        // card at the card 2 title band (60.4 against 80.6) while our cream then adds 33.7
+        // where his adds about 20. So two errors cancel: the glass too dark, the cream too
+        // strong. Correcting either one alone makes the card worse, which is why both numbers
+        // are left as they are until the glass is understood.
         if (under != null) {
             // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
             // itself, the outer ones fade into the card exactly where his blur does
