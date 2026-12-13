@@ -831,14 +831,10 @@ public class MainActivity extends Activity {
                     openCrop(index);
                 }
             });
-            // the emoji badge is invisible until he picks one, so a long press is the way in
-            holder.setOnLongClickListener(new View.OnLongClickListener() {
-                @Override
-                public boolean onLongClick(View v) {
-                    openEmojiPicker(index);
-                    return true;
-                }
-            });
+            // a long press is the app's "more" gesture: it reveals this picture's controls, the
+            // delete X and the emoji chip, and nothing sits on the picture at rest. A tap still
+            // opens the crop, which is what he does most, so the X never gets in its way.
+            final boolean[] revealed = new boolean[] {false};
 
             // his emojis sit on the picture as a badge; tapping it opens the picker
             TextView emojiBadge = new TextView(this);
@@ -890,7 +886,27 @@ public class MainActivity extends Activity {
                     confirmRemove(index);
                 }
             });
+            // at rest his screen shows no X at all, so it waits for the long press
+            badge.setVisibility(View.INVISIBLE);
             holder.addView(badge, badgeParams);
+
+            final TextView deleteBadge = badge;
+            final TextView emojiChip = emojiBadge;
+            final boolean emojiEmpty = chosenNow.length() == 0;
+            holder.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    revealed[0] = !revealed[0];
+                    deleteBadge.setVisibility(revealed[0] ? View.VISIBLE : View.INVISIBLE);
+                    // the chip is the way into the picker, so it comes back with the controls
+                    if (revealed[0] && emojiEmpty) {
+                        emojiChip.setVisibility(View.VISIBLE);
+                    } else if (!revealed[0] && emojiEmpty) {
+                        emojiChip.setVisibility(View.GONE);
+                    }
+                    return true;
+                }
+            });
             grid.addView(holder);
         }
         // the dashed tile closes the strip, so the newest picture sits next to it
