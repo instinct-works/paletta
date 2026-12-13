@@ -168,6 +168,13 @@ final class Ui {
         return d;
     }
 
+    /** The outlined button that takes the pack back, as the approved render draws it. */
+    static GradientDrawable undo(int radiusPx, int strokePx) {
+        GradientDrawable d = matte(theme.dark ? 0x1AFFF8E8 : 0x0D5A080A, radiusPx);
+        d.setStroke(strokePx, theme.dark ? 0x8CF1E4C3 : 0x595A080A);
+        return d;
+    }
+
     static GradientDrawable matteOutline(int fill, int strokeColor, int radiusPx, int strokePx) {
         GradientDrawable d = matte(fill, radiusPx);
         d.setStroke(strokePx, strokeColor);
