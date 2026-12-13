@@ -35,6 +35,7 @@ final class GlassCard extends Drawable {
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
     private final Paint sheen = new Paint(Paint.DITHER_FLAG);
     private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shine = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final RectF inner = new RectF();
     private final Path clip = new Path();
@@ -220,6 +221,11 @@ final class GlassCard extends Drawable {
         canvas.drawRect(rect, sheen);
         canvas.restoreToCount(save);
         float half = edge.getStrokeWidth() / 2f;
+        // his inset 0 1px 0 rgba(255,255,255,.24): a hairline of light along the top edge
+        shine.setColor(0x3DFFFFFF);
+        shine.setStrokeWidth(Math.max(1f, edge.getStrokeWidth()));
+        float lift = rect.top + half;
+        canvas.drawLine(rect.left + radius * 0.55f, lift, rect.right - radius * 0.55f, lift, shine);
         inner.set(rect.left + half, rect.top + half, rect.right - half, rect.bottom - half);
         canvas.drawRoundRect(inner, radius, radius, edge);
     }
