@@ -48,6 +48,8 @@ public class MainActivity extends Activity {
     private EditText titleInput;
     private EditText authorInput;
     private LinearLayout grid;
+    private TextView confirmButton;
+    private TextView confirmedChip;
     private TextView count;
     private TextView stripHint;
     private FrameLayout wordmarkSlot;
@@ -152,7 +154,9 @@ public class MainActivity extends Activity {
 
         // 2 — one pack: the name it carries
         LinearLayout packCard = card();
-        packCard.addView(cardHead("2", Lang.t("اعمل حزمة واحدة"), null));
+        confirmedChip = confirmedChip();
+        confirmedChip.setVisibility(Prefs.packConfirmed(this) ? View.VISIBLE : View.GONE);
+        packCard.addView(cardHead("2", Lang.t("اعمل حزمة واحدة"), confirmedChip));
         // the two fields sit side by side so the card stays compact
         LinearLayout fields = new LinearLayout(this);
         fields.setOrientation(LinearLayout.HORIZONTAL);
@@ -183,13 +187,15 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 50));
         makeParams.topMargin = Ui.dp(this, 14);
-        packCard.addView(primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
+        confirmButton = primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        createPack();
+                        onConfirmTap();
                     }
-                }), makeParams);
+                });
+        packCard.addView(confirmButton, makeParams);
+        applyConfirmed();
         column.addView(packCard);
 
         // 3 — share: one card, three rows
@@ -400,6 +406,49 @@ public class MainActivity extends Activity {
             row.addView(trailing);
         }
         return row;
+    }
+
+    /** The gold tick chip the approved render puts beside the pack card's title. */
+    private TextView confirmedChip() {
+        TextView chip = new TextView(this);
+        chip.setText("\u2713 " + Lang.t("متأكدة"));
+        chip.setTextSize(12);
+        chip.setTypeface(Ui.label());
+        chip.setTextColor(Ui.theme.accent);
+        chip.setPadding(Ui.dp(this, 10), Ui.dp(this, 4), Ui.dp(this, 10), Ui.dp(this, 4));
+        chip.setBackground(Ui.matteOutline(Ui.theme.dark ? 0x24F2A516 : 0x2EF2A516,
+                Ui.theme.dark ? 0x8CF2A516 : 0x99D98F0F,
+                Ui.dp(this, 11), Math.max(1, Ui.dp(this, 1))));
+        return chip;
+    }
+
+    private void onConfirmTap() {
+        if (Prefs.packConfirmed(this)) {
+            Prefs.setPackConfirmed(this, false);
+            applyConfirmed();
+            setStatus(Lang.t("الحزمة اتفكت. الصور زي ما هي."));
+            return;
+        }
+        createPack();
+    }
+
+    /** Keeps the chip and the button in step with whether the pack is confirmed. */
+    private void applyConfirmed() {
+        boolean done = Prefs.packConfirmed(this);
+        if (confirmedChip != null) {
+            confirmedChip.setVisibility(done ? View.VISIBLE : View.GONE);
+        }
+        if (confirmButton != null) {
+            confirmButton.setText(Lang.t(done ? "فك الحزمة" : "أكد الحزمة"));
+            if (done) {
+                confirmButton.setTextColor(Ui.theme.ink);
+                confirmButton.setBackground(Ui.undo(Ui.dp(this, 12),
+                        Math.max(2, Ui.dp(this, 1.5f))));
+            } else {
+                confirmButton.setTextColor(Ui.theme.onAccent);
+                confirmButton.setBackground(Ui.gold(Ui.dp(this, 12)));
+            }
+        }
     }
 
     private TextView countView() {
@@ -1087,6 +1136,8 @@ public class MainActivity extends Activity {
         }
         String problems = PackCheck.problems(this);
         if (problems.isEmpty()) {
+            Prefs.setPackConfirmed(this, true);
+            applyConfirmed();
             setStatus(Lang.t("الحزمة جاهزة: ") + PackCheck.summary(this));
             renderStates();
             return;
@@ -1376,4 +1427,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-}
+                    }
