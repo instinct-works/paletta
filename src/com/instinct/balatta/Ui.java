@@ -239,4 +239,19 @@ final class Ui {
         d.setStroke(Math.max(1, Math.round(radiusPx / 26f)), color);
         return d;
     }
+
+    /** A field with his inner shadow: a 32% black wash falling away from the top edge. */
+    static android.graphics.drawable.LayerDrawable insetField(int fill, int stroke,
+                                                              int radiusPx, int strokePx) {
+        GradientDrawable box = matteOutline(fill, stroke, radiusPx, strokePx);
+        GradientDrawable shade = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x52000000, 0x14000000, 0x00000000});
+        shade.setShape(GradientDrawable.RECTANGLE);
+        shade.setCornerRadius(radiusPx);
+        android.graphics.drawable.LayerDrawable layers =
+                new android.graphics.drawable.LayerDrawable(
+                        new android.graphics.drawable.Drawable[]{box, shade});
+        layers.setLayerInset(1, strokePx, strokePx, strokePx, strokePx);
+        return layers;
+    }
 }
