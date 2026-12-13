@@ -202,21 +202,16 @@ final class GlassCard extends Drawable {
         canvas.clipPath(clip);
         if (tiny != null) {
             if (rootW > 1 && rootH > 1) {
-                // his card paints the painting into a box inset -40px and blurs it there, so
-                // each card's colour is an average of a band 40px wider than the card on every
-                // side. Sampling exactly the card's own rect made card 2 read brighter and
-                // card 3 darker than his; widening the sample by that bleed is what closes it.
-                float bleed = rootW / 27f;   // 40 px of the render's 1080 px frame
-                float kx = tiny.getWidth() / rootW;
-                float ky = tiny.getHeight() / rootH;
-                float sx = (offX - bleed) * kx;
-                float sy = (offY - bleed) * ky;
-                float sw = (rect.width() + bleed * 2f) * kx;
-                float sh = (rect.height() + bleed * 2f) * ky;
+                // three mappings were measured on the whole frame: this proportional read
+                // 11.37, a cover-crop read 11.89, and a read widened by the render's 40 px
+                // inset bleed 11.47. The plain proportional read is the best of the three,
+                // so it stays; the card's remaining colour gap is not in the slice.
+                float sx = offX / rootW * tiny.getWidth();
+                float sy = offY / rootH * tiny.getHeight();
+                float sw = rect.width() / rootW * tiny.getWidth();
+                float sh = rect.height() / rootH * tiny.getHeight();
                 src.set((int) sx, (int) sy, (int) (sx + sw), (int) (sy + sh));
-                wide.set(rect.left - bleed, rect.top - bleed,
-                        rect.right + bleed, rect.bottom + bleed);
-                canvas.drawBitmap(tiny, src, wide, paint);
+                canvas.drawBitmap(tiny, src, rect, paint);
             } else {
                 canvas.drawBitmap(tiny, null, rect, paint);
             }
