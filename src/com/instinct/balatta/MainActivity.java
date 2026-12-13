@@ -259,6 +259,8 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams mascotParams = new LinearLayout.LayoutParams(
                 Ui.dp(this, 64), Ui.dp(this, 64));
         mascotParams.gravity = Gravity.CENTER_HORIZONTAL;
+        // his render crops below card 3, and he named the icon: keep the view, do not draw it
+        mascot.setVisibility(View.GONE);
         mascotParams.topMargin = Ui.dp(this, 6);
         mascotParams.bottomMargin = Ui.dp(this, 14);
         column.addView(mascot, mascotParams);
@@ -277,8 +279,9 @@ public class MainActivity extends Activity {
         mark.setImageResource(R.drawable.ic_header_mark);
         mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(
-                Ui.dp(this, 40), Ui.dp(this, 40));
-        markParams.setMarginEnd(Ui.dp(this, 10));
+                Ui.dp(this, 56), Ui.dp(this, 56));   // the render's 104 px app icon
+        markParams.setMarginEnd(Ui.dp(this, 13));
+        mark.setElevation(Ui.dp(this, 8));
         row.addView(mark, markParams);
 
         // the title and its line sit straight on the painting, level with the round mark
@@ -292,16 +295,17 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(Lang.t("بالتة"));
-        title.setTextSize(30);
+        title.setTextSize(33.4f);   // the render's 62 px wordmark
         title.setTypeface(Ui.display());
         title.setTextColor(Ui.theme.ink);
         titles.addView(title);
 
         TextView subtitle = new TextView(this);
         subtitle.setText(Lang.t("من صورة... لملصق"));
-        subtitle.setTextSize(15);
-        subtitle.setTextColor(Ui.theme.inkSoft);
-        subtitle.setPadding(0, Ui.dp(this, 1), 0, 0);
+        subtitle.setTextSize(15.1f);
+        subtitle.setTypeface(Ui.body());
+        subtitle.setTextColor(0xB3F1E4C3);
+        subtitle.setPadding(0, Ui.dp(this, 3), 0, 0);
         titles.addView(subtitle);
 
         // the painted wordmark lands in this slot when it arrives; the plain title is not
@@ -313,13 +317,16 @@ public class MainActivity extends Activity {
 
         TextView clearButton = new TextView(this);
         clearButton.setText(Lang.t("مسح"));
-        clearButton.setTextSize(12);
-        clearButton.setTypeface(Ui.label());
-        clearButton.setTextColor(Ui.theme.inkSoft);
+        // the render's pill: 76 px tall, 38 px radius, cream on a 16% cream wash
+        clearButton.setTextSize(14.5f);
+        clearButton.setTypeface(Ui.body());
+        clearButton.setTextColor(Ui.theme.ink);
         clearButton.setGravity(Gravity.CENTER);
-        clearButton.setBackground(Ui.matteOutline(Ui.theme.card, Ui.theme.outline,
-                Ui.dp(this, 16), Math.max(1, Ui.dp(this, 1))));
-        clearButton.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
+        clearButton.setBackground(Ui.pill(Ui.dp(this, 20)));
+        clearButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_brush, 0, 0, 0);
+        clearButton.setCompoundDrawablePadding(Ui.dp(this, 5));
+        clearButton.setPadding(Ui.dp(this, 13), 0, Ui.dp(this, 13), 0);
+        clearButton.setElevation(Ui.dp(this, 4));
         clearButton.setClickable(true);
         clearButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -328,20 +335,21 @@ public class MainActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 36));
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 41));
         clearParams.setMarginStart(Ui.dp(this, 6));
         row.addView(clearButton, clearParams);
 
         TextView gear = new TextView(this);
-        gear.setText("⚙ " + Lang.t("الإعدادات"));
-        gear.setTextSize(12);
-        gear.setTypeface(Ui.label());
-        gear.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
+        gear.setText(Lang.t("الإعدادات"));
+        gear.setTextSize(14.5f);
+        gear.setTypeface(Ui.body());
+        gear.setPadding(Ui.dp(this, 13), 0, Ui.dp(this, 13), 0);
         gear.setTextColor(Ui.theme.ink);
         gear.setGravity(Gravity.CENTER);
-        gear.setBackground(Ui.matteOutline(Ui.theme.card, Ui.theme.outline, Ui.dp(this, 18),
-                Math.max(1, Ui.dp(this, 1))));
-        Ui.emojiFace(this, gear);
+        gear.setBackground(Ui.pill(Ui.dp(this, 20)));
+        gear.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_gear, 0, 0, 0);
+        gear.setCompoundDrawablePadding(Ui.dp(this, 5));
+        gear.setElevation(Ui.dp(this, 4));
         gear.setClickable(true);
         gear.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -352,7 +360,7 @@ public class MainActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams gearParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 36));
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 41));
         gearParams.setMarginStart(Ui.dp(this, 6));
         row.addView(gear, gearParams);
         return row;
@@ -401,10 +409,12 @@ public class MainActivity extends Activity {
         TextView badge = new TextView(this);
         badge.setText(number);
         badge.setTextSize(16);
-        badge.setTypeface(Ui.label());
-        badge.setTextColor(Ui.theme.onAccent);
+        badge.setTypeface(Ui.display());
+        badge.setTextColor(0xFF3B0406);
         badge.setGravity(Gravity.CENTER);
-        badge.setBackground(Ui.matte(Ui.theme.accent, Ui.dp(this, 11)));
+        // the render's step number: a gold gradient disc that sits raised on its own shadow
+        badge.setBackground(Ui.badgeGold(Ui.dp(this, 15)));
+        badge.setElevation(Ui.dp(this, 3));
         LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(
                 Ui.dp(this, 30), Ui.dp(this, 30));
         badgeParams.setMarginEnd(Ui.dp(this, 9));
@@ -413,7 +423,7 @@ public class MainActivity extends Activity {
         TextView label = new TextView(this);
         label.setText(title);
         label.setTextSize(21.5f);
-        label.setTypeface(Ui.display());
+        label.setTypeface(Ui.label());   // his card titles are the 600 face, not the 700
         label.setTextColor(Ui.theme.ink);
         row.addView(label, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -499,7 +509,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+        row.setPadding(Ui.dp(this, 2), Ui.dp(this, 12), Ui.dp(this, 2), Ui.dp(this, 12));
         row.setClickable(true);
         row.setOnClickListener(listener);
 
@@ -512,6 +522,7 @@ public class MainActivity extends Activity {
         icon.setPadding(inset, inset, inset, inset);
         icon.setBackground(Ui.matteOutline(0x21FFF8E8, 0x38FFF5E1, Ui.dp(this, 11),
                 Math.max(1, Ui.dp(this, 1))));
+        icon.setElevation(Ui.dp(this, 2));
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(box, box);
         iconParams.setMarginEnd(Ui.dp(this, 10));
         row.addView(icon, iconParams);
@@ -527,8 +538,8 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(name);
-        title.setTextSize(17.5f);
-        title.setTypeface(Ui.label());
+        title.setTextSize(17.8f);
+        title.setTypeface(Ui.body());   // his share names are the regular face at 33 px
         title.setTextColor(Ui.theme.ink);
         nameRow.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -539,8 +550,9 @@ public class MainActivity extends Activity {
 
         TextView note = new TextView(this);
         note.setText(line);
-        note.setTextSize(12.5f);
-        note.setTextColor(Ui.theme.inkSoft);
+        note.setTextSize(12.9f);
+        note.setTypeface(Ui.body());
+        note.setTextColor(0x99F1E4C3);
         note.setPadding(0, Ui.dp(this, 2), 0, 0);
         texts.addView(note);
 
@@ -552,6 +564,7 @@ public class MainActivity extends Activity {
         chevron.setGravity(Gravity.CENTER);
         chevron.setIncludeFontPadding(false);
         chevron.setBackground(Ui.matte(0x2EF2A516, Ui.dp(this, 13)));
+        chevron.setElevation(Ui.dp(this, 2));
         LinearLayout.LayoutParams chevronParams = new LinearLayout.LayoutParams(
                 Ui.dp(this, 26), Ui.dp(this, 26));
         chevronParams.setMarginStart(Ui.dp(this, 10));
@@ -660,14 +673,15 @@ public class MainActivity extends Activity {
         for (int i = 0; i < pack.stickers.size(); i++) {
             final int index = i;
             FrameLayout holder = new FrameLayout(this);
-            holder.setElevation(Ui.dp(this, 2));
+            holder.setElevation(Ui.dp(this, 5));   // the render's 0 10 22 tile shadow
+            holder.setForeground(Ui.ring(Ui.dp(this, 14), 0x33FFFFFF));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(cell, cell);
             params.setMarginEnd(gap);
             holder.setLayoutParams(params);
 
             ImageView image = new ImageView(this);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            image.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 16)));
+            image.setBackground(Ui.matte(Ui.theme.field, Ui.dp(this, 14)));
             File file = PackStore.file(this, pack.stickers.get(i));
             if (file.exists()) {
                 image.setImageBitmap(BitmapFactory.decodeFile(file.getAbsolutePath()));
