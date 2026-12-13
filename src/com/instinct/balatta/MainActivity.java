@@ -160,13 +160,6 @@ public class MainActivity extends Activity {
         pictures.addView(progress);
         column.addView(pictures);
 
-        pictures.post(new Runnable() {
-            @Override
-            public void run() {
-                android.util.Log.i("PALETTA", "card1 top=" + pictures.getTop() + " h=" + pictures.getHeight());
-            }
-        });
-
         // 2 — one pack: the name it carries
         LinearLayout packCard = card();
         confirmedChip = confirmedChip();
@@ -272,31 +265,6 @@ public class MainActivity extends Activity {
         mascotParams.bottomMargin = Ui.dp(this, 14);
         column.addView(mascot, mascotParams);
 
-        // temporary probe: the layout numbers written onto the screen itself, so a capture
-        // still reports them when the run's log cannot be read
-        final TextView probe = new TextView(this);
-        probe.setTextSize(9);
-        probe.setTextColor(0xFF00FF00);
-        probe.setBackgroundColor(0xCC000000);
-        root.addView(probe, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM | Gravity.START));
-        column.post(new Runnable() {
-            @Override
-            public void run() {
-                StringBuilder sb = new StringBuilder();
-                sb.append("colPad=").append(column.getPaddingTop())
-                        .append(" kids=").append(column.getChildCount());
-                View head = column.getChildAt(0);
-                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) head.getLayoutParams();
-                sb.append(" headTop=").append(head.getTop())
-                        .append(" headH=").append(head.getHeight())
-                        .append(" headM=").append(head.getMeasuredHeight())
-                        .append(" lpH=").append(lp == null ? -1 : lp.height);
-                sb.append(" c1=").append(pictures.getTop());
-                probe.setText(sb.toString());
-            }
-        });
 
         return root;
     }
@@ -455,21 +423,6 @@ public class MainActivity extends Activity {
         pillsParams.topMargin = Ui.dp(this, 24.2f);   // his 122 px minus 77
         pillsParams.setMarginEnd(Ui.dp(this, 21.6f));
         block.addView(pills, pillsParams);
-
-        // probe: what the header block actually measures, so a layout that moves the column
-        // says why instead of only that it did
-        block.post(new Runnable() {
-            @Override
-            public void run() {
-                StringBuilder sb = new StringBuilder("header block h=" + block.getHeight());
-                for (int i = 0; i < block.getChildCount(); i++) {
-                    View c = block.getChildAt(i);
-                    sb.append(" | c").append(i).append(" top=").append(c.getTop())
-                            .append(" h=").append(c.getHeight()).append(" bottom=").append(c.getBottom());
-                }
-                android.util.Log.i("PALETTA", sb.toString());
-            }
-        });
 
         return block;
     }
