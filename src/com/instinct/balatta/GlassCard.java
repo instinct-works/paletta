@@ -246,14 +246,14 @@ final class GlassCard extends Drawable {
         // so the cream starts a little lower and runs out by the card's foot, which puts
         // the top-to-bottom drop at his 10.9 instead of our 5.5
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                0x2AFFF8E8, 0x00FFF8E8, Shader.TileMode.CLAMP));
+                0x2AFFF8E8, 0x0AFFF8E8, Shader.TileMode.CLAMP));
         canvas.drawRect(rect, sheen);
         if (under != null) {
             // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
             // itself, the outer ones fade into the card exactly where his blur does
             Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG);
-            int n = 16;
-            int a = Math.round(92f / n);
+            int n = 14;                 // measured: 16 rings of 92/16 came out darker than his
+            int a = Math.round(56f / n);
             float blur = radius * 0.9f;          // his 30 px of blur at our card scale
             float dy = radius * 0.42f;           // his 14 px of offset
             sp.setColor(a << 24);
