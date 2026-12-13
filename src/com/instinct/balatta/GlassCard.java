@@ -34,10 +34,10 @@ final class GlassCard extends Drawable {
     /** Slice test: false reads the picture viewport-mapped, true reads it from the card's box. */
     private static final boolean OWN_BOX = false;
     /** His card's blurred layer sits in a box 40 px larger than the card (inset:-40px) and is
-     *  pinned to the viewport, so the card shows the painting from 40 px above and left of
-     *  itself. That shift grows more visible the further down the screen a card sits, which
-     *  is card 3 and not card 2. */
-    private static final boolean BLEED = true;
+     *  pinned to the viewport, so the card would show the painting from 40 px above and left
+     *  of itself. Measured on a clean capture: card 3 reads 87.1 / 47.7 with it and 87.2 /
+     *  47.8 without, so the bleed is not what card 3 is short of, and it is off. */
+    private static final boolean BLEED = false;
     private static String cacheKey;
     private static Bitmap cache;
 
