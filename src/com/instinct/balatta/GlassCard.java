@@ -32,7 +32,7 @@ final class GlassCard extends Drawable {
     /** Box-blur radius at that scale; the render blurs 26 px of a 1080 wide frame. */
     private static final int BLUR = 7;
     /** Slice test: false reads the picture viewport-mapped, true reads it from the card's box. */
-    private static final boolean OWN_BOX = true;
+    private static final boolean OWN_BOX = false;   // measured: viewport 11.43, own box 14.54
     private static String cacheKey;
     private static Bitmap cache;
 
