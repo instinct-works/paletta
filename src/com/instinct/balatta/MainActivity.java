@@ -388,8 +388,13 @@ public class MainActivity extends Activity {
         } else {
             card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 18)));
         }
-        // the approved render has the cards sitting on a soft shadow; without one they read flat
-        card.setElevation(Ui.dp(this, 8));
+        // the approved render has the cards sitting on a soft shadow: 0 24 48 at 44% of
+        // rgba(22,2,3), which in Android terms is a deep, oxblood-tinted elevation
+        card.setElevation(Ui.dp(this, 12));
+        if (Build.VERSION.SDK_INT >= 28) {
+            card.setOutlineAmbientShadowColor(0x70220203);
+            card.setOutlineSpotShadowColor(0x70220203);
+        }
         // the render's padding: 30px 28px 32px at its scale, which is 16 / 15 / 17 here
         card.setPadding(Ui.dp(this, 15), Ui.dp(this, 16), Ui.dp(this, 15), Ui.dp(this, 17));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
