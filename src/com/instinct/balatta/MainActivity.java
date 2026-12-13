@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
 
         LinearLayout.LayoutParams makeParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 62));
-        makeParams.topMargin = Ui.dp(this, 14);
+        makeParams.topMargin = Ui.dp(this, 2);
         confirmButton = primaryButton(Lang.t("أكد الحزمة"), Ui.theme.accent,
                 new View.OnClickListener() {
                     @Override
@@ -395,7 +395,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, 0, 0, Ui.dp(this, 12));
+        row.setPadding(0, 0, 0, Ui.dp(this, 3));
 
         TextView badge = new TextView(this);
         badge.setText(number);
@@ -498,7 +498,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, Ui.dp(this, 11), 0, Ui.dp(this, 11));
+        row.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
         row.setClickable(true);
         row.setOnClickListener(listener);
 
