@@ -734,7 +734,12 @@ public class MainActivity extends Activity {
         TextView view = new TextView(this);
         view.setText(text);
         view.setTextSize(13.5f);
-        view.setTypeface(Ui.plain()); Ui.lift(view);
+        view.setTypeface(Ui.plain());
+        // his placeholder strokes carry a cream halo that fattens them about a sixth without
+        // moving a single glyph: at the same face and size his runs are 4.57 px wide against our
+        // 3.77. A sub-pixel cream shadow is the one lever that adds that back without fake bold,
+        // which overshoots by half again and makes the two fields disagree with each other.
+        view.getPaint().setShadowLayer(Ui.dp(this, 0.5f), 0f, 0f, 0x59F1E4C3);
         view.setTextColor(Ui.theme.inkSoft);
         view.setLetterSpacing(0.02f);
         view.setPadding(Ui.dp(this, 3), Ui.dp(this, 2), Ui.dp(this, 3), 0);
@@ -752,7 +757,12 @@ public class MainActivity extends Activity {
         // bowl and his ل a straight stem with a small hook, which is Cairo, the face we already
         // carry for the tagline. Plex drew a calligraphic bowl and a curved ل tail, and no ink
         // count can make that right. Same face for both fields, they share this helper.
-        view.setTypeface(Ui.plain()); Ui.lift(view);
+        view.setTypeface(Ui.plain());
+        // his placeholder strokes carry a cream halo that fattens them about a sixth without
+        // moving a single glyph: at the same face and size his runs are 4.57 px wide against our
+        // 3.77. A sub-pixel cream shadow is the one lever that adds that back without fake bold,
+        // which overshoots by half again and makes the two fields disagree with each other.
+        view.getPaint().setShadowLayer(Ui.dp(this, 0.5f), 0f, 0f, 0x59F1E4C3);
         // his placeholder measures 0.575 of the cream over its own field, not 0.5: the brightest
         // text pixel sits at 167.8 over a 68.7 field, and 0.5 would put it at 155. That missing
         // contrast is why our placeholder read lighter than his at the same face and size.
