@@ -278,7 +278,9 @@ final class GlassCard extends Drawable {
                                              // under a tile edge, tapering to nothing 32 px out,
                                              // which is the profile his render shows
             float reach = radius * 0.97f;    // his 32 px at our card scale
-            float drop = radius * 0.24f;     // his 8 px of offset
+            float drop = radius * 0.06f;     // 2 px: his render is darkest in the first row
+                                             // under the tile, so his 10 px CSS offset is not
+                                             // visible as a drop and must not be drawn as one
             for (RectF plate : plates) {
                 for (int i = n; i >= 1; i--) {
                     float grow = reach * i / n;
