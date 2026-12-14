@@ -182,7 +182,7 @@ public class MainActivity extends Activity {
         nameColParams.setMarginEnd(Ui.dp(this, 5));
         fields.addView(nameCol, nameColParams);
         nameCol.addView(fieldLabel(Lang.t("اسم الحزمة")));
-        titleInput = input(Lang.t("مثال: ستيكرز الشلة"));
+        titleInput = input(Lang.t("مثال: ستيكز الشلة"));
         titleInput.setText(pack.title);
         nameCol.addView(titleInput);
 
@@ -320,8 +320,9 @@ public class MainActivity extends Activity {
         mark.setElevation(Ui.dp(this, 8));
         FrameLayout.LayoutParams markParams = new FrameLayout.LayoutParams(
                 Ui.dp(this, 56), Ui.dp(this, 56), Gravity.TOP | Gravity.START);
-        markParams.topMargin = Ui.dp(this, 14.5f);   // his 104 px minus the 77 px the column starts at
-        markParams.setMarginStart(Ui.dp(this, 21.6f));
+        // measured on his render against ours: the mark sat 33 px left and 5 px high
+        markParams.topMargin = Ui.dp(this, 17.2f);
+        markParams.setMarginStart(Ui.dp(this, 3.8f));
         block.addView(mark, markParams);
 
         // his wordmark: drawn art, 130 x 71 px of his own render
@@ -333,7 +334,8 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
                     Ui.dp(this, 70), Ui.dp(this, 38.3f), Gravity.TOP | Gravity.START);
             p.topMargin = Ui.dp(this, 17.2f);   // his 109 px minus 77
-            p.setMarginStart(Ui.dp(this, 93.2f));
+            // measured: our wordmark sat 33 px left of his, so its start margin gives that back
+            p.setMarginStart(Ui.dp(this, 75.4f));
             block.addView(art, p);
         } else {
             TextView title = new TextView(this);
@@ -734,8 +736,9 @@ public class MainActivity extends Activity {
         // his field rule is one colour for both: rgba(241,228,195,.5), so a typed value and
         // a placeholder sit at the same weight and strength in his render
         view.setTextSize(16f);
-        // the field's own text and its placeholder carry the same face as the label above it
-        view.setTypeface(Ui.plain()); Ui.lift(view);
+        // his placeholder is his body face, not the label face: measured 33 px of ink against
+        // our 32 in Almarai, and 34% more ink per area, so Plex it is
+        view.setTypeface(Ui.body()); Ui.lift(view);
         view.setTextColor(0x80F1E4C3);
         view.setHintTextColor(0x80F1E4C3);
         view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
@@ -818,7 +821,15 @@ public class MainActivity extends Activity {
         for (int i = 0; i < pack.stickers.size(); i++) {
             final int index = i;
             FrameLayout holder = new FrameLayout(this);
-            holder.setElevation(Ui.dp(this, 5));   // the render's 0 10 22 tile shadow
+            holder.setElevation(Ui.dp(this, 8));   // the render's 0 10 22 tile shadow
+            // an outline without clipping, so the platform shadow follows the tile's corner
+            // while the badge still draws its own corner clear of it
+            holder.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(android.view.View v, android.graphics.Outline o) {
+                    o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.dp(MainActivity.this, 14));
+                }
+            });
             holder.setForeground(Ui.ring(Ui.dp(this, 14), 0x33FFFFFF));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(cell, cell);
             params.setMarginEnd(gap);
@@ -884,10 +895,12 @@ public class MainActivity extends Activity {
             // 22 dp, 11 dp radius, 4 dp in from the tile corner, and no shadow at all
             badge.setText("\u2715");
             badge.setTextSize(11);
-            // 1.28's own colours, not the mock's: its ink is #F7EADB and its X is #2A1610
-            badge.setTextColor(0xFF2A1610);
+            // in the app's palette now: a dark glass disc with the cream ink, the same idiom
+            // as the cards, instead of 1.28's cream pill
+            badge.setTextColor(0xFFF1E4C3);
             badge.setGravity(Gravity.CENTER);
-            badge.setBackground(Ui.matte(0xFFF7EADB, Ui.dp(this, 11)));
+            badge.setBackground(Ui.matte(0xE0160203, Ui.dp(this, 11)));
+            badge.setElevation(Ui.dp(this, 2));
             badge.setClickable(true);
             FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
                     Ui.dp(this, 22), Ui.dp(this, 22));
@@ -1610,4 +1623,4 @@ public class MainActivity extends Activity {
                 .positive(Lang.t("تمام"), null)
                 .show();
     }
-                }
+}
