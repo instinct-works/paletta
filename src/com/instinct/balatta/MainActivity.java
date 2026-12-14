@@ -183,12 +183,10 @@ public class MainActivity extends Activity {
         fields.addView(nameCol, nameColParams);
         nameCol.addView(fieldLabel(Lang.t("اسم الحزمة")));
         titleInput = input(Lang.t("مثال: ستيكز الشلة"));
-        // his long field is set heavier and narrower than his short one: against his render it
-        // needs about 22% more ink and 11 px less width at the same 33 px of height, which the
-        // regular face cannot give. Fake bold thickens the strokes without moving the advances,
-        // and the horizontal scale brings the width back without tracking, which would break the
-        // Arabic joins.
-        titleInput.getPaint().setFakeBoldText(true);
+        // his long field is set narrower than ours for the same string: his is 225 px wide where
+        // the face gives us 236 at the same 33 px of height. The horizontal scale takes that back
+        // without tracking, which would break the Arabic joins. No weight change here: fake bold
+        // made this field read bolder than our own short field, and his two fields match each other.
         titleInput.setTextScaleX(0.953f);
         titleInput.setText(pack.title);
         nameCol.addView(titleInput);
@@ -755,8 +753,11 @@ public class MainActivity extends Activity {
         // carry for the tagline. Plex drew a calligraphic bowl and a curved ل tail, and no ink
         // count can make that right. Same face for both fields, they share this helper.
         view.setTypeface(Ui.plain()); Ui.lift(view);
-        view.setTextColor(0x80F1E4C3);
-        view.setHintTextColor(0x80F1E4C3);
+        // his placeholder measures 0.575 of the cream over its own field, not 0.5: the brightest
+        // text pixel sits at 167.8 over a 68.7 field, and 0.5 would put it at 155. That missing
+        // contrast is why our placeholder read lighter than his at the same face and size.
+        view.setTextColor(0x93F1E4C3);
+        view.setHintTextColor(0x93F1E4C3);
         view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
                 Ui.dp(this, 13), Math.max(1, Ui.dp(this, 1))));
         view.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
