@@ -23,6 +23,7 @@ final class Ui {
     private static Typeface plainFace;
     private static Typeface bodyFace;
     private static Typeface taglineFace;
+    private static Typeface taglineMediumFace;
     private static Typeface bodyBoldFace;
     private static Typeface bodyMediumFace;
     private static Typeface oldEmojiFace;
@@ -73,6 +74,7 @@ final class Ui {
             bodyBoldFace = raw(c, R.raw.font_plex_semibold, Typeface.DEFAULT_BOLD);
             bodyMediumFace = raw(c, R.raw.font_plex_medium, Typeface.DEFAULT);
             taglineFace = raw(c, R.raw.font_cairo_regular, Typeface.DEFAULT);
+            taglineMediumFace = raw(c, R.raw.font_cairo_medium, Typeface.DEFAULT);
         }
     }
 
@@ -173,6 +175,12 @@ final class Ui {
     /** Cairo: the line under the wordmark. */
     static Typeface tagline() {
         return taglineFace == null ? Typeface.DEFAULT : taglineFace;
+    }
+
+    /** Cairo at weight 500: the placeholder's weight sits between Regular and Bold, and his own
+     *  render carries it, so the app carries the same face rather than a faked heavier regular. */
+    static Typeface taglineMedium() {
+        return taglineMediumFace == null ? Typeface.DEFAULT : taglineMediumFace;
     }
 
     /**
