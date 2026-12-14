@@ -24,6 +24,7 @@ final class Ui {
     private static Typeface bodyFace;
     private static Typeface taglineFace;
     private static Typeface bodyBoldFace;
+    private static Typeface bodyMediumFace;
     private static Typeface oldEmojiFace;
 
     private Ui() {
@@ -70,6 +71,7 @@ final class Ui {
             plainFace = raw(c, R.raw.font_almarai_regular, Typeface.DEFAULT);
             bodyFace = raw(c, R.raw.font_plex_regular, Typeface.DEFAULT);
             bodyBoldFace = raw(c, R.raw.font_plex_semibold, Typeface.DEFAULT_BOLD);
+            bodyMediumFace = raw(c, R.raw.font_plex_medium, Typeface.DEFAULT);
             taglineFace = raw(c, R.raw.font_cairo_regular, Typeface.DEFAULT);
         }
     }
@@ -160,6 +162,12 @@ final class Ui {
      *  more ink than our regular face at the same height. */
     static Typeface bodyBold() {
         return bodyBoldFace == null ? Typeface.DEFAULT_BOLD : bodyBoldFace;
+    }
+
+    /** IBM Plex Sans Arabic Medium: his field placeholder, measured between our Regular and
+     *  SemiBold at 529 ink pixels for مثال: عمر. */
+    static Typeface bodyMedium() {
+        return bodyMediumFace == null ? Typeface.DEFAULT : bodyMediumFace;
     }
 
     /** Cairo: the line under the wordmark. */
