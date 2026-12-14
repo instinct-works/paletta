@@ -735,7 +735,7 @@ public class MainActivity extends Activity {
         view.setHint(hint);
         // his field rule is one colour for both: rgba(241,228,195,.5), so a typed value and
         // a placeholder sit at the same weight and strength in his render
-        view.setTextSize(16f);
+        view.setTextSize(16.5f);   // measured: his placeholder ink is 33 px, ours was 32 at 16
         // his placeholder is his body face, not the label face: measured 33 px of ink against
         // our 32 in Almarai, and 34% more ink per area, so Plex it is
         view.setTypeface(Ui.body()); Ui.lift(view);
@@ -821,7 +821,14 @@ public class MainActivity extends Activity {
         for (int i = 0; i < pack.stickers.size(); i++) {
             final int index = i;
             FrameLayout holder = new FrameLayout(this);
-            holder.setElevation(Ui.dp(this, 8));   // the render's 0 10 22 tile shadow
+            // his tile shadow is 0 10 22 in his own words and reads 2 to 5 luminance darker than
+            // ours just under the tile edge; 12 dp of elevation with his #160203 spot colour
+            // gets the blur and the offset into that range
+            holder.setElevation(Ui.dp(this, 12));
+            if (Build.VERSION.SDK_INT >= 28) {
+                holder.setOutlineSpotShadowColor(0xB3160203);
+                holder.setOutlineAmbientShadowColor(0x66160203);
+            }
             // an outline without clipping, so the platform shadow follows the tile's corner
             // while the badge still draws its own corner clear of it
             holder.setOutlineProvider(new android.view.ViewOutlineProvider() {
