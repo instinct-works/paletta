@@ -741,10 +741,12 @@ public class MainActivity extends Activity {
         view.setHint(hint);
         // his field rule is one colour for both: rgba(241,228,195,.5), so a typed value and
         // a placeholder sit at the same weight and strength in his render
-        view.setTextSize(16.5f);   // measured: his placeholder ink is 33 px, ours was 32 at 16
-        // his placeholder is his body face, not the label face: measured 33 px of ink against
-        // our 32 in Almarai, and 34% more ink per area, so Plex it is
-        view.setTypeface(Ui.bodyMedium()); Ui.lift(view);
+        view.setTextSize(16.7f);   // Cairo at 16.7 sp lands his 32-33 px of placeholder ink
+        // his placeholder letterforms are Cairo's, not Plex's: at 4x his ع is a thin geometric
+        // bowl and his ل a straight stem with a small hook, which is Cairo, the face we already
+        // carry for the tagline. Plex drew a calligraphic bowl and a curved ل tail, and no ink
+        // count can make that right. Same face for both fields, they share this helper.
+        view.setTypeface(Ui.tagline()); Ui.lift(view);
         view.setTextColor(0x80F1E4C3);
         view.setHintTextColor(0x80F1E4C3);
         view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
@@ -849,6 +851,7 @@ public class MainActivity extends Activity {
                 }
             });
             holder.setForeground(Ui.ring(Ui.dp(this, 14), 0x33FFFFFF));
+            holder.setTag("plate");   // picture tiles carry the shadow; the dashed add tile does not
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(cell, cell);
             params.setMarginEnd(gap);
             holder.setLayoutParams(params);
@@ -912,12 +915,12 @@ public class MainActivity extends Activity {
             // 1.28's badge, exactly as that build draws it: a cream disc, the dark X on it,
             // 22 dp, 11 dp radius, 4 dp in from the tile corner, and no shadow at all
             badge.setText("\u2715");
-            badge.setTextSize(12);   // legible against the gold at tile size
-            // in the app's palette now: a dark glass disc with the cream ink, the same idiom
-            // as the cards, instead of 1.28's cream pill
-            badge.setTextColor(0xFF3B0406);   // the ink the step numbers use on the same gold
+            badge.setTextSize(12);   // legible against the disc at tile size
+            // brown, not gold: #5A080A is the maroon-brown the mark's disc carries, sampled
+            // off his render, and the app's own cream ink keeps the X readable at tile size
+            badge.setTextColor(0xFFF1E4C3);
             badge.setGravity(Gravity.CENTER);
-            badge.setBackground(Ui.badgeGold(Ui.dp(this, 11)));
+            badge.setBackground(Ui.matte(0xFF5A080A, Ui.dp(this, 11)));
             badge.setElevation(Ui.dp(this, 2));
             badge.setClickable(true);
             FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
@@ -963,6 +966,10 @@ public class MainActivity extends Activity {
                 for (int k = 0; k < grid.getChildCount(); k++) {
                     View child = grid.getChildAt(k);
                     if (child == null || child.getWidth() == 0) {
+                        continue;
+                    }
+                    // the add tile is a plain dashed box and carries no shadow at all
+                    if (!"plate".equals(child.getTag())) {
                         continue;
                     }
                     int[] wp = new int[2];
