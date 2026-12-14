@@ -25,6 +25,7 @@ final class Ui {
     private static Typeface taglineFace;
     private static Typeface taglineMediumFace;
     private static Typeface taglineSemiboldFace;
+    private static Typeface placeholderFace;
     private static Typeface bodyBoldFace;
     private static Typeface bodyMediumFace;
     private static Typeface oldEmojiFace;
@@ -77,6 +78,7 @@ final class Ui {
             taglineFace = raw(c, R.raw.font_cairo_regular, Typeface.DEFAULT);
             taglineMediumFace = raw(c, R.raw.font_cairo_medium, Typeface.DEFAULT);
             taglineSemiboldFace = raw(c, R.raw.font_cairo_semibold, Typeface.DEFAULT);
+            placeholderFace = raw(c, R.raw.font_cairo_placeholder, Typeface.DEFAULT);
         }
     }
 
@@ -189,6 +191,12 @@ final class Ui {
      *  above the 500 instance and below 700. */
     static Typeface taglineSemibold() {
         return taglineSemiboldFace == null ? Typeface.DEFAULT : taglineSemiboldFace;
+    }
+
+    /** The placeholder's face: Cairo at weight 590, the instance that lands his stroke width.
+     *  It is not a named weight the family ships, so the asset carries the weight in its name. */
+    static Typeface placeholder() {
+        return placeholderFace == null ? Typeface.DEFAULT : placeholderFace;
     }
 
     /**
