@@ -187,7 +187,7 @@ public class MainActivity extends Activity {
         // the face gives us 236 at the same 33 px of height. The horizontal scale takes that back
         // without tracking, which would break the Arabic joins. No weight change here: fake bold
         // made this field read bolder than our own short field, and his two fields match each other.
-        titleInput.setTextScaleX(0.953f);
+        titleInput.setTextScaleX(1.03f);
         titleInput.setText(pack.title);
         nameCol.addView(titleInput);
 
@@ -749,16 +749,12 @@ public class MainActivity extends Activity {
         view.setHint(hint);
         // his field rule is one colour for both: rgba(241,228,195,.5), so a typed value and
         // a placeholder sit at the same weight and strength in his render
-        view.setTextSize(15.9f);   // Almarai: measured 121 px wide at 15.4, his is 125 at the
-                                   // same 32 px of ink height, so this lands the box on his
-        // his placeholder letterforms are Cairo's, not Plex's: at 4x his ع is a thin geometric
-        // bowl and his ل a straight stem with a small hook, which is Cairo, the face we already
-        // carry for the tagline. Plex drew a calligraphic bowl and a curved ل tail, and no ink
-        // count can make that right. Same face for both fields, they share this helper.
-        // a sub-pixel cream shadow was tried here to fatten the strokes to his: it does not add
-        // width, it only brightens and softens the glyphs and washes the field around them, so
-        // the plain dark lift stays
-        view.setTypeface(Ui.plain()); Ui.lift(view);
+        view.setTextSize(14.9f);   // Cairo Medium: 14.9 sp lands his 32-33 px of ink height
+        // the placeholder is Cairo at weight 500. Cairo Regular matched his letterforms but came
+        // out about 14% thin in stroke width; Almarai Regular was thinner still and its م and ع
+        // bowls sat further from his. The 500 instance lands his stroke runs and keeps the face
+        // he already sees in the tagline. Same face for both fields, they share this helper.
+        view.setTypeface(Ui.taglineMedium()); Ui.lift(view);
         // his placeholder measures 0.575 of the cream over its own field, not 0.5: the brightest
         // text pixel sits at 167.8 over a 68.7 field, and 0.5 would put it at 155. That missing
         // contrast is why our placeholder read lighter than his at the same face and size.
