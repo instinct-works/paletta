@@ -935,33 +935,45 @@ public class MainActivity extends Activity {
             holder.addView(badge, badgeParams);
             grid.addView(holder);
         }
-        // the tiles' shadows are drawn by the card, the only thing that can paint outside a
-        // tile's own bounds
-        final GlassCard glassForPlates = cardGlass;
-        final View cardForPlates = cardView;
-        if (glassForPlates != null && cardForPlates != null) {
-            grid.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
-                @Override
-                public void onLayoutChange(View v, int l, int t, int r, int b,
-                                           int ol, int ot, int or, int ob) {
-                    java.util.List<RectF> rects = new java.util.ArrayList<>();
-                    int[] cp = new int[2];
-                    cardForPlates.getLocationInWindow(cp);
-                    for (int k = 0; k < grid.getChildCount(); k++) {
-                        View child = grid.getChildAt(k);
-                        if (child == null || child.getWidth() == 0) {
-                            continue;
-                        }
-                        int[] wp = new int[2];
-                        child.getLocationInWindow(wp);
-                        float x = wp[0] - cp[0];
-                        float y = wp[1] - cp[1];
-                        rects.add(new RectF(x, y, x + child.getWidth(), y + child.getHeight()));
+        // the tiles' shadows are drawn by the card that owns the strip, the only thing that
+        // can paint outside a tile's own bounds. The card is found by walking up from the
+        // grid: cardGlass holds whichever card was built last, which sent the plates to
+        // card 3 where they were clipped away (measured at 1c43c19: no shadow on the strip).
+        grid.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b,
+                                       int ol, int ot, int or, int ob) {
+                GlassCard glass = null;
+                View card = null;
+                View up = grid.getParent() instanceof View ? (View) grid.getParent() : null;
+                while (up != null) {
+                    if (up.getBackground() instanceof GlassCard) {
+                        glass = (GlassCard) up.getBackground();
+                        card = up;
+                        break;
                     }
-                    glassForPlates.setPlates(rects, Ui.dp(MainActivity.this, 14));
+                    up = up.getParent() instanceof View ? (View) up.getParent() : null;
                 }
-            });
-        }
+                if (glass == null || card == null) {
+                    return;
+                }
+                java.util.List<RectF> rects = new java.util.ArrayList<>();
+                int[] cp = new int[2];
+                card.getLocationInWindow(cp);
+                for (int k = 0; k < grid.getChildCount(); k++) {
+                    View child = grid.getChildAt(k);
+                    if (child == null || child.getWidth() == 0) {
+                        continue;
+                    }
+                    int[] wp = new int[2];
+                    child.getLocationInWindow(wp);
+                    float x = wp[0] - cp[0];
+                    float y = wp[1] - cp[1];
+                    rects.add(new RectF(x, y, x + child.getWidth(), y + child.getHeight()));
+                }
+                glass.setPlates(rects, Ui.dp(MainActivity.this, 14));
+            }
+        });
         // the dashed tile closes the strip, so the newest picture sits next to it
         grid.addView(add);
     }
