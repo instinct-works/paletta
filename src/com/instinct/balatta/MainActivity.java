@@ -183,6 +183,13 @@ public class MainActivity extends Activity {
         fields.addView(nameCol, nameColParams);
         nameCol.addView(fieldLabel(Lang.t("اسم الحزمة")));
         titleInput = input(Lang.t("مثال: ستيكز الشلة"));
+        // his long field is set heavier and narrower than his short one: against his render it
+        // needs about 22% more ink and 11 px less width at the same 33 px of height, which the
+        // regular face cannot give. Fake bold thickens the strokes without moving the advances,
+        // and the horizontal scale brings the width back without tracking, which would break the
+        // Arabic joins.
+        titleInput.setFakeBoldText(true);
+        titleInput.setTextScaleX(0.953f);
         titleInput.setText(pack.title);
         nameCol.addView(titleInput);
 
