@@ -188,7 +188,7 @@ public class MainActivity extends Activity {
         // regular face cannot give. Fake bold thickens the strokes without moving the advances,
         // and the horizontal scale brings the width back without tracking, which would break the
         // Arabic joins.
-        titleInput.setFakeBoldText(true);
+        titleInput.getPaint().setFakeBoldText(true);
         titleInput.setTextScaleX(0.953f);
         titleInput.setText(pack.title);
         nameCol.addView(titleInput);
