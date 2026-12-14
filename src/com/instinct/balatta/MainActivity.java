@@ -744,7 +744,7 @@ public class MainActivity extends Activity {
         view.setTextSize(16.5f);   // measured: his placeholder ink is 33 px, ours was 32 at 16
         // his placeholder is his body face, not the label face: measured 33 px of ink against
         // our 32 in Almarai, and 34% more ink per area, so Plex it is
-        view.setTypeface(Ui.bodyBold()); Ui.lift(view);
+        view.setTypeface(Ui.bodyMedium()); Ui.lift(view);
         view.setTextColor(0x80F1E4C3);
         view.setHintTextColor(0x80F1E4C3);
         view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
@@ -934,6 +934,33 @@ public class MainActivity extends Activity {
             // he asked for the X on every thumbnail, visible without hunting for a gesture
             holder.addView(badge, badgeParams);
             grid.addView(holder);
+        }
+        // the tiles' shadows are drawn by the card, the only thing that can paint outside a
+        // tile's own bounds
+        final GlassCard glassForPlates = cardGlass;
+        final View cardForPlates = cardView;
+        if (glassForPlates != null && cardForPlates != null) {
+            grid.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(View v, int l, int t, int r, int b,
+                                           int ol, int ot, int or, int ob) {
+                    java.util.List<RectF> rects = new java.util.ArrayList<>();
+                    int[] cp = new int[2];
+                    cardForPlates.getLocationInWindow(cp);
+                    for (int k = 0; k < grid.getChildCount(); k++) {
+                        View child = grid.getChildAt(k);
+                        if (child == null || child.getWidth() == 0) {
+                            continue;
+                        }
+                        int[] wp = new int[2];
+                        child.getLocationInWindow(wp);
+                        float x = wp[0] - cp[0];
+                        float y = wp[1] - cp[1];
+                        rects.add(new RectF(x, y, x + child.getWidth(), y + child.getHeight()));
+                    }
+                    glassForPlates.setPlates(rects, Ui.dp(MainActivity.this, 14));
+                }
+            });
         }
         // the dashed tile closes the strip, so the newest picture sits next to it
         grid.addView(add);
