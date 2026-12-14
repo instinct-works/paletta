@@ -372,7 +372,9 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                     Gravity.TOP | Gravity.START);
-            p.topMargin = Ui.dp(this, 56.5f);   // his 182 px minus 77
+            // measured on the plain pair: his sub-line ink sits at y 193-215, ours at 207-229,
+            // so it is 14 px low and its size is right
+            p.topMargin = Ui.dp(this, 49.0f);
             p.setMarginStart(Ui.dp(this, 78.1f));
             block.addView(subtitle, p);
         }
@@ -742,7 +744,7 @@ public class MainActivity extends Activity {
         view.setTextSize(16.5f);   // measured: his placeholder ink is 33 px, ours was 32 at 16
         // his placeholder is his body face, not the label face: measured 33 px of ink against
         // our 32 in Almarai, and 34% more ink per area, so Plex it is
-        view.setTypeface(Ui.body()); Ui.lift(view);
+        view.setTypeface(Ui.bodyBold()); Ui.lift(view);
         view.setTextColor(0x80F1E4C3);
         view.setHintTextColor(0x80F1E4C3);
         view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
