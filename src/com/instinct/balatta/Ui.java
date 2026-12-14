@@ -24,6 +24,7 @@ final class Ui {
     private static Typeface bodyFace;
     private static Typeface taglineFace;
     private static Typeface taglineMediumFace;
+    private static Typeface taglineSemiboldFace;
     private static Typeface bodyBoldFace;
     private static Typeface bodyMediumFace;
     private static Typeface oldEmojiFace;
@@ -75,6 +76,7 @@ final class Ui {
             bodyMediumFace = raw(c, R.raw.font_plex_medium, Typeface.DEFAULT);
             taglineFace = raw(c, R.raw.font_cairo_regular, Typeface.DEFAULT);
             taglineMediumFace = raw(c, R.raw.font_cairo_medium, Typeface.DEFAULT);
+            taglineSemiboldFace = raw(c, R.raw.font_cairo_semibold, Typeface.DEFAULT);
         }
     }
 
@@ -181,6 +183,12 @@ final class Ui {
      *  render carries it, so the app carries the same face rather than a faked heavier regular. */
     static Typeface taglineMedium() {
         return taglineMediumFace == null ? Typeface.DEFAULT : taglineMediumFace;
+    }
+
+    /** Cairo at weight 660: the placeholder's stroke width, measured against his render, sits
+     *  above the 500 instance and below 700. */
+    static Typeface taglineSemibold() {
+        return taglineSemiboldFace == null ? Typeface.DEFAULT : taglineSemiboldFace;
     }
 
     /**
