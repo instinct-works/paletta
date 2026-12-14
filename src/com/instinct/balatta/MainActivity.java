@@ -226,7 +226,7 @@ public class MainActivity extends Activity {
         // 3 — share: one card, three rows
         LinearLayout share = card();
         share.setPadding(Ui.dp(this, 15), Ui.dp(this, 16), Ui.dp(this, 15), Ui.dp(this, 18.5f));   // render card 3 bottom padding
-        share.addView(cardHead("3", Lang.t("شارك"), null));
+        share.addView(cardHead("3", Lang.t("شارك الحزمة"), null));
 
         share.addView(shareRow(Lang.t("واتساب"),
                 Lang.t("الحزمة بتتقرأ من التطبيق على تليفونك، من غير رفع."),
