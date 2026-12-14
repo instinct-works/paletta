@@ -77,7 +77,7 @@ final class LangDe {
                 "Ein Pack daraus machen");
         de("اسم الحزمة",
                 "Pack-Name");
-        de("مثال: ستيكرز الشلة",
+        de("مثال: ستيكز الشلة",
                 "Zum Beispiel: Sticker der Crew");
         de("الاسم اللي يتكتب تحت الحزمة",
                 "Der Name, der unter dem Pack steht");
