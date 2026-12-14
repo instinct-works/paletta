@@ -57,6 +57,8 @@ final class GlassCard extends Drawable {
      *  platform's elevation shadow disappears against the painting, so the card paints his
      *  0 14 30 at 36% itself, and its own clip keeps it inside the card as his CSS does. */
     private RectF under;
+    private java.util.List<RectF> plates;
+    private float plateRadius;
     private float underRadius;
     private float offX, offY, rootW, rootH;
 
@@ -201,6 +203,15 @@ final class GlassCard extends Drawable {
         invalidateSelf();
     }
 
+    /** The thumbnails' shadows: his tiles sit on 0 10 22 at 44% of #160203, which reads as
+     *  about 10 luminance darker than the card right under a tile and is gone 35 px out. The
+     *  card draws them because a view cannot paint outside its own bounds. */
+    void setPlates(java.util.List<RectF> rects, float radiusPx) {
+        plates = rects;
+        plateRadius = radiusPx;
+        invalidateSelf();
+    }
+
     void setWindow(float x, float y, float w, float h) {
         offX = x;
         offY = y;
@@ -258,6 +269,24 @@ final class GlassCard extends Drawable {
         // where his adds about 20. So two errors cancel: the glass too dark, the cream too
         // strong. Correcting either one alone makes the card worse, which is why both numbers
         // are left as they are until the glass is understood.
+        if (plates != null) {
+            Paint pp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            pp.setStyle(Paint.Style.FILL);
+            pp.setColor(0xFF160203);
+            int n = 10;
+            int a = Math.round(24f / n);
+            float reach = radius * 1.9f;     // his 35 px at our card scale
+            float drop = radius * 0.55f;     // his 10 px of offset
+            for (RectF plate : plates) {
+                for (int i = n; i >= 1; i--) {
+                    float grow = reach * i / n;
+                    pp.setAlpha(a);
+                    canvas.drawRoundRect(new RectF(plate.left - grow, plate.top - grow + drop,
+                            plate.right + grow, plate.bottom + grow + drop),
+                            plateRadius + grow, plateRadius + grow, pp);
+                }
+            }
+        }
         if (under != null) {
             // 16 rings, each a sixteenth of the 36%: the inner ones sit under the button
             // itself, the outer ones fade into the card exactly where his blur does
