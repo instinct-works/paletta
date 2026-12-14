@@ -1,13 +1,13 @@
-name: stage-release
+name: release
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  stage:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,13 +26,62 @@ jobs:
             "$SM" --sdk_root="$SDK" "build-tools;34.0.0" "platforms;android-34"
           fi
 
-      - name: Build 1.30 unsigned
+      - name: Unpack the release keystore
+        if: env.KS_B64 != ''
+        env:
+          KS_B64: ${{ secrets.PALETTA_KEYSTORE_B64 }}
         run: |
-          ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" \
-          VERSION_CODE=31 VERSION_NAME=1.30 \
-          OUT="$PWD/paletta-1.30-unsigned.apk" ./build.sh
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          ls -l "$RUNNER_TEMP/release.jks"
+
+      - name: Build 1.30
+        env:
+          KS_B64: ${{ secrets.PALETTA_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.PALETTA_STORE_PASS }}
+          KS_ALIAS: ${{ secrets.PALETTA_ALIAS }}
+        run: |
+          set -e
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" \
+            VERSION_CODE=31 VERSION_NAME=1.30 \
+            PALETTA_KEYSTORE="$RUNNER_TEMP/release.jks" \
+            PALETTA_STORE_PASS="$KS_PASS" \
+            PALETTA_ALIAS="${KS_ALIAS:-paletta}" \
+            OUT="$PWD/paletta-1.30.apk" ./build.sh
+            echo "SIGNED paletta-1.30.apk"
+          else
+            ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" \
+            VERSION_CODE=31 VERSION_NAME=1.30 \
+            OUT="$PWD/paletta-1.30-unsigned.apk" ./build.sh
+            echo "UNSIGNED: the release keystore secrets are not set in this repo"
+          fi
+          ls -l paletta-1.30*.apk
+
+      - name: Show what was built
+        run: |
+          BT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/34.0.0"
+          APK=$(ls paletta-1.30*.apk | head -1)
+          echo "===== $APK ====="
+          "$BT/aapt2" dump badging "$APK" | head -6
+          echo "===== signature ====="
+          "$BT/apksigner" verify --print-certs "$APK" 2>&1 | head -8 || true
 
       - uses: actions/upload-artifact@v4
         with:
-          name: paletta-1.30-unsigned
-          path: paletta-1.30-unsigned.apk
+          name: paletta-1.30
+          path: paletta-1.30*.apk
+
+      - name: Publish the APK to the builds branch
+        run: |
+          set -e
+          APK=$(ls paletta-1.30*.apk | head -1)
+          rm -rf /tmp/builds && mkdir -p /tmp/builds
+          cp "$APK" /tmp/builds/
+          cd /tmp/builds
+          git init -q
+          git checkout -q -b builds
+          git add -A
+          git -c user.name=paletta-build -c user.email=build@instinct.local commit -qm "1.30 from ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" builds
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
