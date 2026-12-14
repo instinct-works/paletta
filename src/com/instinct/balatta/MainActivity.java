@@ -187,7 +187,7 @@ public class MainActivity extends Activity {
         // the face gives us 236 at the same 33 px of height. The horizontal scale takes that back
         // without tracking, which would break the Arabic joins. No weight change here: fake bold
         // made this field read bolder than our own short field, and his two fields match each other.
-        titleInput.setTextScaleX(1.03f);
+        titleInput.setTextScaleX(0.95f);
         titleInput.setText(pack.title);
         nameCol.addView(titleInput);
 
@@ -754,7 +754,7 @@ public class MainActivity extends Activity {
         // out about 14% thin in stroke width; Almarai Regular was thinner still and its م and ع
         // bowls sat further from his. The 500 instance lands his stroke runs and keeps the face
         // he already sees in the tagline. Same face for both fields, they share this helper.
-        view.setTypeface(Ui.taglineMedium()); Ui.lift(view);
+        view.setTypeface(Ui.taglineSemibold()); Ui.lift(view);
         // his placeholder measures 0.575 of the cream over its own field, not 0.5: the brightest
         // text pixel sits at 167.8 over a 68.7 field, and 0.5 would put it at 155. That missing
         // contrast is why our placeholder read lighter than his at the same face and size.
