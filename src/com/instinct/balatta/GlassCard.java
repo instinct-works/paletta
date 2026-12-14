@@ -273,14 +273,13 @@ final class GlassCard extends Drawable {
             Paint pp = new Paint(Paint.ANTI_ALIAS_FLAG);
             pp.setStyle(Paint.Style.FILL);
             pp.setColor(0xFF160203);
-            int n = 26;
-            int a = 4;                       // 26 rings of 4: about 31 luminance darker right
-                                             // under a tile edge, tapering to nothing 32 px out,
-                                             // which is the profile his render shows
-            float reach = radius * 0.97f;    // his 32 px at our card scale
-            float drop = radius * 0.06f;     // 2 px: his render is darkest in the first row
-                                             // under the tile, so his 10 px CSS offset is not
-                                             // visible as a drop and must not be drawn as one
+            int n = 14;
+            int a = 4;                       // 14 rings of 4: about 17 luminance darker right
+                                             // under a tile edge, 12 at 6 px, 4 at 12 px and
+                                             // nothing past 14 px, which is his measured profile
+            float reach = radius * 0.42f;    // his effect is finished 12 to 14 px out, not 32
+            float drop = 0f;                 // his darkest row is the first one under the tile,
+                                             // so his 10 px CSS offset is not drawn as a drop
             for (RectF plate : plates) {
                 for (int i = n; i >= 1; i--) {
                     float grow = reach * i / n;
