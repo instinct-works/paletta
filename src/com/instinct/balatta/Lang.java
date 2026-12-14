@@ -111,6 +111,7 @@ final class Lang {
         m("أنشئ حزمة الملصقات", "Create the sticker pack");
         m("٣", "3");
         m("شارك", "Share");
+        m("شارك الحزمة", "Share the pack");
         m("واتساب", "WhatsApp");
         m("الحزمة بتتقرأ من التطبيق على تليفونك، من غير رفع.",
                 "The pack is read from the app on your phone, with no upload.");
