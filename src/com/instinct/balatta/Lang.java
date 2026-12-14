@@ -105,7 +105,7 @@ final class Lang {
         m("٢", "2");
         m("اعمل حزمة واحدة", "Make one pack");
         m("اسم الحزمة", "Pack name");
-        m("مثال: ستيكرز الشلة", "For example: the crew stickers");
+        m("مثال: ستيكز الشلة", "For example: the crew stickers");
         m("الاسم اللي يتكتب تحت الحزمة", "The name shown under the pack");
         m("اسمك أو اسم الشلة", "Your name or the crew's");
         m("أنشئ حزمة الملصقات", "Create the sticker pack");
