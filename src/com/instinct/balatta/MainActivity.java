@@ -741,7 +741,8 @@ public class MainActivity extends Activity {
         view.setHint(hint);
         // his field rule is one colour for both: rgba(241,228,195,.5), so a typed value and
         // a placeholder sit at the same weight and strength in his render
-        view.setTextSize(15.4f);   // Almarai at 15.4 sp should land his 32-33 px of ink
+        view.setTextSize(15.9f);   // Almarai: measured 121 px wide at 15.4, his is 125 at the
+                                   // same 32 px of ink height, so this lands the box on his
         // his placeholder letterforms are Cairo's, not Plex's: at 4x his ع is a thin geometric
         // bowl and his ل a straight stem with a small hook, which is Cairo, the face we already
         // carry for the tagline. Plex drew a calligraphic bowl and a curved ل tail, and no ink
