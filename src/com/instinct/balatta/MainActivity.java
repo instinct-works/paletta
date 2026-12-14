@@ -199,6 +199,9 @@ public class MainActivity extends Activity {
         fields.addView(authorCol, authorColParams);
         authorCol.addView(fieldLabel(Lang.t("اسم المؤلف")));
         authorInput = input(Lang.t("مثال: عمر"));
+        // his short field is 124 px wide where this face gives 118 at the same height: the same
+        // horizontal correction the long field carries, so both boxes sit on his
+        authorInput.setTextScaleX(1.052f);
         authorInput.setText(pack.author);
         authorCol.addView(authorInput);
 
