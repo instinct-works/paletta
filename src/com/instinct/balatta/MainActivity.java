@@ -741,12 +741,12 @@ public class MainActivity extends Activity {
         view.setHint(hint);
         // his field rule is one colour for both: rgba(241,228,195,.5), so a typed value and
         // a placeholder sit at the same weight and strength in his render
-        view.setTextSize(16.7f);   // Cairo at 16.7 sp lands his 32-33 px of placeholder ink
+        view.setTextSize(15.4f);   // Almarai at 15.4 sp should land his 32-33 px of ink
         // his placeholder letterforms are Cairo's, not Plex's: at 4x his ع is a thin geometric
         // bowl and his ل a straight stem with a small hook, which is Cairo, the face we already
         // carry for the tagline. Plex drew a calligraphic bowl and a curved ل tail, and no ink
         // count can make that right. Same face for both fields, they share this helper.
-        view.setTypeface(Ui.tagline()); Ui.lift(view);
+        view.setTypeface(Ui.plain()); Ui.lift(view);
         view.setTextColor(0x80F1E4C3);
         view.setHintTextColor(0x80F1E4C3);
         view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
