@@ -273,10 +273,12 @@ final class GlassCard extends Drawable {
             Paint pp = new Paint(Paint.ANTI_ALIAS_FLAG);
             pp.setStyle(Paint.Style.FILL);
             pp.setColor(0xFF160203);
-            int n = 10;
-            int a = Math.round(24f / n);
-            float reach = radius * 1.9f;     // his 35 px at our card scale
-            float drop = radius * 0.55f;     // his 10 px of offset
+            int n = 26;
+            int a = 4;                       // 26 rings of 4: about 31 luminance darker right
+                                             // under a tile edge, tapering to nothing 32 px out,
+                                             // which is the profile his render shows
+            float reach = radius * 0.97f;    // his 32 px at our card scale
+            float drop = radius * 0.24f;     // his 8 px of offset
             for (RectF plate : plates) {
                 for (int i = n; i >= 1; i--) {
                     float grow = reach * i / n;
