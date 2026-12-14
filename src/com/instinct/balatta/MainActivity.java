@@ -624,8 +624,12 @@ public class MainActivity extends Activity {
     private View photoStrip() {
         HorizontalScrollView scroll = new HorizontalScrollView(this);
         scroll.setHorizontalScrollBarEnabled(false);
+        // the tiles' halo needs room below them and must not be clipped by the scroller
+        scroll.setClipChildren(false);
+        scroll.setClipToPadding(false);
         grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.HORIZONTAL);
+        grid.setClipChildren(false);   // the tiles' shadow halo draws past the tile bounds
         scroll.addView(grid, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return scroll;
@@ -820,15 +824,20 @@ public class MainActivity extends Activity {
 
         for (int i = 0; i < pack.stickers.size(); i++) {
             final int index = i;
+            final float rr = Ui.dp(this, 14);
             FrameLayout holder = new FrameLayout(this);
-            // his tile shadow is 0 10 22 in his own words and reads 2 to 5 luminance darker than
-            // ours just under the tile edge; 12 dp of elevation with his #160203 spot colour
-            // gets the blur and the offset into that range
-            holder.setElevation(Ui.dp(this, 12));
-            if (Build.VERSION.SDK_INT >= 28) {
-                holder.setOutlineSpotShadowColor(0xB3160203);
-                holder.setOutlineAmbientShadowColor(0x66160203);
-            }
+            // his tile shadow, measured off his render rather than picked: 41 luminance darker
+            // than the card 2 px under the tile edge, still 43 at 12 px, gone by 24 to 34 px,
+            // which is his stylesheet's 0 10 22 at 44% of #160203. A rounded rect in the shadow
+            // colour carries that halo; the picture covers the fill and the corners coincide.
+            android.graphics.drawable.ShapeDrawable shadowPlate =
+                    new android.graphics.drawable.ShapeDrawable(
+                            new android.graphics.drawable.shapes.RoundRectShape(
+                                    new float[] {rr, rr, rr, rr, rr, rr, rr, rr}, null, null));
+            shadowPlate.getPaint().setColor(0x70160203);
+            shadowPlate.getPaint().setShadowLayer(Ui.dp(this, 11.8f), 0f,
+                    Ui.dp(this, 5.4f), 0x70160203);
+            holder.setBackground(shadowPlate);
             // an outline without clipping, so the platform shadow follows the tile's corner
             // while the badge still draws its own corner clear of it
             holder.setOutlineProvider(new android.view.ViewOutlineProvider() {
@@ -901,12 +910,12 @@ public class MainActivity extends Activity {
             // 1.28's badge, exactly as that build draws it: a cream disc, the dark X on it,
             // 22 dp, 11 dp radius, 4 dp in from the tile corner, and no shadow at all
             badge.setText("\u2715");
-            badge.setTextSize(11);
+            badge.setTextSize(12);   // legible against the gold at tile size
             // in the app's palette now: a dark glass disc with the cream ink, the same idiom
             // as the cards, instead of 1.28's cream pill
-            badge.setTextColor(0xFFF1E4C3);
+            badge.setTextColor(0xFF3B0406);   // the ink the step numbers use on the same gold
             badge.setGravity(Gravity.CENTER);
-            badge.setBackground(Ui.matte(0xE0160203, Ui.dp(this, 11)));
+            badge.setBackground(Ui.badgeGold(Ui.dp(this, 11)));
             badge.setElevation(Ui.dp(this, 2));
             badge.setClickable(true);
             FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
