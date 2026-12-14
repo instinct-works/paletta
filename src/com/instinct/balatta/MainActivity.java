@@ -187,7 +187,7 @@ public class MainActivity extends Activity {
         // the face gives us 236 at the same 33 px of height. The horizontal scale takes that back
         // without tracking, which would break the Arabic joins. No weight change here: fake bold
         // made this field read bolder than our own short field, and his two fields match each other.
-        titleInput.setTextScaleX(0.99f);
+        titleInput.setTextScaleX(1.032f);   // his long field is 225 px wide, this face gives 218
         titleInput.setText(pack.title);
         nameCol.addView(titleInput);
 
