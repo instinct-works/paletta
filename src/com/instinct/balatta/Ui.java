@@ -23,6 +23,7 @@ final class Ui {
     private static Typeface plainFace;
     private static Typeface bodyFace;
     private static Typeface taglineFace;
+    private static Typeface bodyBoldFace;
     private static Typeface oldEmojiFace;
 
     private Ui() {
@@ -68,6 +69,7 @@ final class Ui {
             labelFace = raw(c, R.raw.font_almarai_bold, Typeface.DEFAULT_BOLD);
             plainFace = raw(c, R.raw.font_almarai_regular, Typeface.DEFAULT);
             bodyFace = raw(c, R.raw.font_plex_regular, Typeface.DEFAULT);
+            bodyBoldFace = raw(c, R.raw.font_plex_semibold, Typeface.DEFAULT_BOLD);
             taglineFace = raw(c, R.raw.font_cairo_regular, Typeface.DEFAULT);
         }
     }
@@ -152,6 +154,12 @@ final class Ui {
     /** The same for Cairo, whose ink runs about 10% under the old face at the same px. */
     static void liftTagline(TextView v) {
         v.setTextSize(TypedValue.COMPLEX_UNIT_PX, v.getTextSize() * 1.10f);
+    }
+
+    /** IBM Plex Sans Arabic SemiBold: his placeholder and typed field text, which carry 34%
+     *  more ink than our regular face at the same height. */
+    static Typeface bodyBold() {
+        return bodyBoldFace == null ? Typeface.DEFAULT_BOLD : bodyBoldFace;
     }
 
     /** Cairo: the line under the wordmark. */
