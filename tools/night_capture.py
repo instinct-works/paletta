@@ -29,6 +29,15 @@ def shot(name):
     sh("adb exec-out screencap -p > %s" % name)
 
 
+NOTES = []
+
+
+def note(text):
+    """print for the log, and keep it for notes.txt so the run can be read after the fact"""
+    print(text, flush=True)
+    NOTES.append(text)
+
+
 def dump():
     sh("adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1")
     return sh("adb shell cat /sdcard/ui.xml", capture=True)
@@ -206,7 +215,7 @@ def main():
     # say plainly why a confirm did not take, instead of silently writing a screenshot of a dialog
     xml = dump()
     if "الحزمة فيها حاجة ناقصة" in xml:
-        print("PACK-PROBLEMS:", re.findall(r'text="([^"]*)"', xml)[:14], flush=True)
+        note("PACK-PROBLEMS: %s" % str(re.findall(r'text="([^"]*)"', xml)[:14]))
         tap_text(xml, "تمام", wait=2)
     shot("14-pack-confirmed.png")
     # the phone's own error log for the tap: a crash here looks exactly like nothing happening
@@ -215,8 +224,8 @@ def main():
             if "AndroidRuntime" in l or "instinct.balatta" in l or "FATAL" in l]
     open("crash-log.txt", "w").write("\n".join(keep[-140:]) or "no log lines for the app")
     print("CRASHLOG:", len(keep), flush=True)
-    print("CONFIRMED:", tapped,
-          re.findall(r'text="[^"]*(?:متأكدة|فك الحزمة)[^"]*"', dump())[:4], flush=True)
+    note("CONFIRMED: %s %s" % (tapped,
+         re.findall(r'text="[^"]*(?:متأكدة|فك الحزمة)[^"]*"', dump())[:4]))
 
     # and back: «فك الحزمة» takes the pack out of the confirmed state, pictures untouched
     xml = dump()
@@ -274,30 +283,9 @@ def main():
     if tap_text(dump(), ["مجمّد", "ملوّن", "دخاني"], wait=3):
         shot("19-glass-after-tap.png")
 
-    # the painting turned off: the page must still look like the app
-    # the toggle lives at the top of the page, and the glass checks above left it
-    # scrolled down to the glass styles, so start the page fresh before looking for it
-    sh("adb shell am force-stop %s" % PKG)
-    sh("adb shell am start -n %s/.AppearanceActivity" % PKG)
-    time.sleep(5)
-    xml = dump()
-    if tap_text(xml, "أزرار زجاجية فوق الخلفية", wait=3):
-        sh("adb shell am force-stop %s" % PKG)
-        sh("adb shell am start -n %s/.MainActivity" % PKG)
-        time.sleep(6)
-        shot("20-home-no-glass.png")
-        # put the glass back before the dark capture, or 11 photographs the no-glass page
-        # instead of the dark home. Start the page fresh: the toggle sits at the top, and
-        # looking for it after a scroll is what missed it the first time.
-        sh("adb shell am force-stop %s" % PKG)
-        sh("adb shell am start -n %s/.AppearanceActivity" % PKG)
-        time.sleep(5)
-        tap_text(dump(), "أزرار زجاجية فوق الخلفية", wait=3)
-        xml = dump()
-        if re.search(r'text="أزرار زجاجية فوق الخلفية"[^>]*checked="false"', xml):
-            print("GLASS-RESTORE: still off, tapping once more", flush=True)
-            tap_text(xml, "أزرار زجاجية فوق الخلفية", wait=3)
-        sh("adb shell am force-stop %s" % PKG)
+    # the painting turned off is captured last, after the dark home: the glass is never
+    # turned back on, so nothing after it can photograph the wrong state. Doing it here
+    # and restoring the toggle afterwards left 11-home-dark showing the no-glass page.
 
     # 8 — the same screens in the dark
     sh("adb shell cmd uimode night yes")
@@ -317,6 +305,24 @@ def main():
         for label, text in (("before", before), ("after", after)):
             m = re.search(name + r"[\s\S]{0,400}?enabled=(true|false)", text)
             print("ALIAS %s %s: %s" % (name, label, m.group(1) if m else "?"), flush=True)
+
+    # the painting turned off: the page must still look like the app. Last, on purpose:
+    # the glass stays off from here, so no later screen can catch the wrong state.
+    sh("adb shell am force-stop %s" % PKG)
+    sh("adb shell am start -n %s/.AppearanceActivity" % PKG)
+    time.sleep(5)
+    xml = dump()
+    if tap_text(xml, "أزرار زجاجية فوق الخلفية", wait=3):
+        sh("adb shell am force-stop %s" % PKG)
+        sh("adb shell am start -n %s/.MainActivity" % PKG)
+        time.sleep(6)
+        shot("20-home-no-glass.png")
+    else:
+        note("NO-GLASS: the toggle was not on screen, so 20 was not written; "
+             "texts on the page: %s" % re.findall(r'text="([^"]+)"', xml)[:14])
+
+    with open("notes.txt", "w") as fh:
+        fh.write("\n".join(NOTES) + "\n")
 
 
 if __name__ == "__main__":
