@@ -286,12 +286,17 @@ def main():
         sh("adb shell am start -n %s/.MainActivity" % PKG)
         time.sleep(6)
         shot("20-home-no-glass.png")
+        # put the glass back before the dark capture, or 11 photographs the no-glass page
+        # instead of the dark home. Start the page fresh: the toggle sits at the top, and
+        # looking for it after a scroll is what missed it the first time.
+        sh("adb shell am force-stop %s" % PKG)
         sh("adb shell am start -n %s/.AppearanceActivity" % PKG)
-        time.sleep(4)
-        for _ in range(2):
-            sh("adb shell input swipe 540 1500 540 900 400")
-            time.sleep(1)
+        time.sleep(5)
         tap_text(dump(), "أزرار زجاجية فوق الخلفية", wait=3)
+        xml = dump()
+        if re.search(r'text="أزرار زجاجية فوق الخلفية"[^>]*checked="false"', xml):
+            print("GLASS-RESTORE: still off, tapping once more", flush=True)
+            tap_text(xml, "أزرار زجاجية فوق الخلفية", wait=3)
         sh("adb shell am force-stop %s" % PKG)
 
     # 8 — the same screens in the dark
