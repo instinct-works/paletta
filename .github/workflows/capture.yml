@@ -35,7 +35,7 @@ jobs:
       - name: Build the APK
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/dbg.jks" -storepass dbgpass -keypass dbgpass -alias dbg -keyalg RSA -keysize 2048 -validity 1000 -dname "CN=DBG"
-          ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" VERSION_CODE=30 VERSION_NAME=1.29 PALETTA_KEYSTORE="$RUNNER_TEMP/dbg.jks" PALETTA_STORE_PASS=dbgpass PALETTA_ALIAS=dbg OUT="$PWD/paletta.apk" ./build.sh
+          ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" VERSION_CODE=32 VERSION_NAME=1.31 PALETTA_KEYSTORE="$RUNNER_TEMP/dbg.jks" PALETTA_STORE_PASS=dbgpass PALETTA_ALIAS=dbg OUT="$PWD/paletta.apk" ./build.sh
           ls -l paletta.apk
 
       - name: Enable KVM
