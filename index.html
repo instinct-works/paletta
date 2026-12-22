@@ -139,24 +139,24 @@ main{
 }
 
 .promise{
-  position:relative; margin:0; padding-inline-start:22px;
+  position:relative; margin:0;
   font-size:16px; line-height:1.85; text-wrap:pretty; color:var(--ink);
 }
 .promise::before{
-  content:''; position:absolute; inset-inline-start:0; top:15px;
-  width:12px; height:2px; border-radius:2px; background:var(--gold);
+  content:''; position:absolute; inset-inline-start:-16px; top:15px;
+  width:11px; height:2px; border-radius:2px; background:var(--gold);
 }
 
 /* ---------- platforms: three chips, one open at a time, no JS ---------- */
 .plat{margin:24px 0 0}
 .plat h2{
-  position:relative; padding-inline-start:20px;
+  position:relative;
   font-family:'Almarai','Plex',sans-serif; font-weight:700;
   font-size:18.5px; line-height:1.45; margin:0 0 10px;
 }
 .plat h2::before{
-  content:''; position:absolute; inset-inline-start:1px; top:11px;
-  width:8px; height:8px; border-radius:50%; background:var(--gold);
+  content:''; position:absolute; inset-inline-start:-15px; top:9px;
+  width:7px; height:7px; border-radius:50%; background:var(--gold);
 }
 .plat .sub{margin:0 0 18px; font-size:15px; line-height:1.7; color:var(--ink-soft)}
 
@@ -254,7 +254,7 @@ footer a{color:inherit; text-decoration:none; border-bottom:1px solid var(--line
   position:fixed; top:10px; left:10px; z-index:20;
   display:flex; gap:6px; direction:ltr;
 }
-.tg{
+.sw{
   display:flex; align-items:center; justify-content:center;
   min-width:36px; height:32px; padding:0 9px; margin:0;
   border:1px solid rgba(246,235,210,.26); border-radius:11px;
@@ -264,16 +264,20 @@ footer a{color:inherit; text-decoration:none; border-bottom:1px solid var(--line
   -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
   transition:background .12s ease, transform .1s ease;
 }
-.tg:active{transform:scale(.96); background:rgba(26,4,6,.66)}
-.tg:focus-visible{outline:2px solid #F2A516; outline-offset:2px}
+.sw:active{transform:scale(.96); background:rgba(26,4,6,.66)}
+.sw:focus-visible{outline:2px solid #F2A516; outline-offset:2px}
 #langBtn{font-family:'Almarai','Plex',sans-serif; font-weight:700; font-size:13.5px; letter-spacing:0}
-.tg svg{width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
-.tg .i-sun{display:none}
-@media (prefers-color-scheme: dark){.tg .i-sun{display:block} .tg .i-moon{display:none}}
-html[data-theme="dark"] .tg .i-sun{display:block}
-html[data-theme="dark"] .tg .i-moon{display:none}
-html[data-theme="light"] .tg .i-sun{display:none}
-html[data-theme="light"] .tg .i-moon{display:block}
+.sw svg{width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.sw .i-sun{display:none}
+@media (prefers-color-scheme: dark){.sw .i-sun{display:block} .sw .i-moon{display:none}}
+html[data-theme="dark"] .sw .i-sun{display:block}
+html[data-theme="dark"] .sw .i-moon{display:none}
+html[data-theme="light"] .sw .i-sun{display:none}
+html[data-theme="light"] .sw .i-moon{display:block}
+
+/* English labels are longer than the Arabic ones */
+html[data-lang="en"] .chip > summary{font-size:14.5px; padding:0 4px; gap:4px}
+html[data-lang="en"] .chip .cv{width:10px; height:10px}
 
 /* ---------- one page, two languages ---------- */
 .lang{display:block}
@@ -292,8 +296,8 @@ if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);}
 <body>
 
 <div class="toggles">
-  <button class="tg" id="langBtn" type="button" lang="en" aria-label="Switch to English">EN</button>
-  <button class="tg" id="themeBtn" type="button" aria-label="Switch to dark mode"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.7A8.7 8.7 0 1 1 9.3 3.8a7 7 0 0 0 10.9 10.9z"/></svg></button>
+  <button class="sw" id="langBtn" type="button" lang="en" aria-label="Switch to English">EN</button>
+  <button class="sw" id="themeBtn" type="button" aria-label="Switch to dark mode"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.7A8.7 8.7 0 1 1 9.3 3.8a7 7 0 0 0 10.9 10.9z"/></svg></button>
 </div>
 
 <header class="plaque">
