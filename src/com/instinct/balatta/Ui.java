@@ -136,6 +136,20 @@ final class Ui {
     }
 
     /** Clips a view, and the picture it holds, to a rounded rect: his tiles are separate objects. */
+    /** The same glass the home screen's cards wear, on any other screen's card. */
+    static void glassCard(View card, final GlassCard glass) {
+        card.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b,
+                                       int ol, int ot, int or, int ob) {
+                int[] at = new int[2];
+                v.getLocationInWindow(at);
+                View top = v.getRootView();
+                glass.setWindow(at[0], at[1], top.getWidth(), top.getHeight());
+            }
+        });
+    }
+
     static void roundClip(final View v, final int radiusPx) {
         if (android.os.Build.VERSION.SDK_INT < 21) {
             return;

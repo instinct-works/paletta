@@ -52,6 +52,10 @@ final class GlassCard extends Drawable {
     private final Path clip = new Path();
     private final float radius;
     private final Bitmap tiny;
+    /** The chosen glass style, so the cards and the options that set it agree. */
+    private final int styleTint;
+    private final int sheenTop;
+    private final int sheenBottom;
     private final Rect src = new Rect();
     /** A shadow the card draws for a child button, in the card's own coordinates. The
      *  platform's elevation shadow disappears against the painting, so the card paints his
@@ -65,6 +69,25 @@ final class GlassCard extends Drawable {
     GlassCard(Context c, int radiusPx) {
         radius = radiusPx;
         tiny = backdrop(c);
+        boolean dark = Theme.isDark(c);
+        String style = Prefs.glassStyle(c);
+        int tint = 0;
+        int top = 0x33FFF8E8;
+        int bottom = 0x13FFF8E8;
+        if (Prefs.GLASS_CLEAR.equals(style)) {
+            // clear: the painting shows almost untouched, so the cream sheen steps back
+            top = 0x1AFFF8E8;
+            bottom = 0x0AFFF8E8;
+        } else if (Prefs.GLASS_FROSTED.equals(style)) {
+            tint = dark ? 0x70302C38 : 0x70FBF6EC;
+        } else if (Prefs.GLASS_TINTED.equals(style)) {
+            tint = 0x4DF2A516;
+        } else if (Prefs.GLASS_SMOKY.equals(style)) {
+            tint = dark ? 0xB3141218 : 0x99141218;
+        }
+        styleTint = tint;
+        sheenTop = top;
+        sheenBottom = bottom;
         ColorMatrix m = new ColorMatrix();
         m.setSaturation(1.15f);
         // his CSS, exactly: blur 26px, saturate 1.15, brightness .92, drawn at .9 opacity
@@ -261,8 +284,15 @@ final class GlassCard extends Drawable {
         // card 2's reflection where card 1 sits, which is the offset he can see. Drawing it
         // under the blurred layer was measured at 60e29e4 and cost 20 to 30 luminance a card,
         // so his negative-z-index ::before is not what the render shows: the cream sits on top.
+        if (styleTint != 0) {
+            // the style the options picked, laid on the painting before the cream so the card
+            // reads the same on the main screen as the swatch he tapped
+            Paint tintPaint = new Paint(Paint.DITHER_FLAG);
+            tintPaint.setColor(styleTint);
+            canvas.drawRect(rect, tintPaint);
+        }
         sheen.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                0x33FFF8E8, 0x13FFF8E8, Shader.TileMode.CLAMP));   // his .20 to .075
+                sheenTop, sheenBottom, Shader.TileMode.CLAMP));   // his .20 to .075
         canvas.drawRect(rect, sheen);
         // Diagnostic 986b47c, cream switched off: our glass alone is 20 darker than his whole
         // card at the card 2 title band (60.4 against 80.6) while our cream then adds 33.7

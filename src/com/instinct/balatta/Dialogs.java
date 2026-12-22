@@ -156,7 +156,10 @@ final class Dialogs {
             LinearLayout root = new LinearLayout(c);
             root.setOrientation(LinearLayout.VERTICAL);
             GradientDrawable background = new GradientDrawable();
-            background.setColor(t.card);
+            // a dialog is its own window: it gets the app's panel, not the translucent card
+            // colour laid over the page, which came out a muddy maroon he could not place
+            background.setColor(t.dark ? 0xFF3A0A0C : 0xFFFBF5EA);
+            background.setStroke(Math.max(1, Ui.dp(c, 1)), t.dark ? 0x33FFF5E1 : 0x334A2318);
             int radius = Ui.dp(c, 24);
             if (sheet) {
                 background.setCornerRadii(new float[]{radius, radius, radius, radius, 0, 0, 0, 0});
@@ -171,7 +174,7 @@ final class Dialogs {
                 TextView view = new TextView(c);
                 view.setText(title);
                 view.setTypeface(Ui.display());
-                view.setTextSize(20);
+                view.setTextSize(22);
                 view.setTextColor(t.ink);
                 view.setPadding(0, 0, 0, Ui.dp(c, 8));
                 root.addView(view);
@@ -180,8 +183,8 @@ final class Dialogs {
                 TextView view = new TextView(c);
                 view.setText(body);
                 view.setTypeface(Ui.body());
-                view.setTextSize(15);
-                view.setLineSpacing(Ui.dp(c, 5), 1f);
+                view.setTextSize(17);
+                view.setLineSpacing(Ui.dp(c, 6), 1f);
                 view.setTextColor(t.inkSoft);
                 root.addView(view);
             }
@@ -250,7 +253,7 @@ final class Dialogs {
             TextView view = new TextView(c);
             view.setText(text);
             view.setTypeface(Ui.label());
-            view.setTextSize(15);
+            view.setTextSize(16);
             view.setGravity(Gravity.CENTER);
             view.setPadding(Ui.dp(c, 18), Ui.dp(c, 12), Ui.dp(c, 18), Ui.dp(c, 12));
             if (primary) {

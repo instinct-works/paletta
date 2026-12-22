@@ -434,6 +434,10 @@ final class PackStore {
 
     /** Adds a video as an animated sticker. A pack is either all static or all animated. */
     static int addVideo(Context c, Uri video, String mediaId) {
+        return addVideo(c, video, mediaId, 0, -1);
+    }
+
+    static int addVideo(Context c, Uri video, String mediaId, long fromMs, long toMs) {
         PackStore p = load(c);
         if (p.stickers.size() >= MAX_STICKERS) {
             return FULL;
@@ -443,7 +447,7 @@ final class PackStore {
         }
         File tmp = file(c, "tmp_video.webp");
         try {
-            int code = VideoSticker.encode(c, video, tmp);
+            int code = VideoSticker.encode(c, video, tmp, fromMs, toMs);
             lastVideoCode = code;
             lastVideoBytes = VideoSticker.bestBytes;
             if (code != VideoSticker.OK) {

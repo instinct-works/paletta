@@ -161,9 +161,14 @@ public class AppearanceActivity extends Activity {
         TextView sample = new TextView(this);
         sample.setText("\uD83D\uDE00 \uD83D\uDE02 \uD83E\uDD70 \uD83D\uDC4D \uD83D\uDD25 \uD83C\uDF89");
         sample.setTextSize(22);
+        // a fixed box for the sample: the old face carries taller metrics than the system one,
+        // so the card used to grow or shrink with the choice and the page moved under him
+        sample.setIncludeFontPadding(false);
+        sample.setGravity(Gravity.CENTER_VERTICAL);
         sample.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 10));
         Ui.emojiFace(this, sample);
-        card.addView(sample);
+        card.addView(sample, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 36)));
 
         LinearLayout segment = new LinearLayout(this);
         segment.setOrientation(LinearLayout.HORIZONTAL);
@@ -208,7 +213,7 @@ public class AppearanceActivity extends Activity {
     private LinearLayout card() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 20)));
+        surface(card, 20);
         int p = Ui.dp(this, 14);
         card.setPadding(p, p, p, p);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -216,6 +221,17 @@ public class AppearanceActivity extends Activity {
         params.bottomMargin = Ui.dp(this, 14);
         card.setLayoutParams(params);
         return card;
+    }
+
+    /** The home screen's glass, so these cards read the same as the ones they change. */
+    private void surface(LinearLayout card, int radiusDp) {
+        if (Ui.theme.dark && Prefs.glass(this)) {
+            GlassCard glass = new GlassCard(this, Ui.dp(this, radiusDp));
+            card.setBackground(glass);
+            Ui.glassCard(card, glass);
+        } else {
+            card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, radiusDp)));
+        }
     }
 
     private TextView cardTitle(String text) {
@@ -566,7 +582,9 @@ public class AppearanceActivity extends Activity {
             @Override
             public void onClick(View v) {
                 Prefs.setGlassStyle(AppearanceActivity.this, key);
-                recreate();
+                // rebuild in place: recreate() restarted the screen at the top of the page,
+                // which made him scroll back down for every style he wanted to try
+                refresh();
             }
         });
 

@@ -258,6 +258,7 @@ public class SettingsActivity extends Activity {
         view.setTextSize(12);
         view.setTypeface(Ui.label());
         view.setTextColor(Ui.theme.accent2);
+        Ui.lift(view);
         view.setLetterSpacing(0.08f);
         view.setPadding(0, Ui.dp(this, 24), 0, Ui.dp(this, 8));
         target.addView(view);
@@ -266,8 +267,9 @@ public class SettingsActivity extends Activity {
     private void note(LinearLayout target, String text) {
         TextView view = new TextView(this);
         view.setText(text);
-        view.setTextSize(12);
+        view.setTextSize(13);
         view.setTextColor(Ui.theme.inkSoft);
+        Ui.lift(view);
         view.setPadding(0, Ui.dp(this, 6), 0, 0);
         target.addView(view);
     }
@@ -276,7 +278,7 @@ public class SettingsActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, 14)));
+        surface(card, 14);
         card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
         card.setClickable(true);
         card.setOnClickListener(listener);
@@ -287,20 +289,37 @@ public class SettingsActivity extends Activity {
 
         TextView name = new TextView(this);
         name.setText(label);
-        name.setTextSize(15);
+        name.setTextSize(16);
         name.setTypeface(Ui.label());
         name.setTextColor(Ui.theme.ink);
+        Ui.lift(name);
         card.addView(name, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView current = new TextView(this);
         current.setText(value);
-        current.setTextSize(12);
+        current.setTextSize(13);
         current.setTextColor(Ui.theme.inkSoft);
+        Ui.lift(current);
         Ui.emojiSpans(this, current);
         card.addView(current);
 
         target.addView(card);
+    }
+
+    /**
+     * The card surface: the same glass the home screen's cards wear, so a settings row reads
+     * as clearly as card 1 does instead of melting into the painting. With the glass off the
+     * theme's own solid surface is used.
+     */
+    private void surface(LinearLayout card, int radiusDp) {
+        if (Ui.theme.dark && Prefs.glass(this)) {
+            GlassCard glass = new GlassCard(this, Ui.dp(this, radiusDp));
+            card.setBackground(glass);
+            Ui.glassCard(card, glass);
+        } else {
+            card.setBackground(Ui.matte(Ui.theme.card, Ui.dp(this, radiusDp)));
+        }
     }
 
     private interface Save {

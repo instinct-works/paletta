@@ -44,6 +44,11 @@ final class VideoSticker {
     }
 
     static int encode(Context c, Uri video, File out) {
+        return encode(c, video, out, 0, -1);
+    }
+
+    /** The same, over one segment of the video: fromMs to toMs, -1 meaning "to the end". */
+    static int encode(Context c, Uri video, File out, long fromMs, long toMs) {
         bestBytes = 0;
         MediaMetadataRetriever retriever = new MediaMetadataRetriever();
         File temp = null;
@@ -77,7 +82,9 @@ final class VideoSticker {
                 return NO_DECODE;
             }
 
-            long usable = Math.min(durationMs, MAX_MS);
+            long startMs = Math.max(0, Math.min(fromMs, Math.max(0, durationMs - 300)));
+            long endMs = toMs <= startMs ? durationMs : Math.min(toMs, durationMs);
+            long usable = Math.min(endMs - startMs, MAX_MS);
             // Smoothness first: aim for about 72 frames like the reference sticker,
             // then give up frames only when the quality needed to fit gets too low.
             int start = Math.round(72_000f / usable);
@@ -90,7 +97,8 @@ final class VideoSticker {
                 int frames = (int) Math.max(3, usable * rate / 1000);
                 frames = Math.min(frames, MAX_FRAMES);
                 long step = Math.max(1, usable / frames);
-                List<byte[]> encoded = encodeFrames(retriever, usable, frames, step, qualities[i]);
+                List<byte[]> encoded = encodeFrames(retriever, startMs, usable, frames, step,
+                        qualities[i]);
                 if (encoded == null) {
                     continue;
                 }
@@ -132,14 +140,14 @@ final class VideoSticker {
     }
 
     /** Frames as single-image WebP files, or null when they cannot fit the budget. */
-    private static List<byte[]> encodeFrames(MediaMetadataRetriever retriever, long usable,
-                                             int frames, long step, int quality) {
+    private static List<byte[]> encodeFrames(MediaMetadataRetriever retriever, long fromMs,
+                                             long usable, int frames, long step, int quality) {
         Bitmap.CompressFormat format = Build.VERSION.SDK_INT >= 30
                 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP;
         List<byte[]> out = new ArrayList<byte[]>();
         long total = 0;
         for (int i = 0; i < frames; i++) {
-            long at = Math.min(usable - 1, i * step);
+            long at = fromMs + Math.min(usable - 1, i * step);
             Bitmap frame = retriever.getFrameAtTime(at * 1000, MediaMetadataRetriever.OPTION_CLOSEST);
             if (frame == null) {
                 frame = retriever.getFrameAtTime(at * 1000,

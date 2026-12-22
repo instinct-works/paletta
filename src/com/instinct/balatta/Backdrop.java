@@ -71,10 +71,7 @@ final class Backdrop {
 
     /** Puts the chosen painting (or photo) and its scrim behind everything else on the screen. */
     static void attach(Activity activity, FrameLayout root) {
-        if (!Prefs.glass(activity)) {
-            root.setBackgroundColor(Ui.theme.bg);
-            return;
-        }
+        boolean glass = Prefs.glass(activity);
         String key = Prefs.backdrop(activity);
         ImageView image = new ImageView(activity);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -91,6 +88,23 @@ final class Backdrop {
         root.addView(image, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        if (!glass) {
+            // glass off: the painting still sits behind everything, under a heavy veil, so the
+            // page keeps the app's texture instead of the flat maroon he called ugly. The cards
+            // are solid surfaces in this mode (see Theme), so the veil only has to carry the page.
+            View veil = new View(activity);
+            if (Ui.theme.dark) {
+                GradientDrawable heavy = new GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0xE6120304, 0xD0120304, 0xE8120304});
+                veil.setBackground(heavy);
+            } else {
+                veil.setBackgroundColor(0xE6F5EEE5);
+            }
+            root.addView(veil, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            return;
+        }
         if (!Ui.theme.dark) {
             // light mode is the same painting under a cream wash: heavy at the top and at the
             // bottom so the header and the closing button read, thinner through the middle

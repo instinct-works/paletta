@@ -62,6 +62,8 @@ public class MainActivity extends Activity {
     private TextView signalState;
     private String themeSignature;
     private boolean busy;
+    /** The trimmed clip saved with its sound the last time he kept it. */
+    private java.io.File lastClip;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -152,6 +154,9 @@ public class MainActivity extends Activity {
         count = countView();
         pictures.addView(cardHead("1", Lang.t("اختر صورك أو فيديوهاتك"), count));
         pictures.addView(photoStrip());
+        // the strip's tiles sit on a halo that ran right into the card's bottom edge, which
+        // made card 1 read as squeezed from below: the card keeps a little more room under it
+        pictures.setPadding(Ui.dp(this, 15), Ui.dp(this, 16), Ui.dp(this, 15), Ui.dp(this, 21));
 
 
         progress = new TextView(this);
@@ -853,8 +858,9 @@ public class MainActivity extends Activity {
                             new android.graphics.drawable.shapes.RoundRectShape(
                                     new float[] {rr, rr, rr, rr, rr, rr, rr, rr}, null, null));
             shadowPlate.getPaint().setColor(0x70160203);
-            shadowPlate.getPaint().setShadowLayer(Ui.dp(this, 11.8f), 0f,
-                    Ui.dp(this, 5.4f), 0x70160203);
+            // no shadow layer here: the card paints the tiles' halo itself (GlassCard.setPlates)
+            // and a second, offset halo underneath filled the card's bottom padding and made
+            // the strip look jammed against the edge
             holder.setBackground(shadowPlate);
             // an outline without clipping, so the platform shadow follows the tile's corner
             // while the badge still draws its own corner clear of it
@@ -1220,9 +1226,16 @@ public class MainActivity extends Activity {
                 return;
             }
             if (data.getBooleanExtra("video", false)) {
-                Uri video = data.getParcelableExtra("uri");
+                final Uri video = data.getParcelableExtra("uri");
                 if (video != null) {
-                    encodeVideo(video);
+                    // the video used to go straight into the encoder with no say in it: the
+                    // piece to keep and the sound are asked for first now
+                    VideoOptions.show(this, video, new VideoOptions.Callback() {
+                        @Override
+                        public void onReady(long startMs, long endMs, boolean keepSound) {
+                            encodeVideo(video, startMs, endMs, keepSound);
+                        }
+                    });
                 }
                 return;
             }
@@ -1313,7 +1326,8 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    private void encodeVideo(final Uri video) {
+    private void encodeVideo(final Uri video, final long startMs, final long endMs,
+                             final boolean keepSound) {
         if (busy) {
             return;
         }
@@ -1325,7 +1339,18 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                final int result = PackStore.addVideo(MainActivity.this, video, mediaId);
+                final int result = PackStore.addVideo(MainActivity.this, video, mediaId,
+                        startMs, endMs);
+                boolean saved = false;
+                if (result == PackStore.ADDED && keepSound) {
+                    File clip = new File(getFilesDir(),
+                            "clip_" + System.currentTimeMillis() + ".mp4");
+                    saved = ClipTrim.save(MainActivity.this, video, clip, startMs, endMs);
+                    if (saved) {
+                        lastClip = clip;
+                    }
+                }
+                final boolean clipSaved = saved;
                 handler.post(new Runnable() {
                     @Override
                     public void run() {
@@ -1334,7 +1359,12 @@ public class MainActivity extends Activity {
                         pack = PackStore.load(MainActivity.this);
                         renderAll();
                         if (result == PackStore.ADDED) {
-                            setStatus(Lang.t("اتضاف فيديو متحرك. الحزمة بقت متحركة، ودي على واتساب بس."));
+                            if (clipSaved) {
+                                setStatus(Lang.t("اتضاف فيديو متحرك، والصوت اتحفظ في مقطع ")
+                                        + lastClip.getName() + Lang.t(" جوه مجلد التطبيق."));
+                            } else {
+                                setStatus(Lang.t("اتضاف فيديو متحرك. الحزمة بقت متحركة، ودي على واتساب بس."));
+                            }
                         } else if (result == PackStore.ANIMATED_CONFLICT) {
                             offerAnimatedRestart();
                         } else if (result == PackStore.DUPLICATE) {

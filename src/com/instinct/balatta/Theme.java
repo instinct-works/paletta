@@ -59,6 +59,14 @@ final class Theme {
      */
     private static Theme glass(Theme t, Context c) {
         if (!Prefs.glass(c)) {
+            // glass off: the page is the painting under a heavy veil, so the cards have to be
+            // solid surfaces of their own. The dark palette's translucent cream read as a
+            // lighter smear on the maroon page, which is the flat, ugly screen he sent back.
+            if (t.dark) {
+                return new Theme(true, t.bg, 0xCC120304, 0xFF40090C, 0xFF2E0608,
+                        t.ink, t.inkSoft, t.muted, t.accent, t.onAccent, t.accent2,
+                        0x40FFF5E1, 0x30F1E4C3);
+            }
             return t;
         }
         String style = Prefs.glassStyle(c);
