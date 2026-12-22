@@ -84,7 +84,7 @@ jobs:
           SHA=$(echo "${GITHUB_SHA}" | cut -c1-7)
           rm -rf /tmp/shots && mkdir -p "/tmp/shots/$SHA"
           cp *.png "/tmp/shots/$SHA/" 2>/dev/null || true
-          cp crash-log.txt "/tmp/shots/$SHA/" 2>/dev/null || true
+          cp *.txt "/tmp/shots/$SHA/" 2>/dev/null || true
           cd /tmp/shots
           git init -q
           git checkout -q -b shots
