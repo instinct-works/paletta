@@ -244,6 +244,44 @@ def main():
     if tap_text(dump(), ["قديم", "عادي"], wait=3):
         shot("10-emoji-style-after-tap.png")
 
+    # 7 — Settings has to read as clearly as the home screen, in both modes
+    sh("adb shell cmd uimode night no")
+    sh("adb shell am force-stop %s" % PKG)
+    sh("adb shell am start -n %s/.SettingsActivity" % PKG)
+    time.sleep(5)
+    shot("16-settings-light.png")
+    sh("adb shell am force-stop %s" % PKG)
+    sh("adb shell cmd uimode night yes")
+    sh("adb shell am start -n %s/.SettingsActivity" % PKG)
+    time.sleep(5)
+    shot("17-settings-dark.png")
+
+    # the glass style: tapping one must leave the page where it is
+    sh("adb shell am force-stop %s" % PKG)
+    sh("adb shell am start -n %s/.AppearanceActivity" % PKG)
+    time.sleep(5)
+    for _ in range(3):
+        sh("adb shell input swipe 540 1500 540 900 400")
+        time.sleep(1)
+    shot("18-glass-before.png")
+    if tap_text(dump(), ["مجمّد", "ملوّن", "دخاني"], wait=3):
+        shot("19-glass-after-tap.png")
+
+    # the painting turned off: the page must still look like the app
+    xml = dump()
+    if tap_text(xml, "أزرار زجاجية فوق الخلفية", wait=3):
+        sh("adb shell am force-stop %s" % PKG)
+        sh("adb shell am start -n %s/.MainActivity" % PKG)
+        time.sleep(6)
+        shot("20-home-no-glass.png")
+        sh("adb shell am start -n %s/.AppearanceActivity" % PKG)
+        time.sleep(4)
+        for _ in range(2):
+            sh("adb shell input swipe 540 1500 540 900 400")
+            time.sleep(1)
+        tap_text(dump(), "أزرار زجاجية فوق الخلفية", wait=3)
+        sh("adb shell am force-stop %s" % PKG)
+
     # 8 — the same screens in the dark
     sh("adb shell cmd uimode night yes")
     sh("adb shell am force-stop %s" % PKG)
