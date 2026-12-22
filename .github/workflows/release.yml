@@ -34,7 +34,7 @@ jobs:
           echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           ls -l "$RUNNER_TEMP/release.jks"
 
-      - name: Build 1.30
+      - name: Build 1.31
         env:
           KS_B64: ${{ secrets.PALETTA_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.PALETTA_STORE_PASS }}
@@ -43,24 +43,24 @@ jobs:
           set -e
           if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
             ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" \
-            VERSION_CODE=31 VERSION_NAME=1.30 \
+            VERSION_CODE=32 VERSION_NAME=1.31 \
             PALETTA_KEYSTORE="$RUNNER_TEMP/release.jks" \
             PALETTA_STORE_PASS="$KS_PASS" \
             PALETTA_ALIAS="${KS_ALIAS:-paletta}" \
-            OUT="$PWD/paletta-1.30.apk" ./build.sh
-            echo "SIGNED paletta-1.30.apk"
+            OUT="$PWD/paletta-1.31.apk" ./build.sh
+            echo "SIGNED paletta-1.31.apk"
           else
             ANDROID_SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" \
-            VERSION_CODE=31 VERSION_NAME=1.30 \
-            OUT="$PWD/paletta-1.30-unsigned.apk" ./build.sh
+            VERSION_CODE=32 VERSION_NAME=1.31 \
+            OUT="$PWD/paletta-1.31-unsigned.apk" ./build.sh
             echo "UNSIGNED: the release keystore secrets are not set in this repo"
           fi
-          ls -l paletta-1.30*.apk
+          ls -l paletta-1.31*.apk
 
       - name: Show what was built
         run: |
           BT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/34.0.0"
-          APK=$(ls paletta-1.30*.apk | head -1)
+          APK=$(ls paletta-1.31*.apk | head -1)
           echo "===== $APK ====="
           "$BT/aapt2" dump badging "$APK" | head -6
           echo "===== signature ====="
@@ -68,20 +68,20 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: paletta-1.30
-          path: paletta-1.30*.apk
+          name: paletta-1.31
+          path: paletta-1.31*.apk
 
       - name: Publish the APK to the builds branch
         run: |
           set -e
-          APK=$(ls paletta-1.30*.apk | head -1)
+          APK=$(ls paletta-1.31*.apk | head -1)
           rm -rf /tmp/builds && mkdir -p /tmp/builds
           cp "$APK" /tmp/builds/
           cd /tmp/builds
           git init -q
           git checkout -q -b builds
           git add -A
-          git -c user.name=paletta-build -c user.email=build@instinct.local commit -qm "1.30 from ${GITHUB_SHA}"
+          git -c user.name=paletta-build -c user.email=build@instinct.local commit -qm "1.31 from ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" builds
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
