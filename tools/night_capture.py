@@ -85,8 +85,10 @@ def seed_pack():
     for name, blob in fixtures.items():
         with open(name, "wb") as fh:
             fh.write(base64.b64decode(blob))
+    # the pack needs a name and an author: with empty ones «أكد الحزمة» only opens
+    # «الحزمة فيها حاجة ناقصة», and the confirmed state and «فك الحزمة» are never reached
     with open("pack.json", "w") as fh:
-        json.dump({"title": "", "author": "", "tray": "tray.png",
+        json.dump({"title": "ستيكرز الشلة", "author": "عمر", "tray": "tray.png",
                    "stickers": ["s1.webp", "s2.webp", "s3.webp"]}, fh, ensure_ascii=False)
     base = "/data/data/%s/files" % PKG
     sh("adb shell mkdir -p %s/pack" % base)
@@ -201,6 +203,11 @@ def main():
         sh("adb shell input swipe 540 1500 540 1000 300")
         time.sleep(2)
     time.sleep(3)
+    # say plainly why a confirm did not take, instead of silently writing a screenshot of a dialog
+    xml = dump()
+    if "الحزمة فيها حاجة ناقصة" in xml:
+        print("PACK-PROBLEMS:", re.findall(r'text="([^"]*)"', xml)[:14], flush=True)
+        tap_text(xml, "تمام", wait=2)
     shot("14-pack-confirmed.png")
     # the phone's own error log for the tap: a crash here looks exactly like nothing happening
     raw = sh("adb logcat -d -t 800", capture=True)
@@ -268,6 +275,11 @@ def main():
         shot("19-glass-after-tap.png")
 
     # the painting turned off: the page must still look like the app
+    # the toggle lives at the top of the page, and the glass checks above left it
+    # scrolled down to the glass styles, so start the page fresh before looking for it
+    sh("adb shell am force-stop %s" % PKG)
+    sh("adb shell am start -n %s/.AppearanceActivity" % PKG)
+    time.sleep(5)
     xml = dump()
     if tap_text(xml, "أزرار زجاجية فوق الخلفية", wait=3):
         sh("adb shell am force-stop %s" % PKG)
