@@ -710,7 +710,9 @@ public class MainActivity extends Activity {
         note.setTextSize(12.9f);
         note.setTypeface(Ui.body());
         note.setIncludeFontPadding(false);
-        note.setTextColor(0x99F1E4C3);
+        // same rule as the fields: his 60% cream in the dark, the palette's secondary ink in
+        // the light, where 60% cream on the cream card measured 1.2:1 and read as nothing
+        note.setTextColor(Ui.theme.dark ? 0xAAF1E4C3 : Ui.theme.inkSoft);
         note.setPadding(0, Ui.dp(this, 2), 0, 0);
         texts.addView(note);
 
@@ -766,8 +768,14 @@ public class MainActivity extends Activity {
         // his placeholder measures 0.575 of the cream over its own field, not 0.5: the brightest
         // text pixel sits at 167.8 over a 68.7 field, and 0.5 would put it at 155. That missing
         // contrast is why our placeholder read lighter than his at the same face and size.
-        view.setTextColor(0x93F1E4C3);
-        view.setHintTextColor(0x93F1E4C3);
+        // one colour for the typed value and the placeholder, as his render has it, but the
+        // colour has to follow the theme: 58% cream on the light theme's cream field measured
+        // 1.6:1 on the emulator capture, which is why the placeholders all but vanished there.
+        // Light uses the palette's own secondary ink (4.8:1 on the field, 5.7:1 on the card);
+        // dark keeps his cream and goes from 58% to 66% (4.0:1 to about 4.6:1 measured).
+        int fieldInk = Ui.theme.dark ? 0xAAF1E4C3 : Ui.theme.inkSoft;
+        view.setTextColor(fieldInk);
+        view.setHintTextColor(fieldInk);
         view.setBackground(Ui.insetField(Ui.theme.field, Ui.theme.outline,
                 Ui.dp(this, 13), Math.max(1, Ui.dp(this, 1))));
         view.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
